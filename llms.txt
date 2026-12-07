@@ -278,9 +278,9 @@ Language Models Disguise Absence? Working paper.
 ## Contributing
 
 Bug reports and pull requests are welcome. See the [contribution
-guide](https://lisalechner.github.io/absentia/CONTRIBUTING.md) and the
-[code of
-conduct](https://lisalechner.github.io/absentia/CODE_OF_CONDUCT.md).
+guide](https://github.com/LisaLechner/absentia/blob/main/.github/CONTRIBUTING.md)
+and the [code of
+conduct](https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md).
 
 # Package index
 
