@@ -1,0 +1,21 @@
+Package: absentia
+Title: Check What a Language Model Presumes Before It Reads
+Version: 0.1.0
+Authors@R: person("Lisa", "Lechner", email = "lisa.lechner@uibk.ac.at", role = c("aut", "cre"))
+Description: Language models that are asked whether a document contains something tend to answer
+    from what documents of that kind usually contain. 'absentia' measures this presumption with
+    little data and little compute. Step 0 asks a model, without any text, how likely each
+    provision is in each document and compares the answers with known shares. Step 1 removes a
+    provision from a few real documents, so that its absence is known by construction, and tests
+    whether the model still claims it where it expected it. Works with local models (Ollama),
+    the Claude API, any OpenAI-compatible endpoint, or any R function.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.1
+Depends: R (>= 4.1)
+Imports: dplyr, tidyr, tibble, jsonlite, httr2, ggplot2, stats, utils, parallel
+Suggests: sandwich, testthat (>= 3.0.0), knitr, rmarkdown
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+LazyData: true
