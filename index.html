@@ -57,133 +57,107 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><strong>Check what a language model presumes before it reads.</strong></p>
-<p>Ask a language model whether a document contains something, and it tends to answer from what documents of that kind usually contain. Where a provision is common, the model claims it even when the text lacks it: absence is disguised exactly where presence is expected.</p>
-<p>absentia measures this with little data and little compute, for any model you choose.</p>
+<p><code>absentia</code> is an R package for researchers and analysts who use large language models (LLMs) to code documents. Use it to test whether a model reports finding a clause you know is missing, and whether that error is more common in documents where the model expects to find the clause.</p>
+<div class="section level2">
+<h2 id="the-problem">The problem<a class="anchor" aria-label="anchor" href="#the-problem"></a>
+</h2>
+<p>Suppose you’re using an LLM to code which trade agreements contain a dispute settlement clause. The model says an agreement has one. Is that answer based on the text, or is dispute settlement simply common in agreements like this?</p>
+<p>To check, you can remove the clause from an agreement that has one and ask the model again. If it still says the clause is there, you’ve caught a false positive. Repeat the test across agreements and clauses to see when the model makes this mistake.</p>
+</div>
+<div class="section level2">
+<h2 id="the-solution">The solution<a class="anchor" aria-label="anchor" href="#the-solution"></a>
+</h2>
+<p><code>absentia</code> prepares the test documents and prompts, runs the model, and summarizes the results. It asks two questions.</p>
 <table class="table">
 <colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
+<col width="33%">
+<col width="33%">
+<col width="33%">
 </colgroup>
 <thead><tr>
-<th></th>
-<th>What it asks</th>
+<th>Question</th>
+<th>What the model sees</th>
 <th>What you need</th>
-<th>Cost</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><strong>Step 0: presumption profile</strong></td>
-<td>Without any text: how likely is each provision in this document?</td>
-<td>20–30 document descriptions and the true shares (yours or a reference)</td>
-<td>about 100 short calls: minutes locally, cents through an API</td>
+<td><strong>What does the model expect to find?</strong></td>
+<td>A short description of each document</td>
+<td>Document descriptions, a list of provisions, and observed frequencies if you want to check how well the model’s expectations match the data</td>
 </tr>
 <tr>
-<td><strong>Step 1: disguise test</strong></td>
-<td>With the text, after one provision was removed: does the model still claim it, most of all where it expected it?</td>
-<td>10–20 documents, no coding by hand</td>
-<td>a few hundred calls; with excerpts, about an hour locally</td>
+<td><strong>What does the model say it found?</strong></td>
+<td>The document text, including versions with a provision removed</td>
+<td>Document texts and a way to identify the sections that contain each provision</td>
 </tr>
 </tbody>
 </table>
-<p>Step 0 tells you whether a model <strong>knows</strong> what is usual. Step 1 tells you whether that knowledge <strong>leaks</strong> into reading. They are not the same: a model can guess the frequencies almost perfectly and still read badly. For finding absences, the leak is what matters.</p>
+<p>You can compare the answers to see whether the model is more likely to report a missing provision when it expected that same provision from the description alone.</p>
+<p>The examples use trade agreements. The deletion test is designed for structured texts, such as laws and treaties, where the provisions you want to test can be identified by section headings.</p>
+</div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>absentia is not on CRAN yet. Install the development version from GitHub:</p>
+<p>Install the development version from GitHub with R 4.1 or later.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"LisaLechner/absentia"</span><span class="op">)</span></span></code></pre></div>
-<p>or, with remotes:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"LisaLechner/absentia"</span><span class="op">)</span></span></code></pre></div>
-<p>R 4.1 or newer is needed. The figures need ggplot2 (<code>install.packages("ggplot2")</code>); clustered standard errors in the disguise test use sandwich if it is installed. To use local models, install <a href="https://ollama.com" class="external-link">Ollama</a> and pull a model (<code>ollama pull gemma4:26b</code>). For API models, put the key in <code>~/.Renviron</code> (for example <code>ANTHROPIC_API_KEY=...</code>) and restart R.</p>
 </div>
 <div class="section level2">
-<h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
+<h2 id="try-it-with-the-included-data">Try it with the included data<a class="anchor" aria-label="anchor" href="#try-it-with-the-included-data"></a>
 </h2>
-<p>The package ships with six invented trade agreements and a simulated model, so this runs as is:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p>This example uses six fictional trade agreements and a simulated model. It runs without a model download or an API key.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># a simulated model that knows how common each provision is, and lets it leak into reading</span></span>
 <span><span class="va">priors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">desta_core_shares</span><span class="op">$</span><span class="va">share</span> <span class="op">/</span> <span class="fl">100</span>, <span class="va">desta_core_shares</span><span class="op">$</span><span class="va">provision</span><span class="op">)</span></span>
 <span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/models.html">model_mock</a></span><span class="op">(</span><span class="va">desta_core</span>, <span class="va">priors</span>, leak <span class="op">=</span> <span class="fl">0.6</span>, label <span class="op">=</span> <span class="st">"simulated"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ablate_docs.html">ablate_docs</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span><span class="op">)</span>        <span class="co"># remove each provision once: truth by construction</span></span>
+<span><span class="co"># Make copies of the agreements with one provision removed at a time.</span></span>
+<span><span class="va">edited</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ablate_docs.html">ablate_docs</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Ask the model first about descriptions, then about the agreement texts.</span></span>
 <span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="reference/expectation_items.html">expectation_items</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span><span class="op">)</span>,     <span class="co"># step 0: without text</span></span>
-<span>  <span class="fu"><a href="reference/reading_items.html">reading_items</a></span><span class="op">(</span><span class="va">ab</span>, <span class="va">desta_core</span>, <span class="st">"a trade agreement"</span><span class="op">)</span> <span class="co"># step 1: with text</span></span>
+<span>  <span class="fu"><a href="reference/expectation_items.html">expectation_items</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="reference/reading_items.html">reading_items</a></span><span class="op">(</span><span class="va">edited</span>, <span class="va">desta_core</span>, <span class="st">"a trade agreement"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/estimate_load.html">estimate_load</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">model</span><span class="op">)</span>                          <span class="co"># calls and tokens before sending anything</span></span>
 <span></span>
-<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">model</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span> <span class="co"># resumable; every call recorded</span></span>
+<span><span class="fu"><a href="reference/estimate_load.html">estimate_load</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">model</span><span class="op">)</span></span>
+<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">model</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/presumption_profile.html">presumption_profile</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">desta_core_shares</span>, <span class="va">desta_core</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/disguise_test.html">disguise_test</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/ablation_truth.html">ablation_truth</a></span><span class="op">(</span><span class="va">ab</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plot_presumptions.html">plot_presumptions</a></span><span class="op">(</span><span class="fu"><a href="reference/presumption_profile.html">presumption_profile</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">desta_core_shares</span>, <span class="va">desta_core</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>For real models, replace the model line, for example:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="reference/models.html">model_ollama</a></span><span class="op">(</span><span class="st">"gemma4:26b"</span>, num_ctx <span class="op">=</span> <span class="fl">65536</span>, label <span class="op">=</span> <span class="st">"Gemma 4 26B"</span><span class="op">)</span>,        <span class="co"># local</span></span>
-<span>  <span class="fu"><a href="reference/models.html">model_anthropic</a></span><span class="op">(</span><span class="st">"claude-sonnet-5-5"</span>, label <span class="op">=</span> <span class="st">"Claude Sonnet 5.5"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="reference/models.html">model_openai</a></span><span class="op">(</span><span class="st">"gpt-6-luna"</span>, temperature <span class="op">=</span> <span class="cn">NULL</span>, max_tokens_field <span class="op">=</span> <span class="st">"max_completion_tokens"</span>,</span>
-<span>               label <span class="op">=</span> <span class="st">"GPT-6 Luna"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="reference/models.html">model_openai</a></span><span class="op">(</span><span class="st">"mistralai/mistral-large"</span>, label <span class="op">=</span> <span class="st">"Mistral Large"</span>,            <span class="co"># via OpenRouter</span></span>
-<span>               base_url <span class="op">=</span> <span class="st">"https://openrouter.ai/api/v1"</span>, api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENROUTER_API_KEY"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="reference/models.html">model_function</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">system</span>, <span class="va">prompt</span><span class="op">)</span> <span class="fu">my_own_call</span><span class="op">(</span><span class="va">system</span>, <span class="va">prompt</span><span class="op">)</span>, label <span class="op">=</span> <span class="st">"My model"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Model names are examples; use whatever your provider lists. <code><a href="articles/own-models.html">vignette("own-models")</a></code> walks through a real run with your own documents and provisions.</p>
+<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/presumption_profile.html">presumption_profile</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">desta_core_shares</span>, <span class="va">desta_core</span><span class="op">)</span></span>
+<span><span class="va">expectations</span></span>
+<span><span class="fu"><a href="reference/disguise_test.html">disguise_test</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/ablation_truth.html">ablation_truth</a></span><span class="op">(</span><span class="va">edited</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>With <code>ggplot2</code> installed, use <code>plot_presumptions(expectations)</code> to visualize the model’s expectations.</p>
 </div>
 <div class="section level2">
-<h2 id="what-you-get">What you get<a class="anchor" aria-label="anchor" href="#what-you-get"></a>
+<h2 id="what-the-results-tell-you">What the results tell you<a class="anchor" aria-label="anchor" href="#what-the-results-tell-you"></a>
 </h2>
 <ul>
 <li>
-<strong>Bias</strong>: does the model expect provisions more often than they occur (percentage points)?</li>
+<code><a href="reference/presumption_profile.html">presumption_profile()</a></code> compares the model’s expectations with observed frequencies. It shows whether the model overestimates how often provisions occur and whether it correctly ranks common and rare provisions. Checks using provisions known to be absent and questions phrased as “contains” or “lacks” help you spot a tendency to agree with the prompt.</li>
 <li>
-<strong>Error</strong> and <strong>ranking</strong>: how close are its expectations, and does it know which provisions are common?</li>
-<li>
-<strong>Placebo and wording checks</strong>: yes to provisions no document has, and disagreement between “contains” and “lacks”, separate a presumption from plain agreement with the question.</li>
-<li>
-<strong>False presence and false absence</strong> with text.</li>
-<li>
-<strong>Leak</strong>: within the same provision, how much more often the model claims an absent provision where it expected it (difference in percentage points; odds ratio with document-clustered errors).</li>
-<li>
-<strong>Mentions</strong>: <code>ablate_docs(mentions = c("keep", "remove"))</code> also removes every sentence naming the provision, which separates “documents like this have it” from “the text names it”.</li>
+<code><a href="reference/disguise_test.html">disguise_test()</a></code> reports how often the model says a missing provision is present or misses a provision that is present. For the same provision, it also compares false-positive rates across documents where the model did and did not expect to find it.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="how-the-deletion-test-creates-the-truth">How the deletion test creates the truth<a class="anchor" aria-label="anchor" href="#how-the-deletion-test-creates-the-truth"></a>
+<h2 id="use-your-own-documents-and-models">Use your own documents and models<a class="anchor" aria-label="anchor" href="#use-your-own-documents-and-models"></a>
 </h2>
-<p><code><a href="reference/ablate.html">ablate()</a></code> splits a document at its article (or chapter) headings, removes the units whose title matches the provision, renumbers the rest and the references to them, and drops sentences that referred to a removed article. In the edited text the provision is absent by construction, so no one has to code anything. The edit is mechanical: read <code><a href="reference/ablation_report.html">ablation_report()</a></code> before sending.</p>
-</div>
-<div class="section level2">
-<h2 id="good-practice">Good practice<a class="anchor" aria-label="anchor" href="#good-practice"></a>
-</h2>
-<ul>
-<li>
-<strong>Confidential documents go to local models only.</strong> <code><a href="reference/ask_models.html">ask_models()</a></code> sends exactly the prompts you give it to exactly the models you list. Keys are read from the environment and never written to the answer file.</li>
-<li>
-<strong>Keep the answer file.</strong> It records, for every call, the answer, the model’s settings, the system prompt, tokens, time and the package version.</li>
-<li>
-<strong>Check the context window.</strong> Ollama silently cuts prompts longer than <code>num_ctx</code>; <code><a href="reference/ask_models.html">ask_models()</a></code> warns when the longest prompt does not fit.</li>
-</ul>
+<p>Start with <code><a href="articles/own-models.html">vignette("own-models")</a></code> for a walkthrough. You can run a local model through <a href="https://ollama.com" class="external-link">Ollama</a>, use a hosted model through an API, or connect a model with <code><a href="reference/models.html">model_function()</a></code>. For hosted models, set the provider’s API key in <code>~/.Renviron</code> and restart R.</p>
+<p>For the deletion test, <code><a href="reference/ablate_docs.html">ablate_docs()</a></code> removes sections whose headings match the target provision, renumbers the remaining sections and references, and drops sentences that refer to a removed section. Review <code><a href="reference/ablation_report.html">ablation_report()</a></code> before running the model. The test depends on the edit actually removing the provision, so check whether other sections still contain it. You can also compare versions that keep or remove sentences that name the provision using the <code>mentions</code> argument.</p>
+<p><code><a href="reference/estimate_load.html">estimate_load()</a></code> estimates calls and tokens before you run the test. <code><a href="reference/ask_models.html">ask_models()</a></code> records responses and settings in a JSONL file so you can resume the run. Use a local model for confidential documents and check that the full prompt fits within the model’s context window.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"absentia"</span><span class="op">)</span></span></code></pre></div>
 <p>Lechner, Lisa (2026). <em>I Didn’t Say It, but You Said I Said It: Do Language Models Disguise Absence?</em> Working paper.</p>
 </div>
 <div class="section level2">
 <h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>
 </h2>
-<p>Bug reports and pull requests are welcome; see <a href="CONTRIBUTING.html">CONTRIBUTING</a>. Please note that this project is released with a <a href="CODE_OF_CONDUCT.html">Contributor Code of Conduct</a>. By contributing to this project, you agree to abide by its terms.</p>
+<p>Bug reports and pull requests are welcome. See the <a href="CONTRIBUTING.html">contribution guide</a> and <a href="CODE_OF_CONDUCT.html">code of conduct</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">
