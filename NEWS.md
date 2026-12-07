@@ -9,6 +9,8 @@ First version.
 * Second test, the removal test: `make_removal_test()`, `remove_category()`, `check_removals()`,
   `removal_truth()`, `questions_with_text()`, `test_removals()`, `plot_categories()`.
 * Decide: `compare_models()` and `plot_models()` bring both tests together, one row per model.
+* Correct: `correct_shares()` and `correct_coding()` use the test's error rates to correct a
+  model's coding of all documents, by category and by what the model expected.
 * Models: `model_ollama()`, `model_anthropic()`, `model_openai()`, `model_function()` and the
   simulated `model_mock()`; `check_models()` tells whether each model answers, and if not, why;
   `vignette("setup")` explains how to install a local model or get an API key.

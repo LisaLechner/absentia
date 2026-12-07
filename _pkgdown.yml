@@ -37,6 +37,9 @@ reference:
       - plot_categories
       - plot_models
       - theme_absentia
+  - title: Correct the coding
+    contents:
+      - correct_shares
 
 articles:
   - title: Articles

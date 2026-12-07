@@ -15,10 +15,13 @@
 #'
 #' The instruction the model receives along with each question (the system prompt) depends on
 #' the question. With a text, the model is told to answer only from the text. Without a text it
-#' is not, because many models refuse to answer when told to use a text they were not given.
+#' is not, because many models refuse to answer when told to use a text they were not given. To
+#' repeat an earlier study with its own system prompt, add a column `system` to `questions`.
 #'
 #' @param questions Output of [questions_without_text()] and/or [questions_with_text()],
-#'   combined with [dplyr::bind_rows()].
+#'   combined with [dplyr::bind_rows()]. Questions written elsewhere work too: a table with
+#'   `question_id`, `doc`, `condition` (`"without_text"` or `"with_text"`), `wording` and
+#'   `prompt`, and optionally `system`, your own system prompt for each question.
 #' @param models A model (see [models]) or a list of models.
 #' @param file Path of the file for the answers, ending in `.jsonl`. Keep it.
 #' @param workers How many calls to run at the same time (in separate processes; always one on
@@ -222,7 +225,8 @@ pending_calls <- function(questions, models, file) {
 
 # Ask one model one question and return the line for the answer file.
 answer_line <- function(question, model) {
-  system <- system_prompt(question$prompt)
+  system <- if ("system" %in% names(question)) question$system else NA_character_
+  if (is.na(system)) system <- system_prompt(question$prompt)
   started <- Sys.time()
   reply <- call_model(model, system, question$prompt)
   if (!nzchar(reply$text)) reply$text <- "__ERROR__ empty answer"

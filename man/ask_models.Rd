@@ -8,7 +8,9 @@ ask_models(questions, models, file, workers = 1, quiet = FALSE)
 }
 \arguments{
 \item{questions}{Output of \code{\link[=questions_without_text]{questions_without_text()}} and/or \code{\link[=questions_with_text]{questions_with_text()}},
-combined with \code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}.}
+combined with \code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}. Questions written elsewhere work too: a table with
+\code{question_id}, \code{doc}, \code{condition} (\code{"without_text"} or \code{"with_text"}), \code{wording} and
+\code{prompt}, and optionally \code{system}, your own system prompt for each question.}
 
 \item{models}{A model (see \link{models}) or a list of models.}
 
@@ -39,7 +41,8 @@ calls that failed are tried again.
 
 The instruction the model receives along with each question (the system prompt) depends on
 the question. With a text, the model is told to answer only from the text. Without a text it
-is not, because many models refuse to answer when told to use a text they were not given.
+is not, because many models refuse to answer when told to use a text they were not given. To
+repeat an earlier study with its own system prompt, add a column \code{system} to \code{questions}.
 }
 \examples{
 mock <- model_mock(constitution_rights, c(free_expression = 0.95))

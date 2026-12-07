@@ -201,6 +201,10 @@ articles, renumbers the rest and drops sentences that refer to a deleted article
 is still named somewhere else. With `mentions = c("keep", "remove")` you can also test whether a
 model reacts to the category's name appearing elsewhere in the text.
 
+After the full coding, `correct_shares()` and `correct_coding()` use the test's error rates to
+correct the model's coding: the share of documents with each category, and for each document the
+probability that a category is really present, for use in regressions.
+
 `ask_models()` saves every answer with the model's settings to a file, so an interrupted run can
 be resumed and every result can be traced. Use a local model for confidential documents: nothing
 then leaves your computer.

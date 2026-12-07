@@ -71,3 +71,17 @@ test_that("both wordings are translated into the same claim", {
                                 category = "c", answer = "no")
   expect_error(as_answers(wrong_condition), "without_text")
 })
+
+test_that("questions can bring their own system prompt", {
+  seen <- character()
+  echo <- model_function(function(system, prompt) {
+    seen <<- c(seen, system)
+    "{\"x\": {\"answer\": \"no\"}}"
+  }, label = "echo")
+  q <- questions_without_text(toy_constitutions[1, ], categories("x", "something"),
+                              repetitions = 1)
+  q$system <- c("You are a careful legal research assistant.", NA)
+  ask_models(q, echo, withr::local_tempfile(fileext = ".jsonl"), quiet = TRUE)
+  expect_equal(seen, c("You are a careful legal research assistant.",
+                       "You are a careful research assistant."))
+})

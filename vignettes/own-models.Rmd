@@ -125,6 +125,44 @@ all if those errors follow their expectations (`errors_follow_expectations` near
 `extra_errors_when_expected` clearly above zero, an odds ratio clearly above one), and models that
 say yes to placebos.
 
+## 8. Correct the coding
+
+Even the best model makes some errors. Once it has coded all your documents, the test's error
+rates can correct the coding. Ask the model about every document without the text as well, so
+that the correction can take its expectations into account.
+
+```{r}
+all_questions <- dplyr::bind_rows(
+  questions_without_text(all_documents, my_categories, repetitions = 1),
+  questions_with_text(all_documents, my_categories, "a national constitution")
+)
+coding <- ask_models(all_questions, chosen_model, "coding.jsonl")   # all_documents: your corpus
+
+correct_shares(coding, removals)              # share of documents with each category
+corrected <- correct_coding(coding, removals) # probability per document and category
+```
+
+`correct_shares()` shows how far the observed shares are off. `correct_coding()` gives, for each
+document and category, the probability that the category is really present. In a regression, do
+not use the model's yes/no as if it were true: draw several corrected versions of the coding from
+these probabilities and combine the results (multiple imputation).
+
+```{r}
+estimates <- lapply(1:20, function(i) {
+  draw <- corrected[corrected$category == "free_press", ]
+  draw$present <- stats::rbinom(nrow(draw), 1, draw$prob_present)
+  data <- merge(draw, my_covariates, by = "doc")
+  stats::glm(present ~ year + region, family = binomial, data = data)
+})
+mice::pool(mice::as.mira(estimates))   # combines the 20 regressions (Rubin's rules)
+```
+
+The correction assumes that the model makes the same errors in your documents as in the test.
+If that is doubtful, or the results are central to your argument, hand-code a random sample of
+your documents and combine it with the model's coding: design-based supervised learning (R
+package 'dsl') gives valid regression estimates even when the model's errors are systematic.
+The test then tells you where the model goes wrong, and so where hand-coding matters most.
+
 ## Answers from another pipeline
 
 If you already have answers, bring them in with `as_answers()` and use the same comparisons:

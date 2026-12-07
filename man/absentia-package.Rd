@@ -37,11 +37,14 @@ whose expectations leak says absent categories are there, most often where they 
 \code{\link[=make_removal_test]{make_removal_test()}} and \code{\link[=questions_with_text]{questions_with_text()}} for the removal test. Check the edits
 with \code{\link[=check_removals]{check_removals()}} and the size of the run with \code{\link[=estimate_cost]{estimate_cost()}}.
 \item Choose models (\code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}},
-\code{\link[=model_function]{model_function()}}) and send the questions with \code{\link[=ask_models]{ask_models()}}.
+\code{\link[=model_function]{model_function()}}; \code{vignette("setup")} shows how to set them up), check that each answers
+with \code{\link[=check_models]{check_models()}}, and send the questions with \code{\link[=ask_models]{ask_models()}}.
 \item Compare: \code{\link[=test_removals]{test_removals()}} counts each model's wrong answers, shown per category by
 \code{\link[=plot_categories]{plot_categories()}} and per model by \code{\link[=plot_models]{plot_models()}}; \code{\link[=compare_models]{compare_models()}} gives the table.
 \item Explain: \code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=plot_expectations]{plot_expectations()}} show what each model expects,
 which is where its wrong answers come from.
+\item Correct: after coding all your documents with the chosen model, \code{\link[=correct_shares]{correct_shares()}} and
+\code{\link[=correct_coding]{correct_coding()}} correct its coding with the error rates from the test.
 }
 }
 

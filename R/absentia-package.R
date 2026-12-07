@@ -25,11 +25,14 @@
 #'    [make_removal_test()] and [questions_with_text()] for the removal test. Check the edits
 #'    with [check_removals()] and the size of the run with [estimate_cost()].
 #' 3. Choose models ([model_ollama()], [model_anthropic()], [model_openai()],
-#'    [model_function()]) and send the questions with [ask_models()].
+#'    [model_function()]; `vignette("setup")` shows how to set them up), check that each answers
+#'    with [check_models()], and send the questions with [ask_models()].
 #' 4. Compare: [test_removals()] counts each model's wrong answers, shown per category by
 #'    [plot_categories()] and per model by [plot_models()]; [compare_models()] gives the table.
 #' 5. Explain: [compare_expectations()] and [plot_expectations()] show what each model expects,
 #'    which is where its wrong answers come from.
+#' 6. Correct: after coding all your documents with the chosen model, [correct_shares()] and
+#'    [correct_coding()] correct its coding with the error rates from the test.
 #' @keywords internal
 "_PACKAGE"
 
