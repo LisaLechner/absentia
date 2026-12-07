@@ -3,12 +3,12 @@
 #' This is the second test. The models read documents whose answers are known, usually the edited
 #' copies of a removal test, in which a category has been deleted. Two kinds of error are counted:
 #'
-#' * a **false presence**: the model reports a category that is not in the text;
-#' * a **false absence**: the model misses a category that is in the text.
+#' * a **false presence**: the model says a category is there, but the text lacks it;
+#' * a **false absence**: the model says a category is absent, but the text contains it.
 #'
 #' The key question is whether false presences follow the model's expectations: does the model
 #' report a removed category more often in documents where, without the text, it had expected it?
-#' If so, its expectations leak into its coding, and it will report categories that are missing,
+#' If so, its expectations leak into its coding, and it will say absent categories are there,
 #' most of all where they are common. Comparisons are made within each category, so that a
 #' category that is both often expected and hard to read cannot produce the result on its own.
 #'
@@ -40,7 +40,7 @@
 #'     these are 0, 1 and 0;
 #'   * `by_mentions`: false presences with mentions kept and removed, if both were tested;
 #'   * `data`: the answers behind the tables.
-#' @seealso [compare_expectations()] for what the models presume, [plot_categories()] and
+#' @seealso [compare_expectations()] for what the models expect, [plot_categories()] and
 #'   [plot_models()] for the figures.
 #' @examples
 #' beliefs <- c(free_expression = 0.95, right_to_vote = 0.9, death_penalty_ban = 0.4)
@@ -110,19 +110,19 @@ test_removals <- function(answers, truth, threshold = 50,
 print.absentia_removals <- function(x, ...) {
   cat(cli::rule(left = "What the models report, when the answer is known"), "\n")
   print_table(x$error_rates, 1)
-  explain(
-    "false_presence_pct: reports a category that is not in the text.",
-    "false_absence_pct: misses a category that is in the text."
-  )
+  explain(c(
+    false_presence_pct = "says a category is there, but the text lacks it",
+    false_absence_pct = "says a category is absent, but the text contains it"
+  ))
   cat("\nFalse presences (%) by what the model expected without the text:\n")
   print_table(x$by_category, 1)
   cat("\nDo expectations leak into the coding?\n")
   print_table(x$leak, 2)
-  explain(
-    "extra_errors_when_expected: percentage points more false presences where the model",
-    "expected the category (0 = no leak). odds_ratio: the same comparison as an odds ratio",
-    "(1 = no leak). errors_follow_expectations: correlation across categories (0 = no leak)."
-  )
+  explain(c(
+    extra_errors_when_expected = "more false presences where it was expected (points; 0 = none)",
+    odds_ratio = "the same comparison as an odds ratio (1 = none)",
+    errors_follow_expectations = "correlation across categories (0 = none)"
+  ))
   if (!is.null(x$by_mentions)) {
     cat("\nFalse presences (%) with mentions of the category kept or removed:\n")
     print_table(x$by_mentions, 1)

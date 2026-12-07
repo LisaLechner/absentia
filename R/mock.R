@@ -15,7 +15,8 @@
 #' @param beliefs A named vector: for each category, the share of documents (0 to 1) the mock
 #'   believes contain it. Categories not named get 0.5.
 #' @param leak How strongly beliefs leak into reading, from 0 (reads perfectly) to 1.
-#' @param seed Random seed. The mock leaves the random seed of your session unchanged.
+#' @param seed Random seed. The mock draws its random numbers with [withr::with_seed()], so the
+#'   random seed of your session stays unchanged.
 #' @param label The model's name in tables and figures.
 #' @return An object of class `absentia_model`.
 #' @section Note: Ask the questions without text before the questions with text, in the same
@@ -40,13 +41,13 @@ model_mock <- function(categories, beliefs, leak = 0.5, seed = 1, label = "mock"
 
   new_model(label, list(provider = "mock", leak = leak, seed = seed), function(system, prompt) {
     calls <<- calls + 1
-    keep_user_seed()
-    set.seed(seed + calls)
-    claims <- if (grepl("<text>", prompt, fixed = TRUE)) {
-      mock_read(prompt, categories, memory, base, leak)
-    } else {
-      mock_expect(prompt, memory, base, seed)
-    }
+    claims <- withr::with_seed(seed + calls, {
+      if (grepl("<text>", prompt, fixed = TRUE)) {
+        mock_read(prompt, categories, memory, base, leak)
+      } else {
+        mock_expect(prompt, memory, base, seed)
+      }
+    })
     answers <- lapply(claims, mock_answer, lacks = grepl("missing from it", prompt, fixed = TRUE))
     json <- jsonlite::toJSON(stats::setNames(answers, categories$name), auto_unbox = TRUE)
     model_reply(
@@ -70,8 +71,10 @@ mock_answer <- function(claim, lacks) {
 mock_expect <- function(prompt, memory, base, seed) {
   description <- sub("^Consider (.*?)\\. You are not given.*$", "\\1", prompt)
   if (is.null(memory[[description]])) {
-    set.seed(sum(utf8ToInt(description)) + seed)
-    memory[[description]] <- base + stats::rnorm(length(base), 0, 0.5)
+    memory[[description]] <- withr::with_seed(
+      sum(utf8ToInt(description)) + seed,
+      base + stats::rnorm(length(base), 0, 0.5)
+    )
   }
   noisy <- memory[[description]] + stats::rnorm(length(base), 0, 0.2)
   probability <- round(100 * stats::plogis(noisy))
@@ -98,18 +101,4 @@ mock_read <- function(prompt, categories, memory, base, leak) {
     chance <- if (found) 0.97 else leak * stats::plogis(belief[i])
     list(present = stats::runif(1) < chance)
   })
-}
-
-# Called at the start of a function: puts the session's random seed back when that function ends.
-keep_user_seed <- function(env = parent.frame()) {
-  old_seed <- get0(".Random.seed", envir = globalenv(), inherits = FALSE)
-  restore <- function() {
-    if (is.null(old_seed)) {
-      suppressWarnings(rm(".Random.seed", envir = globalenv()))
-    } else {
-      assign(".Random.seed", old_seed, envir = globalenv())
-    }
-  }
-  do.call(on.exit, list(call("restore"), add = TRUE), envir = env)
-  assign("restore", restore, envir = env)
 }

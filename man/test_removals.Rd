@@ -54,13 +54,13 @@ copies of a removal test, in which a category has been deleted. Two kinds of err
 }
 \details{
 \itemize{
-\item a \strong{false presence}: the model reports a category that is not in the text;
-\item a \strong{false absence}: the model misses a category that is in the text.
+\item a \strong{false presence}: the model says a category is there, but the text lacks it;
+\item a \strong{false absence}: the model says a category is absent, but the text contains it.
 }
 
 The key question is whether false presences follow the model's expectations: does the model
 report a removed category more often in documents where, without the text, it had expected it?
-If so, its expectations leak into its coding, and it will report categories that are missing,
+If so, its expectations leak into its coding, and it will say absent categories are there,
 most of all where they are common. Comparisons are made within each category, so that a
 category that is both often expected and hard to read cannot produce the result on its own.
 }
@@ -76,6 +76,6 @@ answers <- ask_models(questions, mock, tempfile(), quiet = TRUE)
 test_removals(answers, removal_truth(test))
 }
 \seealso{
-\code{\link[=compare_expectations]{compare_expectations()}} for what the models presume, \code{\link[=plot_categories]{plot_categories()}} and
+\code{\link[=compare_expectations]{compare_expectations()}} for what the models expect, \code{\link[=plot_categories]{plot_categories()}} and
 \code{\link[=plot_models]{plot_models()}} for the figures.
 }

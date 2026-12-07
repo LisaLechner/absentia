@@ -29,16 +29,16 @@ A ggplot object. Requires the 'ggplot2' package.
 }
 \description{
 One row per category; one symbol per model. The left panel shows how often a model says a
-category is there when the text lacks it (false presence); the right panel how often it says
-the category is not there when the text contains it (false absence). For each category, the
+category is there, but the text lacks it (false presence); the right panel how often it says
+the category is absent, but the text contains it (false absence). For each category, the
 model furthest to the left in both panels works best.
 }
 \details{
 Categories are ordered from the most common (top) to the rarest. A model whose symbols move to
 the right towards the common categories in the left panel fills in what is usual: it reports
-missing categories where it expects them. Both panels use the same scale.
+absent categories as present where it expects them. Both panels use the same scale.
 }
 \seealso{
 \code{\link[=plot_models]{plot_models()}} for the overall comparison, \code{\link[=plot_expectations]{plot_expectations()}} for what the models
-presume.
+expect.
 }

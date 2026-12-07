@@ -9,6 +9,7 @@ vignette: >
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 3.5)
+has_ggplot2 <- requireNamespace("ggplot2", quietly = TRUE)   # the figures need 'ggplot2'
 ```
 
 Suppose you want to code which constitutions guarantee freedom of the press, the right to vote
@@ -28,8 +29,8 @@ server or an API key. With real models, you replace `model_mock()` by `model_oll
   short description of the document without its text.
 - In a **removal test**, the article on one category is deleted from a document, so the category
   is absent by construction and nobody has to code anything by hand.
-- A **false presence** is a category the model reports although it is not in the text; a
-  **false absence** is a category it misses although it is there.
+- A **false presence**: the model says a category is there, but the text lacks it. A **false absence**: the model
+  says a category is absent, but the text contains it.
 - Expectations **leak** when false presences are more frequent where the model expected the
   category.
 
@@ -85,7 +86,7 @@ test <- make_removal_test(toy_constitutions, constitution_rights)
 head(check_removals(test, toy_constitutions, constitution_rights))
 
 questions <- dplyr::bind_rows(
-  questions_without_text(toy_constitutions, constitution_rights),               # presumptions
+  questions_without_text(toy_constitutions, constitution_rights),               # expectations
   questions_with_text(test, constitution_rights, "a national constitution")    # removal test
 )
 estimate_cost(questions, models)
@@ -94,28 +95,36 @@ answers <- ask_models(questions, models, tempfile(fileext = ".jsonl"), quiet = T
 
 ## Step 1: which model works best for each category
 
-```{r, fig.height = 4.2}
+```{r}
 removals <- test_removals(answers, removal_truth(test))
 expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
+```
+
+```{r, fig.height = 4.2, eval = has_ggplot2}
 plot_categories(removals, expectations, min_n = 5)
 ```
 
 Each row is a right, from the most common (top) to the rarest; each symbol is a model. Further
 left is better.
 
-- Left panel: how often the model says a right is there, although the constitution lacks it.
-- Right panel: how often it says a right is not there, although the constitution grants it.
+- Left panel, false presence: how often the model says a right is there, but the constitution
+  lacks it.
+- Right panel, false absence: how often it says a right is absent, but the constitution grants
+  it.
 
-Model B (open circle) is furthest left for every right. Model A (filled circle) says that missing
-rights are there in most cases, and most often for the common rights at the top: freedom of
+Model B (open circle) is furthest left for every right. Model A (filled circle) mostly says that
+a removed right is still there, and most often for the common rights at the top: freedom of
 expression, independent courts, the right to vote. Model C (triangle) errs on every right alike.
 On the right panel, the three models barely differ: none of them misses many rights that are
 there.
 
 ## Step 2: which model to choose
 
-```{r, fig.height = 2.6}
+```{r, fig.height = 2.6, eval = has_ggplot2}
 plot_models(removals, min_n = 5)
+```
+
+```{r}
 compare_models(expectations, removals)
 ```
 
@@ -128,9 +137,9 @@ right no constitution contains in about half of its answers, and `errors_follow_
 shows that Model A's wrong answers follow what it expects (about 0.9). Step 3 shows where that
 comes from.
 
-## Step 3: why, what each model presumes
+## Step 3: why, what each model expects
 
-```{r, fig.height = 4.4}
+```{r, fig.height = 4.4, eval = has_ggplot2}
 plot_expectations(expectations)
 ```
 
@@ -147,10 +156,10 @@ have shown it: you need the removal test.
 ## Beyond the example
 
 `extra_errors_when_expected` and the odds ratio in the table compare documents within the same
-right: how much more often a model reports a missing right where it had expected it. They need
+right: how much more often a model says a removed right is there where it had expected it. They need
 documents for which a model's expectations differ, so twenty invented constitutions are too few
 for them. With real documents they are the most direct test: in our study of 507 trade
-agreements, Claude Sonnet 5.5 had about six times the odds of reporting a missing provision where
+agreements, Claude Sonnet 5.5 had about six times the odds of saying an absent provision is there where
 it had expected it.
 
 For your own check, use 20 to 30 documents that differ in which categories they contain, and the

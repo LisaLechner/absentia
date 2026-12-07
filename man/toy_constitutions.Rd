@@ -3,18 +3,22 @@
 \docType{data}
 \name{toy_constitutions}
 \alias{toy_constitutions}
-\title{Six invented constitutions}
+\title{Twenty invented constitutions}
 \format{
-A tibble with 6 rows: \code{id}, \code{description} (e.g. "the constitution of the Republic of
-Arland, adopted in 1994") and \code{text}.
+A tibble with 20 rows: \code{id}, \code{description} (e.g. "the constitution of the Republic of
+Arland, adopted in 1957") and \code{text}.
+}
+\source{
+Invented for this package: the countries, the texts and the coding are fictional.
 }
 \usage{
 toy_constitutions
 }
 \description{
 Short constitutions of invented countries, for examples and tests. Each article deals with one
-subject, and the constitutions differ in which \link{constitution_rights} they grant: Estrel's, for
-instance, has no freedom of expression, no elections and no independent courts.
+subject, and the constitutions differ in which \link{constitution_rights} they grant, about as
+often as real constitutions do: nearly all protect freedom of expression, about a third ban the
+death penalty, none regulates travel to other planets.
 }
 \seealso{
 \link{toy_constitutions_coding} for which constitution grants which right.

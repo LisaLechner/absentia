@@ -8,6 +8,9 @@
 An \code{absentia_categories} tibble with 8 rows: \code{name}, \code{definition}, \code{heading}, \code{mention},
 \code{placebo}.
 }
+\source{
+Written for this package.
+}
 \usage{
 constitution_rights
 }

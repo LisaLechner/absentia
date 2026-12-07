@@ -8,8 +8,11 @@
 A tibble: \code{category}, \code{share} (in percent) and \code{n} (number of treaties).
 }
 \source{
-Design of Trade Agreements (DESTA) database (Dür, Baccini and Elsig 2014), coding as
-used in Lechner (2026).
+Computed by the package author from the Design of Trade Agreements (DESTA) database,
+\url{https://www.designoftradeagreements.org}: Dür, A., Baccini, L. and Elsig, M. (2014). The
+design of international trade agreements: introducing a new dataset. Review of International
+Organizations 9(3), 353-375. \doi{10.1007/s11558-013-9179-8}. Only these aggregate shares
+are included, not the DESTA data themselves.
 }
 \usage{
 trade_provision_shares

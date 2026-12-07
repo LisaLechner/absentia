@@ -25,7 +25,7 @@
 #'     (the model's mean probability, %), the share of `claims_present` answers (%), and the
 #'     `gap` between expected and true share (percentage points);
 #'   * `by_model`: for each model, the `bias` (mean gap: above zero, the model expects categories
-#'     more often than they occur), the `mean_abs_error` (mean distance from the true shares),
+#'     more often than they occur), the `expectation_error` (mean distance from the true shares),
 #'     the `rank_correlation` (does the model know which categories are common and which rare?),
 #'     `placebo_yes_pct` (yes answers to placebo categories) and `wording_agreement_pct` (how
 #'     often the "contains" and "lacks" questions lead to the same claim).
@@ -73,7 +73,7 @@ compare_expectations <- function(answers, truth, categories = NULL) {
     dplyr::group_by(.data$model) |>
     dplyr::summarise(
       bias = mean(.data$gap[!.data$placebo], na.rm = TRUE),
-      mean_abs_error = mean(abs(.data$gap[!.data$placebo]), na.rm = TRUE),
+      expectation_error = mean(abs(.data$gap[!.data$placebo]), na.rm = TRUE),
       rank_correlation = spearman(.data$expected_share[!.data$placebo],
                                   .data$true_share[!.data$placebo]),
       placebo_yes_pct = mean(.data$claims_present[.data$placebo]),
@@ -91,14 +91,13 @@ compare_expectations <- function(answers, truth, categories = NULL) {
 print.absentia_expectations <- function(x, ...) {
   cat(cli::rule(left = "What the models expect, before reading"), "\n")
   print_table(x$by_model, 1)
-  explain(
-    "bias: expected minus true share, averaged over categories, in percentage points",
-    "(above 0: expects categories more often than they occur).",
-    "mean_abs_error: average distance from the true shares.",
-    "rank_correlation: does the model know which categories are common (1 = perfect order)?",
-    "placebo_yes_pct: yes to categories that no document contains.",
-    "wording_agreement_pct: same claim whether asked 'contains' or 'lacks'."
-  )
+  explain(c(
+    bias = "expected minus true share, averaged (percentage points; above 0: expects too much)",
+    expectation_error = "average distance between expected and true shares",
+    rank_correlation = "does the model know which categories are common? (1 = perfect order)",
+    placebo_yes_pct = "says yes to a category that no document contains",
+    wording_agreement_pct = "gives the same answer whether asked 'contains' or 'lacks'"
+  ))
   cat("\nBy category (shares in %):\n")
   print_table(x$by_category[c("model", "category", "true_share", "expected_share", "gap",
                               "n_answers")], 1)
@@ -164,7 +163,9 @@ print_table <- function(table, digits) {
   print(as.data.frame(rounded), row.names = FALSE)
 }
 
-# Print an explanation, wrapped and indented.
-explain <- function(...) {
-  cat(strwrap(paste(...), prefix = "  "), sep = "\n")
+# Print what each column means, one column per line.
+explain <- function(meanings, note = NULL) {
+  width <- max(nchar(names(meanings)))
+  cat(paste0("  ", formatC(names(meanings), width = -width), "  ", meanings), sep = "\n")
+  if (!is.null(note)) cat(paste0("  ", note), sep = "\n")
 }

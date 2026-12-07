@@ -5,7 +5,10 @@
 \alias{toy_constitutions_coding}
 \title{Which invented constitution grants which right}
 \format{
-A tibble with 42 rows: \code{doc}, \code{category} and \code{present} (\code{TRUE} or \code{FALSE}).
+A tibble with 140 rows: \code{doc}, \code{category} and \code{present} (\code{TRUE} or \code{FALSE}).
+}
+\source{
+Invented for this package, together with \link{toy_constitutions}.
 }
 \usage{
 toy_constitutions_coding

@@ -1,9 +1,9 @@
-#' Plot what each model presumes, before reading
+#' Plot what each model expects, before reading
 #'
 #' One row per category, ordered from the most to the least common. The black tick marks the
 #' share of documents that actually contain the category. Each coloured point is one model: the
 #' share of documents it expects to contain the category, when asked about each document without
-#' its text. A point to the right of the tick: the model presumes the category more often than it
+#' its text. A point to the right of the tick: the model expects the category more often than it
 #' occurs. A point on a placebo row: the model agrees with questions rather than reading.
 #'
 #' Each model keeps its symbol in all figures of the package. The figures are black and white,
@@ -13,7 +13,7 @@
 #' @param base_family Font family. Use the font of your manuscript, e.g. `"EB Garamond"`.
 #' @param base_size Base font size in points.
 #' @return A ggplot object. Requires the 'ggplot2' package.
-#' @seealso [plot_categories()] and [plot_models()] for where these presumptions lead to wrong
+#' @seealso [plot_categories()] and [plot_models()] for where these expectations lead to wrong
 #'   answers.
 #' @examples
 #' if (requireNamespace("ggplot2", quietly = TRUE)) {
@@ -32,8 +32,8 @@ plot_expectations <- function(expectations, base_family = "", base_size = 10) {
   data$label <- readable_category(data$category, data$placebo)
   shares <- dplyr::distinct(data, .data$label, .data$true_share)
   rows <- shares$label[order(shares$true_share)]
+  ticks <- tibble::tibble(row = match(shares$label, rows), true_share = shares$true_share)
   data <- dodge_rows(data, rows)
-  ticks <- dplyr::distinct(data, .data$row, .data$true_share)
 
   ggplot2::ggplot(data) +
     row_guides(rows) +
@@ -48,7 +48,7 @@ plot_expectations <- function(expectations, base_family = "", base_size = 10) {
     percent_axis("Share of documents (%)") +
     rows_axis(rows) +
     ggplot2::labs(
-      title = "What each model presumes before reading",
+      title = "What each model expects before reading",
       caption = paste0(
         "Black tick: share of documents that contain the category.\n",
         "Points: share each model expects, from a short description of each document, ",
@@ -61,13 +61,13 @@ plot_expectations <- function(expectations, base_family = "", base_size = 10) {
 #' Plot which model works best for each category
 #'
 #' One row per category; one symbol per model. The left panel shows how often a model says a
-#' category is there when the text lacks it (false presence); the right panel how often it says
-#' the category is not there when the text contains it (false absence). For each category, the
+#' category is there, but the text lacks it (false presence); the right panel how often it says
+#' the category is absent, but the text contains it (false absence). For each category, the
 #' model furthest to the left in both panels works best.
 #'
 #' Categories are ordered from the most common (top) to the rarest. A model whose symbols move to
 #' the right towards the common categories in the left panel fills in what is usual: it reports
-#' missing categories where it expects them. Both panels use the same scale.
+#' absent categories as present where it expects them. Both panels use the same scale.
 #'
 #' @param removals Output of [test_removals()].
 #' @param expectations Optional output of [compare_expectations()]. If given, categories are
@@ -76,7 +76,7 @@ plot_expectations <- function(expectations, base_family = "", base_size = 10) {
 #' @inheritParams plot_expectations
 #' @return A ggplot object. Requires the 'ggplot2' package.
 #' @seealso [plot_models()] for the overall comparison, [plot_expectations()] for what the models
-#'   presume.
+#'   expect.
 #' @export
 plot_categories <- function(removals, expectations = NULL, min_n = 10, base_family = "",
                             base_size = 10) {
@@ -105,8 +105,8 @@ plot_categories <- function(removals, expectations = NULL, min_n = 10, base_fami
       title = "Which model works best for each category",
       caption = paste0(
         "Categories from the most common (top) to the rarest. Further left is better.\n",
-        "Left: the model says the category is there, but the text lacks it. ",
-        "Right: it says the category is not there, but the text contains it."
+        "Left: the model says a category is there, but the text lacks it. ",
+        "Right: it says a category is absent, but the text contains it."
       )
     ) +
     theme_absentia(base_family, base_size)
@@ -120,8 +120,8 @@ plot_categories <- function(removals, expectations = NULL, min_n = 10, base_fami
 #' panels, which use the same scale.
 #'
 #' * Left, false presence: the model says a category is there, but the text lacks it. These are
-#'   the errors that presumptions produce.
-#' * Right, false absence: the model says a category is not there, but the text contains it. A
+#'   the errors that expectations produce.
+#' * Right, false absence: the model says a category is absent, but the text contains it. A
 #'   model could avoid the first error by saying no to everything; this panel shows whether it
 #'   does.
 #'
@@ -178,8 +178,8 @@ plot_models <- function(removals, min_n = 10, base_family = "", base_size = 10) 
 error_rates_long <- function(removals, min_n) {
   by_category <- removals$by_category
   panels <- c(
-    "Says it is there, but it is absent",
-    "Says it is absent, but it is there"
+    "False presence\nSays it is there, but it is absent",
+    "False absence\nSays it is absent, but it is there"
   )
   long <- dplyr::bind_rows(
     tibble::tibble(model = by_category$model, category = by_category$category,
@@ -214,7 +214,7 @@ theme_absentia <- function(base_family = "", base_size = 10) {
       axis.title.x = ggplot2::element_text(
         size = base_size * 0.9, colour = "grey30", margin = ggplot2::margin(t = 6)
       ),
-      strip.text = ggplot2::element_text(size = base_size, hjust = 0, face = "bold"),
+      strip.text = ggplot2::element_text(size = base_size, hjust = 0, lineheight = 1.1),
       plot.title = ggplot2::element_text(size = base_size * 1.1, hjust = 0),
       plot.title.position = "plot",
       legend.position = "top",

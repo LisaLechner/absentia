@@ -2,7 +2,7 @@
 % Please edit documentation in R/plot.R
 \name{plot_expectations}
 \alias{plot_expectations}
-\title{Plot what each model presumes, before reading}
+\title{Plot what each model expects, before reading}
 \usage{
 plot_expectations(expectations, base_family = "", base_size = 10)
 }
@@ -20,7 +20,7 @@ A ggplot object. Requires the 'ggplot2' package.
 One row per category, ordered from the most to the least common. The black tick marks the
 share of documents that actually contain the category. Each coloured point is one model: the
 share of documents it expects to contain the category, when asked about each document without
-its text. A point to the right of the tick: the model presumes the category more often than it
+its text. A point to the right of the tick: the model expects the category more often than it
 occurs. A point on a placebo row: the model agrees with questions rather than reading.
 }
 \details{
@@ -38,6 +38,6 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 }
 }
 \seealso{
-\code{\link[=plot_categories]{plot_categories()}} and \code{\link[=plot_models]{plot_models()}} for where these presumptions lead to wrong
+\code{\link[=plot_categories]{plot_categories()}} and \code{\link[=plot_models]{plot_models()}} for where these expectations lead to wrong
 answers.
 }

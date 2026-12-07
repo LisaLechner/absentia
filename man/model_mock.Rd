@@ -15,7 +15,8 @@ believes contain it. Categories not named get 0.5.}
 
 \item{leak}{How strongly beliefs leak into reading, from 0 (reads perfectly) to 1.}
 
-\item{seed}{Random seed. The mock leaves the random seed of your session unchanged.}
+\item{seed}{Random seed. The mock draws its random numbers with \code{\link[withr:with_seed]{withr::with_seed()}}, so the
+random seed of your session stays unchanged.}
 
 \item{label}{The model's name in tables and figures.}
 }

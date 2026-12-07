@@ -8,7 +8,10 @@
 An \code{absentia_categories} tibble with 10 rows.
 }
 \source{
-Design of Trade Agreements (DESTA) database (Dür, Baccini and Elsig 2014).
+Definitions written for this package, following the coding rules of the Design of
+Trade Agreements (DESTA) database: Dür, A., Baccini, L. and Elsig, M. (2014). The design of
+international trade agreements: introducing a new dataset. Review of International
+Organizations 9(3), 353-375. \doi{10.1007/s11558-013-9179-8}
 }
 \usage{
 trade_provisions

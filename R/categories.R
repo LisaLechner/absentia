@@ -59,9 +59,11 @@ categories <- function(name, definition, heading = NA_character_, mention = head
 
 #' @export
 print.absentia_categories <- function(x, ...) {
+  n_placebo <- sum(x[["placebo"]] %||% FALSE)
+  n_heading <- sum(!is.na(x[["heading"]] %||% NA))
   cat(cli::format_inline(
-    "{.cls absentia_categories}: {nrow(x)} categor{?y/ies}, {sum(x$placebo)} placebo, ",
-    "{sum(!is.na(x$heading))} with a heading pattern for the removal test"
+    "{.cls absentia_categories}: {nrow(x)} categor{?y/ies}, {n_placebo} placebo, ",
+    "{n_heading} with a heading pattern for the removal test"
   ), "\n")
   plain <- x
   class(plain) <- setdiff(class(plain), "absentia_categories")

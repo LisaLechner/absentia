@@ -18,13 +18,14 @@ those whose expectations leak into their coding.
 \item \strong{Category}: anything a document may or may not contain and that you want to code, such as a
 right, a provision or a policy pledge. Defined with \code{\link[=categories]{categories()}}.
 \item \strong{Expectation}: how likely a model thinks a category is in a document, judged from a short
-description of the document, without its text.
+description of the document, without its text. When expectations rather than the text decide
+a model's answer, the model presumes what documents of this kind usually contain.
 \item \strong{Removal test}: documents in which the article on one category has been deleted, so the
 category is absent by construction and no hand coding is needed.
-\item \strong{False presence}: the model reports a category that is not in the text.
-\strong{False absence}: the model misses a category that is in the text.
+\item \strong{False presence}: the model says a category is there, but the text lacks it.
+\strong{False absence}: the model says a category is absent, but the text contains it.
 \item \strong{Leak}: false presences are more frequent where the model expected the category. A model
-whose expectations leak reports missing categories most often where they are common.
+whose expectations leak says absent categories are there, most often where they are common.
 }
 }
 
@@ -39,7 +40,7 @@ with \code{\link[=check_removals]{check_removals()}} and the size of the run wit
 \code{\link[=model_function]{model_function()}}) and send the questions with \code{\link[=ask_models]{ask_models()}}.
 \item Compare: \code{\link[=test_removals]{test_removals()}} counts each model's wrong answers, shown per category by
 \code{\link[=plot_categories]{plot_categories()}} and per model by \code{\link[=plot_models]{plot_models()}}; \code{\link[=compare_models]{compare_models()}} gives the table.
-\item Explain: \code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=plot_expectations]{plot_expectations()}} show what each model presumes,
+\item Explain: \code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=plot_expectations]{plot_expectations()}} show what each model expects,
 which is where its wrong answers come from.
 }
 }

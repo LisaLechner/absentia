@@ -14,14 +14,13 @@ compare_models(expectations, removals)
 \value{
 A tibble with one row per model and the columns:
 \itemize{
-\item \code{says_yes_but_absent_pct}: share of texts lacking a category in which the model reports it
-(false presence);
-\item \code{says_no_but_there_pct}: share of texts containing a category in which it does not report
-it (false absence);
+\item \code{false_presence_pct}: share of texts lacking a category in which the model says it is there;
+\item \code{false_absence_pct}: share of texts containing a category in which the model says it is
+absent;
 \item \code{placebo_yes_pct}: yes answers to placebo categories, without the text;
 \item \code{errors_follow_expectations}: correlation across categories between how strongly the model
-expects a category and how often it reports it when missing (0: no link, 1: its errors
-follow its expectations);
+expects a category and how often it says the category is there when it is absent (0: no
+link, 1: its errors follow its expectations);
 \item \code{extra_errors_when_expected}, \code{odds_ratio}, \code{odds_ratio_low}, \code{odds_ratio_high}: the same
 link within categories (see \code{\link[=test_removals]{test_removals()}});
 \item \code{expectation_error}: how far the model's expectations are from the true shares
@@ -34,9 +33,10 @@ answers to the most. Use it, with \code{\link[=plot_models]{plot_models()}}, to 
 corpus, and which to leave out.
 }
 \details{
-A good model for coding reports few missing categories, misses few categories that are there,
-does not say yes to placebos, and its few wrong reports do not follow its expectations. A model
-whose wrong reports follow its expectations (\code{errors_follow_expectations} near 1, a large
+A good model for coding has few false presences (it rarely says an absent category is there)
+and few false absences (it rarely misses a category that is there), does not say yes to
+placebos, and its few errors do not follow its expectations. A model whose errors follow its
+expectations (\code{errors_follow_expectations} near 1, a large
 \code{extra_errors_when_expected}) fills in what is usual: on your full corpus, it will hide absence
 exactly where presence is expected.
 }

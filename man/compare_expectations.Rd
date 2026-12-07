@@ -29,7 +29,7 @@ A list of class \code{absentia_expectations} with two tables:
 (the model's mean probability, \%), the share of \code{claims_present} answers (\%), and the
 \code{gap} between expected and true share (percentage points);
 \item \code{by_model}: for each model, the \code{bias} (mean gap: above zero, the model expects categories
-more often than they occur), the \code{mean_abs_error} (mean distance from the true shares),
+more often than they occur), the \code{expectation_error} (mean distance from the true shares),
 the \code{rank_correlation} (does the model know which categories are common and which rare?),
 \code{placebo_yes_pct} (yes answers to placebo categories) and \code{wording_agreement_pct} (how
 often the "contains" and "lacks" questions lead to the same claim).
