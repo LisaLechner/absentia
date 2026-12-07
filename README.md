@@ -9,7 +9,7 @@
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
-MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
+MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/LisaLechner/absentia/blob/main/LICENSE.md)
 <!-- badges: end -->
 
 `absentia` helps social scientists who use large language models (LLMs)
@@ -268,5 +268,6 @@ Language Models Disguise Absence? Working paper.
 ## Contributing
 
 Bug reports and pull requests are welcome. See the [contribution
-guide](.github/CONTRIBUTING.md) and the [code of
-conduct](CODE_OF_CONDUCT.md).
+guide](https://github.com/LisaLechner/absentia/blob/main/.github/CONTRIBUTING.md)
+and the [code of
+conduct](https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md).
