@@ -57,13 +57,20 @@ evidence and leave out those whose expectations leak into their coding.
     [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md).
 
 4.  Compare:
+    [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
+    counts each model's wrong answers, shown per category by
+    [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
+    and per model by
+    [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md);
+    [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
+    gives the table.
+
+5.  Explain:
     [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
     and
-    [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md),
-    with the figures
     [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-    and
-    [`plot_removals()`](https://lisalechner.github.io/absentia/reference/plot_removals.md).
+    show what each model presumes, which is where its wrong answers come
+    from.
 
 ## See also
 

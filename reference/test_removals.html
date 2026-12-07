@@ -85,8 +85,11 @@ text was at least this many percent.</p></dd>
     <p>A list of class <code>absentia_removals</code> with these tables:</p><ul><li><p><code>error_rates</code>: for each model, the share of false presences (<code>false_presence_pct</code>, among
 texts where a category is absent) and of false absences (<code>false_absence_pct</code>, among texts
 where it is present);</p></li>
-<li><p><code>by_category</code>: for each model and category, the share of false presences where the model
-had expected the category and where it had not;</p></li>
+<li><p><code>by_category</code>: for each model and category, how strongly the model expected the category in
+the texts where it is absent (<code>expected_pct</code>, its mean probability without the text), how
+often it reported the category there anyway (<code>false_presence_pct</code>), how often it missed the
+category where it is present (<code>false_absence_pct</code>), and the false presences separately for
+the documents where it had expected the category and where it had not;</p></li>
 <li><p><code>leak</code>: for each model, the summary of that comparison. <code>extra_errors_when_expected</code> is the
 difference in false presences (percentage points), expected minus not expected, averaged
 over the categories that have documents of both kinds. <code>odds_ratio</code> (with a 95% interval)
@@ -111,7 +114,8 @@ category that is both often expected and hard to read cannot produce the result 
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="compare_expectations.html">compare_expectations()</a></code> for the first test, <code><a href="plot_removals.html">plot_removals()</a></code> for the figure.</p></div>
+    <div class="dont-index"><p><code><a href="compare_expectations.html">compare_expectations()</a></code> for what the models presume, <code><a href="plot_categories.html">plot_categories()</a></code> and
+<code><a href="plot_models.html">plot_models()</a></code> for the figures.</p></div>
     </div>
 
     <div class="section level2">
@@ -127,33 +131,41 @@ category that is both often expected and hard to read cannot produce the result 
 <span class="r-in"><span><span class="fu">test_removals</span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── What the models report, when the answer is known ──────────────────────────── </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  model false_presence_pct n_absent false_absence_pct n_present</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock               39.2      194               3.1       194</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock               38.1      194               3.1       194</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   false_presence_pct: reports a category that is not in the text.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   false_absence_pct: misses a category that is in the text.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> False presences (%) by what the model expected without the text:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  model              category n_not_expected false_presence_not_expected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock     death_penalty_ban              4                        50.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock           environment             10                        20.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock       free_expression              0                          NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock            free_press             10                         0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock judicial_independence             18                        38.9</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock    right_to_education              8                         0.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock         right_to_vote              0                          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  model              category expected_pct false_presence_pct n_absent</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock     death_penalty_ban         49.4               35.7       14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock           environment         48.1               25.0       24</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock       free_expression         93.3               66.7       36</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock            free_press         50.8               22.7       22</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock judicial_independence         49.3               35.3       34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock    right_to_education         55.1               26.7       30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock         right_to_vote         88.5               41.2       34</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  false_absence_pct n_present n_not_expected false_presence_not_expected</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                7.1        14              6                        33.3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                0.0        24             10                        20.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                2.8        36              0                          NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                9.1        22              8                         0.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                0.0        34             18                        38.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                6.7        30              8                         0.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                0.0        34              0                          NA</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n_expected false_presence_expected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          10                    30.0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          14                    35.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           8                    37.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          14                    28.6</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          36                    66.7</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          12                    41.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          14                    35.7</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          16                    31.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          22                    40.9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          22                    36.4</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          34                    41.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Do expectations leak into the coding?</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  model n_answers categories_compared extra_errors_when_expected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock       194                   5                      15.98</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock       194                   5                      15.17</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  errors_follow_expectations odds_ratio odds_ratio_low odds_ratio_high</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                        0.82       2.15           1.06            4.39</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                        0.82       2.03           0.98            4.22</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  clustered_se</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   extra_errors_when_expected: percentage points more false presences</span>

@@ -144,16 +144,17 @@ and failed ones are tried again. Keep <code>answers.jsonl</code>; it
 records every answer with the model’s settings, tokens and time.</p>
 </div>
 <div class="section level2">
-<h2 id="compare">6. Compare<a class="anchor" aria-label="anchor" href="#compare"></a>
+<h2 id="compare-the-models">6. Compare the models<a class="anchor" aria-label="anchor" href="#compare-the-models"></a>
 </h2>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span>, <span class="va">my_categories</span><span class="op">)</span></span>
 <span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">expectations</span></span>
-<span><span class="va">removals</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span>, base_family <span class="op">=</span> <span class="st">"EB Garamond"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_removals.html">plot_removals</a></span><span class="op">(</span><span class="va">removals</span>, base_family <span class="op">=</span> <span class="st">"EB Garamond"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">font</span> <span class="op">&lt;-</span> <span class="st">"EB Garamond"</span>                              <span class="co"># the font of your manuscript</span></span>
+<span><span class="fu"><a href="../reference/plot_categories.html">plot_categories</a></span><span class="op">(</span><span class="va">removals</span>, <span class="va">expectations</span>, base_family <span class="op">=</span> <span class="va">font</span><span class="op">)</span>   <span class="co"># which model for which category</span></span>
+<span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">removals</span>, base_family <span class="op">=</span> <span class="va">font</span><span class="op">)</span>                     <span class="co"># which model overall</span></span>
+<span><span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">expectations</span>, <span class="va">removals</span><span class="op">)</span>                        <span class="co"># the same as a table</span></span>
+<span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span>, base_family <span class="op">=</span> <span class="va">font</span><span class="op">)</span>           <span class="co"># why: what each model presumes</span></span></code></pre></div>
 <p>With a removal test, the true shares for the expectations come from
 the documents themselves: a category counts as present where an article
 heading for it was found. If you have coded the documents, pass your
@@ -167,11 +168,13 @@ from a population with known shares, pass the shares (columns
 <div class="section level2">
 <h2 id="decide">7. Decide<a class="anchor" aria-label="anchor" href="#decide"></a>
 </h2>
-<p>Leave out models that report many removed categories, above all if
-those errors follow their expectations
-(<code>extra_errors_when_expected</code> clearly above zero, an odds
-ratio clearly above one). Run your full coding only with the models that
-remain.</p>
+<p>Run your full coding with the models at the top of
+<code><a href="../reference/plot_models.html">plot_models()</a></code>, or, per category, with the model furthest
+left in <code><a href="../reference/plot_categories.html">plot_categories()</a></code>. Leave out models that report
+many missing categories, above all if those wrong reports follow their
+expectations (<code>errors_follow_expectations</code> near 1,
+<code>extra_errors_when_expected</code> clearly above zero, an odds
+ratio clearly above one), and models that say yes to placebos.</p>
 </div>
 <div class="section level2">
 <h2 id="answers-from-another-pipeline">Answers from another pipeline<a class="anchor" aria-label="anchor" href="#answers-from-another-pipeline"></a>

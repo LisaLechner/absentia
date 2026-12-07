@@ -90,9 +90,9 @@ answers <- ask_models(questions, mock, tempfile(), quiet = TRUE)
 compare_expectations(answers, toy_constitutions_coding, constitution_rights)
 #> ── What the models expect, before reading ────────────────────────────────────── 
 #>  model bias mean_abs_error rank_correlation placebo_yes_pct
-#>   mock -9.4           12.9              0.7            58.8
+#>   mock   -9           13.1              0.8            56.2
 #>  wording_agreement_pct
-#>                   63.1
+#>                   57.8
 #>   bias: expected minus true share, averaged over categories, in
 #>   percentage points (above 0: expects categories more often than they
 #>   occur). mean_abs_error: average distance from the true shares.
@@ -103,12 +103,12 @@ compare_expectations(answers, toy_constitutions_coding, constitution_rights)
 #> 
 #> By category (shares in %):
 #>  model              category true_share expected_share   gap n_answers
-#>   mock     death_penalty_ban         35           44.4   9.4        80
-#>   mock           environment         60           41.8 -18.2        80
-#>   mock       free_expression         90           91.2   1.2        80
-#>   mock            free_press         55           49.3  -5.7        80
-#>   mock judicial_independence         85           48.8 -36.2        80
-#>   mock    right_to_education         75           57.0 -18.0        80
-#>   mock         right_to_vote         85           86.8   1.8        80
-#>   mock          space_travel          0           53.3  53.3        80
+#>   mock     death_penalty_ban         35           42.0   7.0        80
+#>   mock           environment         60           45.4 -14.6        80
+#>   mock       free_expression         90           93.7   3.7        80
+#>   mock            free_press         55           49.7  -5.3        80
+#>   mock judicial_independence         85           49.0 -36.0        80
+#>   mock    right_to_education         75           53.6 -21.4        80
+#>   mock         right_to_vote         85           88.9   3.9        80
+#>   mock          space_travel          0           51.9  51.9        80
 ```

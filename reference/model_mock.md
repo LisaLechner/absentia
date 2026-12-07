@@ -44,11 +44,11 @@ An object of class `absentia_model`.
 ## Details
 
 The simulated model holds a belief for every document and category: your
-`beliefs` value plus a random amount for each document. Asked without
-the text, it reports that belief. Asked with the text, it finds a
-category when the category's `heading` pattern occurs in the text; when
-it does not occur, it still says the category is present with
-probability `leak` times its belief.
+`beliefs` value plus a small random amount for each document. Asked
+without the text, it reports that belief. Asked with the text, it finds
+a category when the category's `heading` pattern occurs in the text;
+when it does not, it still says the category is present with probability
+`leak` times its belief.
 
 ## Note
 

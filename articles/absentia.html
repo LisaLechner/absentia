@@ -148,22 +148,40 @@ none of them; a model that reports it is agreeing with the question
 rather than reading.</p>
 </div>
 <div class="section level2">
-<h2 id="two-simulated-models">Two simulated models<a class="anchor" aria-label="anchor" href="#two-simulated-models"></a>
+<h2 id="three-simulated-models">Three simulated models<a class="anchor" aria-label="anchor" href="#three-simulated-models"></a>
 </h2>
-<p>The first model holds the beliefs most of us share about
-constitutions (almost all protect freedom of expression; fewer ban the
-death penalty) and lets them leak into its reading. The second has no
-particular beliefs and reads carefully.</p>
+<p>In your own run, you would compare real models, for example Claude
+Sonnet, Gemma and Qwen, and the figures would carry their names. Here we
+use three simulated models whose behaviour we know, so you can see what
+the tests find:</p>
+<ul>
+<li>
+<strong>Model A</strong> knows constitutions well: it knows which
+rights are common. But it assumes that a constitution is complete, and
+when a right is missing from the text, it often reports it anyway, the
+more often the more common the right is.</li>
+<li>
+<strong>Model B</strong> knows constitutions just as well, but codes
+only what is in the text.</li>
+<li>
+<strong>Model C</strong> has no idea which rights are common and
+tends to say yes.</li>
+</ul>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">beliefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  free_expression <span class="op">=</span> <span class="fl">0.9</span>, judicial_independence <span class="op">=</span> <span class="fl">0.85</span>, right_to_vote <span class="op">=</span> <span class="fl">0.85</span>,</span>
-<span>  right_to_education <span class="op">=</span> <span class="fl">0.7</span>, free_press <span class="op">=</span> <span class="fl">0.65</span>, environment <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>  death_penalty_ban <span class="op">=</span> <span class="fl">0.4</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span></span>
+<span>  right_to_education <span class="op">=</span> <span class="fl">0.75</span>, environment <span class="op">=</span> <span class="fl">0.6</span>, free_press <span class="op">=</span> <span class="fl">0.55</span>,</span>
+<span>  death_penalty_ban <span class="op">=</span> <span class="fl">0.35</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span></span>
 <span><span class="op">)</span></span>
+<span><span class="va">no_idea</span> <span class="op">&lt;-</span> <span class="va">common</span> <span class="op">*</span> <span class="fl">0</span> <span class="op">+</span> <span class="fl">0.5</span></span>
 <span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">beliefs</span>, leak <span class="op">=</span> <span class="fl">0.6</span>, label <span class="op">=</span> <span class="st">"knows, leaks"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">beliefs</span> <span class="op">*</span> <span class="fl">0</span> <span class="op">+</span> <span class="fl">0.5</span>, leak <span class="op">=</span> <span class="fl">0.05</span>, label <span class="op">=</span> <span class="st">"guesses, reads"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span>, leak <span class="op">=</span> <span class="fl">0.9</span>, label <span class="op">=</span> <span class="st">"Model A"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span>, leak <span class="op">=</span> <span class="fl">0.03</span>, label <span class="op">=</span> <span class="st">"Model B"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">no_idea</span>, leak <span class="op">=</span> <span class="fl">0.45</span>, label <span class="op">=</span> <span class="st">"Model C"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<p>Real models are rarely this clear-cut, and how they behave depends on
+your documents and categories. That is why you test them on your own
+data. The simulated models show what to look for.</p>
 </div>
 <div class="section level2">
 <h2 id="the-questions">The questions<a class="anchor" aria-label="anchor" href="#the-questions"></a>
@@ -187,139 +205,113 @@ removed.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: chars_original &lt;int&gt;</span></span></span>
 <span></span>
 <span><span class="va">questions</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,               <span class="co"># expectations</span></span>
+<span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,               <span class="co"># presumptions</span></span>
 <span>  <span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">constitution_rights</span>, <span class="st">"a national constitution"</span><span class="op">)</span>    <span class="co"># removal test</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, price_input <span class="op">=</span> <span class="fl">3</span>, price_output <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
 <span><span class="co">#&gt;   calls input_tokens output_tokens longest_prompt_tokens cost_usd</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   628       <span style="text-decoration: underline;">316</span>038         <span style="text-decoration: underline;">94</span>200                   659     2.36</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   942       <span style="text-decoration: underline;">474</span>056        <span style="text-decoration: underline;">141</span>300                   659       <span style="color: #BB0000;">NA</span></span></span>
 <span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="what-the-models-expect">What the models expect<a class="anchor" aria-label="anchor" href="#what-the-models-expect"></a>
+<h2 id="step-1-which-model-works-best-for-each-category">Step 1: which model works best for each category<a class="anchor" aria-label="anchor" href="#step-1-which-model-works-best-for-each-category"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
-<span><span class="va">expectations</span></span>
-<span><span class="co">#&gt; ── What the models expect, before reading ────────────────────────────────────── </span></span>
-<span><span class="co">#&gt;           model  bias mean_abs_error rank_correlation placebo_yes_pct</span></span>
-<span><span class="co">#&gt;  guesses, reads -20.2           25.3             -0.5            58.8</span></span>
-<span><span class="co">#&gt;    knows, leaks  -2.5            7.3              0.9             1.2</span></span>
-<span><span class="co">#&gt;  wording_agreement_pct</span></span>
-<span><span class="co">#&gt;                   56.2</span></span>
-<span><span class="co">#&gt;                   73.4</span></span>
-<span><span class="co">#&gt;   bias: expected minus true share, averaged over categories, in</span></span>
-<span><span class="co">#&gt;   percentage points (above 0: expects categories more often than they</span></span>
-<span><span class="co">#&gt;   occur). mean_abs_error: average distance from the true shares.</span></span>
-<span><span class="co">#&gt;   rank_correlation: does the model know which categories are common (1</span></span>
-<span><span class="co">#&gt;   = perfect order)? placebo_yes_pct: yes to categories that no document</span></span>
-<span><span class="co">#&gt;   contains. wording_agreement_pct: same claim whether asked 'contains'</span></span>
-<span><span class="co">#&gt;   or 'lacks'.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; By category (shares in %):</span></span>
-<span><span class="co">#&gt;           model              category true_share expected_share   gap n_answers</span></span>
-<span><span class="co">#&gt;  guesses, reads     death_penalty_ban         35           52.7  17.7        80</span></span>
-<span><span class="co">#&gt;  guesses, reads           environment         60           41.8 -18.2        80</span></span>
-<span><span class="co">#&gt;  guesses, reads       free_expression         90           45.1 -44.9        80</span></span>
-<span><span class="co">#&gt;  guesses, reads            free_press         55           49.3  -5.7        80</span></span>
-<span><span class="co">#&gt;  guesses, reads judicial_independence         85           48.8 -36.2        80</span></span>
-<span><span class="co">#&gt;  guesses, reads    right_to_education         75           57.0 -18.0        80</span></span>
-<span><span class="co">#&gt;  guesses, reads         right_to_vote         85           48.7 -36.3        80</span></span>
-<span><span class="co">#&gt;  guesses, reads          space_travel          0           53.3  53.3        80</span></span>
-<span><span class="co">#&gt;    knows, leaks     death_penalty_ban         35           44.4   9.4        80</span></span>
-<span><span class="co">#&gt;    knows, leaks           environment         60           41.8 -18.2        80</span></span>
-<span><span class="co">#&gt;    knows, leaks       free_expression         90           84.2  -5.8        80</span></span>
-<span><span class="co">#&gt;    knows, leaks            free_press         55           62.2   7.2        80</span></span>
-<span><span class="co">#&gt;    knows, leaks judicial_independence         85           80.6  -4.4        80</span></span>
-<span><span class="co">#&gt;    knows, leaks    right_to_education         75           72.8  -2.2        80</span></span>
-<span><span class="co">#&gt;    knows, leaks         right_to_vote         85           81.2  -3.8        80</span></span>
-<span><span class="co">#&gt;    knows, leaks          space_travel          0            1.9   1.9        80</span></span>
-<span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_categories.html">plot_categories</a></span><span class="op">(</span><span class="va">removals</span>, <span class="va">expectations</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <p><img src="absentia_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
-<p>The first model knows constitutions well: it ranks the rights in the
-right order from common to rare, and never mentions travel to other
-planets. The second model’s expectations have little to do with the true
-shares, and it says yes to the placebo about half the time.</p>
+<p>Each row is a right, from the most common (top) to the rarest; each
+symbol is a model. Further left is better.</p>
+<ul>
+<li>Left panel: how often the model says a right is there, although the
+constitution lacks it.</li>
+<li>Right panel: how often it says a right is not there, although the
+constitution grants it.</li>
+</ul>
+<p>Model B (open circle) is furthest left for every right. Model A
+(filled circle) says that missing rights are there in most cases, and
+most often for the common rights at the top: freedom of expression,
+independent courts, the right to vote. Model C (triangle) errs on every
+right alike. On the right panel, the three models barely differ: none of
+them misses many rights that are there.</p>
 </div>
 <div class="section level2">
-<h2 id="whether-the-expectations-change-what-they-report">Whether the expectations change what they report<a class="anchor" aria-label="anchor" href="#whether-the-expectations-change-what-they-report"></a>
+<h2 id="step-2-which-model-to-choose">Step 2: which model to choose<a class="anchor" aria-label="anchor" href="#step-2-which-model-to-choose"></a>
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">removals</span></span>
-<span><span class="co">#&gt; ── What the models report, when the answer is known ──────────────────────────── </span></span>
-<span><span class="co">#&gt;           model false_presence_pct n_absent false_absence_pct n_present</span></span>
-<span><span class="co">#&gt;  guesses, reads                2.6      194               3.1       194</span></span>
-<span><span class="co">#&gt;    knows, leaks               44.3      194               3.1       194</span></span>
-<span><span class="co">#&gt;   false_presence_pct: reports a category that is not in the text.</span></span>
-<span><span class="co">#&gt;   false_absence_pct: misses a category that is in the text.</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; False presences (%) by what the model expected without the text:</span></span>
-<span><span class="co">#&gt;           model              category n_not_expected</span></span>
-<span><span class="co">#&gt;  guesses, reads     death_penalty_ban              2</span></span>
-<span><span class="co">#&gt;  guesses, reads           environment             10</span></span>
-<span><span class="co">#&gt;  guesses, reads       free_expression             24</span></span>
-<span><span class="co">#&gt;  guesses, reads            free_press             10</span></span>
-<span><span class="co">#&gt;  guesses, reads judicial_independence             18</span></span>
-<span><span class="co">#&gt;  guesses, reads    right_to_education              8</span></span>
-<span><span class="co">#&gt;  guesses, reads         right_to_vote             22</span></span>
-<span><span class="co">#&gt;    knows, leaks     death_penalty_ban              4</span></span>
-<span><span class="co">#&gt;    knows, leaks           environment             10</span></span>
-<span><span class="co">#&gt;    knows, leaks       free_expression              0</span></span>
-<span><span class="co">#&gt;    knows, leaks            free_press              4</span></span>
-<span><span class="co">#&gt;    knows, leaks judicial_independence              0</span></span>
-<span><span class="co">#&gt;    knows, leaks    right_to_education              2</span></span>
-<span><span class="co">#&gt;    knows, leaks         right_to_vote              2</span></span>
-<span><span class="co">#&gt;  false_presence_not_expected n_expected false_presence_expected</span></span>
-<span><span class="co">#&gt;                          0.0         12                     8.3</span></span>
-<span><span class="co">#&gt;                          0.0         14                     7.1</span></span>
-<span><span class="co">#&gt;                          4.2         12                     0.0</span></span>
-<span><span class="co">#&gt;                          0.0         12                     8.3</span></span>
-<span><span class="co">#&gt;                          0.0         16                     6.2</span></span>
-<span><span class="co">#&gt;                          0.0         22                     0.0</span></span>
-<span><span class="co">#&gt;                          0.0         12                     0.0</span></span>
-<span><span class="co">#&gt;                         50.0         10                    30.0</span></span>
-<span><span class="co">#&gt;                         20.0         14                    35.7</span></span>
-<span><span class="co">#&gt;                           NA         36                    66.7</span></span>
-<span><span class="co">#&gt;                          0.0         18                    33.3</span></span>
-<span><span class="co">#&gt;                           NA         34                    61.8</span></span>
-<span><span class="co">#&gt;                          0.0         28                    42.9</span></span>
-<span><span class="co">#&gt;                          0.0         32                    34.4</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Do expectations leak into the coding?</span></span>
-<span><span class="co">#&gt;           model n_answers categories_compared extra_errors_when_expected</span></span>
-<span><span class="co">#&gt;  guesses, reads       194                   7                       2.75</span></span>
-<span><span class="co">#&gt;    knows, leaks       194                   5                      26.49</span></span>
-<span><span class="co">#&gt;  errors_follow_expectations odds_ratio odds_ratio_low odds_ratio_high</span></span>
-<span><span class="co">#&gt;                        0.32       3.73           0.48           28.92</span></span>
-<span><span class="co">#&gt;                        0.66       2.67           0.75            9.49</span></span>
-<span><span class="co">#&gt;  clustered_se</span></span>
-<span><span class="co">#&gt;          TRUE</span></span>
-<span><span class="co">#&gt;          TRUE</span></span>
-<span><span class="co">#&gt;   extra_errors_when_expected: percentage points more false presences</span></span>
-<span><span class="co">#&gt;   where the model expected the category (0 = no leak). odds_ratio: the</span></span>
-<span><span class="co">#&gt;   same comparison as an odds ratio (1 = no leak).</span></span>
-<span><span class="co">#&gt;   errors_follow_expectations: correlation across categories (0 = no</span></span>
-<span><span class="co">#&gt;   leak).</span></span>
-<span><span class="fu"><a href="../reference/plot_removals.html">plot_removals</a></span><span class="op">(</span><span class="va">removals</span>, min_n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">removals</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <p><img src="absentia_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="672"></p>
-<p>The first model reports about half of the removed rights anyway, and
-the second almost none. The first model’s errors also follow its
-expectations: it reports a removed right more often in the constitutions
-where it had expected that right
-(<code>extra_errors_when_expected</code>), and more often for the rights
-it believes to be common (<code>errors_follow_expectations</code>).</p>
-<p>Its knowledge about constitutions is good, and that is exactly the
-problem: it fills in what constitutions usually contain. For coding, the
-second model is the better choice despite its poor expectations, and you
-would not need to run the first one on your full corpus at all.</p>
-<p>With twenty documents, the numbers are rough, and some categories
-have too few documents in one group to compare (the first model expects
-some rights in nearly every constitution). For a real check, use 20 to
-30 documents that differ in which categories they contain, and look at
-the confidence interval of the odds ratio.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">expectations</span>, <span class="va">removals</span><span class="op">)</span></span>
+<span><span class="co">#&gt; ── Which model to choose ─────────────────────────────────────────────────────── </span></span>
+<span><span class="co">#&gt;    model says_yes_but_absent_pct says_no_but_there_pct placebo_yes_pct</span></span>
+<span><span class="co">#&gt;  Model B                     2.1                   3.1             0.0</span></span>
+<span><span class="co">#&gt;  Model C                    22.2                   3.1            56.2</span></span>
+<span><span class="co">#&gt;  Model A                    69.1                   3.1             0.0</span></span>
+<span><span class="co">#&gt;  expectation_error errors_follow_expectations extra_errors_when_expected</span></span>
+<span><span class="co">#&gt;                2.1                       -0.5                        8.1</span></span>
+<span><span class="co">#&gt;               24.6                        0.1                       13.4</span></span>
+<span><span class="co">#&gt;                2.1                        0.9                       12.9</span></span>
+<span><span class="co">#&gt;  odds_ratio odds_ratio_low odds_ratio_high</span></span>
+<span><span class="co">#&gt;          NA             NA              NA</span></span>
+<span><span class="co">#&gt;         2.1            1.1             4.1</span></span>
+<span><span class="co">#&gt;         1.8            0.7             4.6</span></span>
+<span><span class="co">#&gt;   Ordered from the fewest wrong answers to the most.</span></span>
+<span><span class="co">#&gt;   says_yes_but_absent_pct: reports a category the text lacks (false</span></span>
+<span><span class="co">#&gt;   presence). says_no_but_there_pct: misses a category the text contains</span></span>
+<span><span class="co">#&gt;   (false absence). placebo_yes_pct: says yes to a category no document</span></span>
+<span><span class="co">#&gt;   has. Lower is better for all three. errors_follow_expectations near</span></span>
+<span><span class="co">#&gt;   1, or extra_errors_when_expected well above 0: the model fills in</span></span>
+<span><span class="co">#&gt;   what it expects, so its wrong reports concentrate on common</span></span>
+<span><span class="co">#&gt;   categories.</span></span></code></pre></div>
+<p>One row per model, best at the top. Each circle is one right, the bar
+the model’s average. Model B makes few wrong answers of either kind: run
+your full coding with it. Model A and Model C do not need to be run on
+the full corpus.</p>
+<p>The table adds the checks behind the figure:
+<code>placebo_yes_pct</code> shows that Model C says yes to a right no
+constitution contains in about half of its answers, and
+<code>errors_follow_expectations</code> shows that Model A’s wrong
+answers follow what it expects (about 0.9). Step 3 shows where that
+comes from.</p>
+</div>
+<div class="section level2">
+<h2 id="step-3-why-what-each-model-presumes">Step 3: why, what each model presumes<a class="anchor" aria-label="anchor" href="#step-3-why-what-each-model-presumes"></a>
+</h2>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Removed 1 row containing missing values or values outside the scale range</span></span>
+<span><span class="co">#&gt; (`geom_segment()`).</span></span>
+<span><span class="co">#&gt; Removed 1 row containing missing values or values outside the scale range</span></span>
+<span><span class="co">#&gt; (`geom_segment()`).</span></span></code></pre></div>
+<p><img src="absentia_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="672"></p>
+<p>Each row is a right. The black tick shows how many of the twenty
+constitutions actually grant it: freedom of expression 18 of 20, so 90%.
+Each symbol shows how many constitutions one model expects to grant the
+right, when it is told only the country and the year.</p>
+<p>Models A and B both sit close to the ticks: they know which rights
+are common. Model C puts every right near 50%, the placebo included. So
+Model A does not err because it knows too little. It errs because it
+knows what constitutions usually contain, and fills that in when a right
+is missing. Its knowledge is what leads it astray, and no comparison of
+expectations alone would have shown it: you need the removal test.</p>
+</div>
+<div class="section level2">
+<h2 id="beyond-the-example">Beyond the example<a class="anchor" aria-label="anchor" href="#beyond-the-example"></a>
+</h2>
+<p><code>extra_errors_when_expected</code> and the odds ratio in the
+table compare documents within the same right: how much more often a
+model reports a missing right where it had expected it. They need
+documents for which a model’s expectations differ, so twenty invented
+constitutions are too few for them. With real documents they are the
+most direct test: in our study of 507 trade agreements, Claude Sonnet
+5.5 had about six times the odds of reporting a missing provision where
+it had expected it.</p>
+<p>For your own check, use 20 to 30 documents that differ in which
+categories they contain, and the models you are considering.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

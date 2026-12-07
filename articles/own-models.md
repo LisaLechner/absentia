@@ -93,17 +93,18 @@ If the run stops, run the same line again: answered calls are skipped
 and failed ones are tried again. Keep `answers.jsonl`; it records every
 answer with the model’s settings, tokens and time.
 
-## 6. Compare
+## 6. Compare the models
 
 ``` r
 
 expectations <- compare_expectations(answers, removal_truth(test), my_categories)
 removals <- test_removals(answers, removal_truth(test))
-expectations
-removals
 
-plot_expectations(expectations, base_family = "EB Garamond")
-plot_removals(removals, base_family = "EB Garamond")
+font <- "EB Garamond"                              # the font of your manuscript
+plot_categories(removals, expectations, base_family = font)   # which model for which category
+plot_models(removals, base_family = font)                     # which model overall
+compare_models(expectations, removals)                        # the same as a table
+plot_expectations(expectations, base_family = font)           # why: what each model presumes
 ```
 
 With a removal test, the true shares for the expectations come from the
@@ -116,10 +117,14 @@ population with known shares, pass the shares (columns `category`,
 
 ## 7. Decide
 
-Leave out models that report many removed categories, above all if those
-errors follow their expectations (`extra_errors_when_expected` clearly
-above zero, an odds ratio clearly above one). Run your full coding only
-with the models that remain.
+Run your full coding with the models at the top of
+[`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md),
+or, per category, with the model furthest left in
+[`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md).
+Leave out models that report many missing categories, above all if those
+wrong reports follow their expectations (`errors_follow_expectations`
+near 1, `extra_errors_when_expected` clearly above zero, an odds ratio
+clearly above one), and models that say yes to placebos.
 
 ## Answers from another pipeline
 

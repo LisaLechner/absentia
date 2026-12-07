@@ -54,9 +54,13 @@
   : Compare what the models expect with what the documents contain
 - [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
   : Test whether expectations change what the models report
+- [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
+  : Compare the models: which one to choose?
 - [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-  : Plot what the models expect against what the documents contain
-- [`plot_removals()`](https://lisalechner.github.io/absentia/reference/plot_removals.md)
-  : Plot whether expectations change what the models report
+  : Plot what each model presumes, before reading
+- [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
+  : Plot which model works best for each category
+- [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
+  : Plot which model to choose
 - [`theme_absentia()`](https://lisalechner.github.io/absentia/reference/theme_absentia.md)
   : A quiet theme for the figures

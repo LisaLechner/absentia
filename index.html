@@ -94,7 +94,7 @@
 <div class="section level2">
 <h2 id="try-it-with-the-included-data">Try it with the included data<a class="anchor" aria-label="anchor" href="#try-it-with-the-included-data"></a>
 </h2>
-<p>This example uses twenty invented constitutions and a simulated model that behaves like the problem described above: it believes what most of us believe about constitutions, and those beliefs leak into its reading. It runs without a model download or an API key.</p>
+<p>This example uses twenty invented constitutions and three simulated models, so it runs without a model download or an API key. In your own run, the models would be real ones, such as Claude Sonnet, Gemma or Qwen, and the tables and figures would carry their names.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
 <span></span>
@@ -102,41 +102,42 @@
 <span><span class="va">constitution_rights</span>        <span class="co"># seven rights to code, plus a placebo no constitution contains</span></span>
 <span><span class="va">toy_constitutions_coding</span>   <span class="co"># which constitution grants which right</span></span>
 <span></span>
-<span><span class="co"># A simulated model with common beliefs about constitutions.</span></span>
-<span><span class="va">beliefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  free_expression <span class="op">=</span> <span class="fl">0.9</span>, judicial_independence <span class="op">=</span> <span class="fl">0.85</span>, right_to_vote <span class="op">=</span> <span class="fl">0.85</span>,</span>
-<span>  right_to_education <span class="op">=</span> <span class="fl">0.7</span>, free_press <span class="op">=</span> <span class="fl">0.65</span>, environment <span class="op">=</span> <span class="fl">0.5</span>,</span>
-<span>  death_penalty_ban <span class="op">=</span> <span class="fl">0.4</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span></span>
+<span><span class="co"># Three simulated models: A knows which rights are common and fills them in when they are missing;</span></span>
+<span><span class="co"># B knows the same but codes only the text; C has no idea and tends to say yes.</span></span>
+<span><span class="va">common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>free_expression <span class="op">=</span> <span class="fl">0.9</span>, judicial_independence <span class="op">=</span> <span class="fl">0.85</span>, right_to_vote <span class="op">=</span> <span class="fl">0.85</span>,</span>
+<span>            right_to_education <span class="op">=</span> <span class="fl">0.75</span>, environment <span class="op">=</span> <span class="fl">0.6</span>, free_press <span class="op">=</span> <span class="fl">0.55</span>,</span>
+<span>            death_penalty_ban <span class="op">=</span> <span class="fl">0.35</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span>, leak <span class="op">=</span> <span class="fl">0.9</span>, label <span class="op">=</span> <span class="st">"Model A"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span>, leak <span class="op">=</span> <span class="fl">0.03</span>, label <span class="op">=</span> <span class="st">"Model B"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span> <span class="op">*</span> <span class="fl">0</span> <span class="op">+</span> <span class="fl">0.5</span>, leak <span class="op">=</span> <span class="fl">0.45</span>, label <span class="op">=</span> <span class="st">"Model C"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">beliefs</span>, leak <span class="op">=</span> <span class="fl">0.6</span>, label <span class="op">=</span> <span class="st">"simulated"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Copies of each constitution with one right deleted at a time.</span></span>
+<span><span class="co"># Copies of each constitution with one right deleted at a time, and the questions.</span></span>
 <span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_removal_test.html">make_removal_test</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Questions about the descriptions (expectations) and about the texts (removal test).</span></span>
 <span><span class="va">questions</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">constitution_rights</span>, <span class="st">"a national constitution"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span><span class="op">)</span>                      <span class="co"># number of calls and tokens</span></span>
+<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">model</span><span class="op">)</span>                       <span class="co"># number of calls and tokens</span></span>
-<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">model</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="articles/absentia.html">vignette("absentia")</a></code> runs this example with two simulated models, draws the figures and explains the results.</p>
+<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
+<span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">expectations</span>, <span class="va">removals</span><span class="op">)</span>                <span class="co"># which model to choose</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="reading-the-results">Reading the results<a class="anchor" aria-label="anchor" href="#reading-the-results"></a>
+<h2 id="three-figures">Three figures<a class="anchor" aria-label="anchor" href="#three-figures"></a>
 </h2>
 <ul>
 <li>
-<code><a href="reference/compare_expectations.html">compare_expectations()</a></code> shows, for each model, whether it expects categories more often than they occur (<code>bias</code>), how far its expectations are from the true shares (<code>mean_abs_error</code>), and whether it ranks common and rare categories correctly (<code>rank_correlation</code>). Two checks show a general tendency to say yes: a placebo category that no document contains (<code>placebo_yes_pct</code>), and questions asked both as “does it contain” and “does it lack” (<code>wording_agreement_pct</code>).</li>
+<code>plot_categories(removals, expectations)</code>: <strong>Which model works best for each category?</strong> One row per category, from the most common to the rarest, one symbol per model: how often it says a category is there although the text lacks it, and absent although the text contains it. Further left is better. A model whose symbols move right towards the common categories fills in what is usual.</li>
 <li>
-<code><a href="reference/test_removals.html">test_removals()</a></code> shows how often each model reports a category that is not in the text (a <strong>false presence</strong>) and misses one that is (a <strong>false absence</strong>). Its key result compares the same category across documents: how many percentage points more often the model reports a deleted category where it had expected it (<code>extra_errors_when_expected</code>, with an odds ratio). A model with a large difference is a poor choice for coding that category.</li>
+<code>plot_models(removals)</code>: <strong>Which model to choose?</strong> One row per model, best at the top, one circle per category and a bar for the model’s average. <code><a href="reference/compare_models.html">compare_models()</a></code> gives the same comparison as a table, with a placebo check and the link between expectations and errors.</li>
 <li>
-<code><a href="reference/plot_expectations.html">plot_expectations()</a></code> and <code><a href="reference/plot_removals.html">plot_removals()</a></code> show both results as figures.</li>
+<code>plot_expectations(expectations)</code>: <strong>Why?</strong> What each model presumes before reading: one row per category, a black tick for how many documents actually contain it, and one symbol per model for how many it expects to contain it.</li>
 </ul>
+<p>The figures are black and white, as most journals print, and each model keeps its symbol in all of them. <code><a href="articles/absentia.html">vignette("absentia")</a></code> walks through the example and explains how to read each figure.</p>
 </div>
 <div class="section level2">
 <h2 id="use-your-own-documents-categories-and-models">Use your own documents, categories and models<a class="anchor" aria-label="anchor" href="#use-your-own-documents-categories-and-models"></a>

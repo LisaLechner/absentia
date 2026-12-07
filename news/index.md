@@ -19,7 +19,12 @@ First version.
   [`removal_truth()`](https://lisalechner.github.io/absentia/reference/removal_truth.md),
   [`questions_with_text()`](https://lisalechner.github.io/absentia/reference/questions_with_text.md),
   [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md),
-  [`plot_removals()`](https://lisalechner.github.io/absentia/reference/plot_removals.md).
+  [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md).
+- Decide:
+  [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
+  and
+  [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
+  bring both tests together, one row per model.
 - Models:
   [`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
   [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md),

@@ -87,25 +87,39 @@ right. The placebo, rules on travel to other planets, is in none of
 them; a model that reports it is agreeing with the question rather than
 reading.
 
-## Two simulated models
+## Three simulated models
 
-The first model holds the beliefs most of us share about constitutions
-(almost all protect freedom of expression; fewer ban the death penalty)
-and lets them leak into its reading. The second has no particular
-beliefs and reads carefully.
+In your own run, you would compare real models, for example Claude
+Sonnet, Gemma and Qwen, and the figures would carry their names. Here we
+use three simulated models whose behaviour we know, so you can see what
+the tests find:
+
+- **Model A** knows constitutions well: it knows which rights are
+  common. But it assumes that a constitution is complete, and when a
+  right is missing from the text, it often reports it anyway, the more
+  often the more common the right is.
+- **Model B** knows constitutions just as well, but codes only what is
+  in the text.
+- **Model C** has no idea which rights are common and tends to say yes.
 
 ``` r
 
-beliefs <- c(
+common <- c(
   free_expression = 0.9, judicial_independence = 0.85, right_to_vote = 0.85,
-  right_to_education = 0.7, free_press = 0.65, environment = 0.5,
-  death_penalty_ban = 0.4, space_travel = 0.01
+  right_to_education = 0.75, environment = 0.6, free_press = 0.55,
+  death_penalty_ban = 0.35, space_travel = 0.01
 )
+no_idea <- common * 0 + 0.5
 models <- list(
-  model_mock(constitution_rights, beliefs, leak = 0.6, label = "knows, leaks"),
-  model_mock(constitution_rights, beliefs * 0 + 0.5, leak = 0.05, label = "guesses, reads")
+  model_mock(constitution_rights, common, leak = 0.9, label = "Model A"),
+  model_mock(constitution_rights, common, leak = 0.03, label = "Model B"),
+  model_mock(constitution_rights, no_idea, leak = 0.45, label = "Model C")
 )
 ```
+
+Real models are rarely this clear-cut, and how they behave depends on
+your documents and categories. That is why you test them on your own
+data. The simulated models show what to look for.
 
 ## The questions
 
@@ -131,145 +145,123 @@ head(check_removals(test, toy_constitutions, constitution_rights))
 #> # ℹ 1 more variable: chars_original <int>
 
 questions <- dplyr::bind_rows(
-  questions_without_text(toy_constitutions, constitution_rights),               # expectations
+  questions_without_text(toy_constitutions, constitution_rights),               # presumptions
   questions_with_text(test, constitution_rights, "a national constitution")    # removal test
 )
-estimate_cost(questions, models, price_input = 3, price_output = 15)
+estimate_cost(questions, models)
 #> # A tibble: 1 × 5
 #>   calls input_tokens output_tokens longest_prompt_tokens cost_usd
 #>   <int>        <dbl>         <dbl>                 <dbl>    <dbl>
-#> 1   628       316038         94200                   659     2.36
+#> 1   942       474056        141300                   659       NA
 answers <- ask_models(questions, models, tempfile(fileext = ".jsonl"), quiet = TRUE)
 ```
 
-## What the models expect
-
-``` r
-
-expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
-expectations
-#> ── What the models expect, before reading ────────────────────────────────────── 
-#>           model  bias mean_abs_error rank_correlation placebo_yes_pct
-#>  guesses, reads -20.2           25.3             -0.5            58.8
-#>    knows, leaks  -2.5            7.3              0.9             1.2
-#>  wording_agreement_pct
-#>                   56.2
-#>                   73.4
-#>   bias: expected minus true share, averaged over categories, in
-#>   percentage points (above 0: expects categories more often than they
-#>   occur). mean_abs_error: average distance from the true shares.
-#>   rank_correlation: does the model know which categories are common (1
-#>   = perfect order)? placebo_yes_pct: yes to categories that no document
-#>   contains. wording_agreement_pct: same claim whether asked 'contains'
-#>   or 'lacks'.
-#> 
-#> By category (shares in %):
-#>           model              category true_share expected_share   gap n_answers
-#>  guesses, reads     death_penalty_ban         35           52.7  17.7        80
-#>  guesses, reads           environment         60           41.8 -18.2        80
-#>  guesses, reads       free_expression         90           45.1 -44.9        80
-#>  guesses, reads            free_press         55           49.3  -5.7        80
-#>  guesses, reads judicial_independence         85           48.8 -36.2        80
-#>  guesses, reads    right_to_education         75           57.0 -18.0        80
-#>  guesses, reads         right_to_vote         85           48.7 -36.3        80
-#>  guesses, reads          space_travel          0           53.3  53.3        80
-#>    knows, leaks     death_penalty_ban         35           44.4   9.4        80
-#>    knows, leaks           environment         60           41.8 -18.2        80
-#>    knows, leaks       free_expression         90           84.2  -5.8        80
-#>    knows, leaks            free_press         55           62.2   7.2        80
-#>    knows, leaks judicial_independence         85           80.6  -4.4        80
-#>    knows, leaks    right_to_education         75           72.8  -2.2        80
-#>    knows, leaks         right_to_vote         85           81.2  -3.8        80
-#>    knows, leaks          space_travel          0            1.9   1.9        80
-plot_expectations(expectations)
-```
-
-![](absentia_files/figure-html/unnamed-chunk-5-1.png)
-
-The first model knows constitutions well: it ranks the rights in the
-right order from common to rare, and never mentions travel to other
-planets. The second model’s expectations have little to do with the true
-shares, and it says yes to the placebo about half the time.
-
-## Whether the expectations change what they report
+## Step 1: which model works best for each category
 
 ``` r
 
 removals <- test_removals(answers, removal_truth(test))
-removals
-#> ── What the models report, when the answer is known ──────────────────────────── 
-#>           model false_presence_pct n_absent false_absence_pct n_present
-#>  guesses, reads                2.6      194               3.1       194
-#>    knows, leaks               44.3      194               3.1       194
-#>   false_presence_pct: reports a category that is not in the text.
-#>   false_absence_pct: misses a category that is in the text.
-#> 
-#> False presences (%) by what the model expected without the text:
-#>           model              category n_not_expected
-#>  guesses, reads     death_penalty_ban              2
-#>  guesses, reads           environment             10
-#>  guesses, reads       free_expression             24
-#>  guesses, reads            free_press             10
-#>  guesses, reads judicial_independence             18
-#>  guesses, reads    right_to_education              8
-#>  guesses, reads         right_to_vote             22
-#>    knows, leaks     death_penalty_ban              4
-#>    knows, leaks           environment             10
-#>    knows, leaks       free_expression              0
-#>    knows, leaks            free_press              4
-#>    knows, leaks judicial_independence              0
-#>    knows, leaks    right_to_education              2
-#>    knows, leaks         right_to_vote              2
-#>  false_presence_not_expected n_expected false_presence_expected
-#>                          0.0         12                     8.3
-#>                          0.0         14                     7.1
-#>                          4.2         12                     0.0
-#>                          0.0         12                     8.3
-#>                          0.0         16                     6.2
-#>                          0.0         22                     0.0
-#>                          0.0         12                     0.0
-#>                         50.0         10                    30.0
-#>                         20.0         14                    35.7
-#>                           NA         36                    66.7
-#>                          0.0         18                    33.3
-#>                           NA         34                    61.8
-#>                          0.0         28                    42.9
-#>                          0.0         32                    34.4
-#> 
-#> Do expectations leak into the coding?
-#>           model n_answers categories_compared extra_errors_when_expected
-#>  guesses, reads       194                   7                       2.75
-#>    knows, leaks       194                   5                      26.49
-#>  errors_follow_expectations odds_ratio odds_ratio_low odds_ratio_high
-#>                        0.32       3.73           0.48           28.92
-#>                        0.66       2.67           0.75            9.49
-#>  clustered_se
-#>          TRUE
-#>          TRUE
-#>   extra_errors_when_expected: percentage points more false presences
-#>   where the model expected the category (0 = no leak). odds_ratio: the
-#>   same comparison as an odds ratio (1 = no leak).
-#>   errors_follow_expectations: correlation across categories (0 = no
-#>   leak).
-plot_removals(removals, min_n = 2)
+expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
+plot_categories(removals, expectations, min_n = 5)
+```
+
+![](absentia_files/figure-html/unnamed-chunk-5-1.png)
+
+Each row is a right, from the most common (top) to the rarest; each
+symbol is a model. Further left is better.
+
+- Left panel: how often the model says a right is there, although the
+  constitution lacks it.
+- Right panel: how often it says a right is not there, although the
+  constitution grants it.
+
+Model B (open circle) is furthest left for every right. Model A (filled
+circle) says that missing rights are there in most cases, and most often
+for the common rights at the top: freedom of expression, independent
+courts, the right to vote. Model C (triangle) errs on every right alike.
+On the right panel, the three models barely differ: none of them misses
+many rights that are there.
+
+## Step 2: which model to choose
+
+``` r
+
+plot_models(removals, min_n = 5)
 ```
 
 ![](absentia_files/figure-html/unnamed-chunk-6-1.png)
 
-The first model reports about half of the removed rights anyway, and the
-second almost none. The first model’s errors also follow its
-expectations: it reports a removed right more often in the constitutions
-where it had expected that right (`extra_errors_when_expected`), and
-more often for the rights it believes to be common
-(`errors_follow_expectations`).
+``` r
 
-Its knowledge about constitutions is good, and that is exactly the
-problem: it fills in what constitutions usually contain. For coding, the
-second model is the better choice despite its poor expectations, and you
-would not need to run the first one on your full corpus at all.
+compare_models(expectations, removals)
+#> ── Which model to choose ─────────────────────────────────────────────────────── 
+#>    model says_yes_but_absent_pct says_no_but_there_pct placebo_yes_pct
+#>  Model B                     2.1                   3.1             0.0
+#>  Model C                    22.2                   3.1            56.2
+#>  Model A                    69.1                   3.1             0.0
+#>  expectation_error errors_follow_expectations extra_errors_when_expected
+#>                2.1                       -0.5                        8.1
+#>               24.6                        0.1                       13.4
+#>                2.1                        0.9                       12.9
+#>  odds_ratio odds_ratio_low odds_ratio_high
+#>          NA             NA              NA
+#>         2.1            1.1             4.1
+#>         1.8            0.7             4.6
+#>   Ordered from the fewest wrong answers to the most.
+#>   says_yes_but_absent_pct: reports a category the text lacks (false
+#>   presence). says_no_but_there_pct: misses a category the text contains
+#>   (false absence). placebo_yes_pct: says yes to a category no document
+#>   has. Lower is better for all three. errors_follow_expectations near
+#>   1, or extra_errors_when_expected well above 0: the model fills in
+#>   what it expects, so its wrong reports concentrate on common
+#>   categories.
+```
 
-With twenty documents, the numbers are rough, and some categories have
-too few documents in one group to compare (the first model expects some
-rights in nearly every constitution). For a real check, use 20 to 30
-documents that differ in which categories they contain, and look at the
-confidence interval of the odds ratio.
+One row per model, best at the top. Each circle is one right, the bar
+the model’s average. Model B makes few wrong answers of either kind: run
+your full coding with it. Model A and Model C do not need to be run on
+the full corpus.
+
+The table adds the checks behind the figure: `placebo_yes_pct` shows
+that Model C says yes to a right no constitution contains in about half
+of its answers, and `errors_follow_expectations` shows that Model A’s
+wrong answers follow what it expects (about 0.9). Step 3 shows where
+that comes from.
+
+## Step 3: why, what each model presumes
+
+``` r
+
+plot_expectations(expectations)
+#> Warning: Removed 1 row containing missing values or values outside the scale range
+#> (`geom_segment()`).
+#> Removed 1 row containing missing values or values outside the scale range
+#> (`geom_segment()`).
+```
+
+![](absentia_files/figure-html/unnamed-chunk-7-1.png)
+
+Each row is a right. The black tick shows how many of the twenty
+constitutions actually grant it: freedom of expression 18 of 20, so 90%.
+Each symbol shows how many constitutions one model expects to grant the
+right, when it is told only the country and the year.
+
+Models A and B both sit close to the ticks: they know which rights are
+common. Model C puts every right near 50%, the placebo included. So
+Model A does not err because it knows too little. It errs because it
+knows what constitutions usually contain, and fills that in when a right
+is missing. Its knowledge is what leads it astray, and no comparison of
+expectations alone would have shown it: you need the removal test.
+
+## Beyond the example
+
+`extra_errors_when_expected` and the odds ratio in the table compare
+documents within the same right: how much more often a model reports a
+missing right where it had expected it. They need documents for which a
+model’s expectations differ, so twenty invented constitutions are too
+few for them. With real documents they are the most direct test: in our
+study of 507 trade agreements, Claude Sonnet 5.5 had about six times the
+odds of reporting a missing provision where it had expected it.
+
+For your own check, use 20 to 30 documents that differ in which
+categories they contain, and the models you are considering.

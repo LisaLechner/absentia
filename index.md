@@ -93,10 +93,10 @@ the provider’s API key in `~/.Renviron` (for example
 
 ## Try it with the included data
 
-This example uses twenty invented constitutions and a simulated model
-that behaves like the problem described above: it believes what most of
-us believe about constitutions, and those beliefs leak into its reading.
-It runs without a model download or an API key.
+This example uses twenty invented constitutions and three simulated
+models, so it runs without a model download or an API key. In your own
+run, the models would be real ones, such as Claude Sonnet, Gemma or
+Qwen, and the tables and figures would carry their names.
 
 ``` r
 
@@ -106,56 +106,54 @@ toy_constitutions          # twenty invented constitutions: id, description, tex
 constitution_rights        # seven rights to code, plus a placebo no constitution contains
 toy_constitutions_coding   # which constitution grants which right
 
-# A simulated model with common beliefs about constitutions.
-beliefs <- c(
-  free_expression = 0.9, judicial_independence = 0.85, right_to_vote = 0.85,
-  right_to_education = 0.7, free_press = 0.65, environment = 0.5,
-  death_penalty_ban = 0.4, space_travel = 0.01
+# Three simulated models: A knows which rights are common and fills them in when they are missing;
+# B knows the same but codes only the text; C has no idea and tends to say yes.
+common <- c(free_expression = 0.9, judicial_independence = 0.85, right_to_vote = 0.85,
+            right_to_education = 0.75, environment = 0.6, free_press = 0.55,
+            death_penalty_ban = 0.35, space_travel = 0.01)
+models <- list(
+  model_mock(constitution_rights, common, leak = 0.9, label = "Model A"),
+  model_mock(constitution_rights, common, leak = 0.03, label = "Model B"),
+  model_mock(constitution_rights, common * 0 + 0.5, leak = 0.45, label = "Model C")
 )
-model <- model_mock(constitution_rights, beliefs, leak = 0.6, label = "simulated")
 
-# Copies of each constitution with one right deleted at a time.
+# Copies of each constitution with one right deleted at a time, and the questions.
 test <- make_removal_test(toy_constitutions, constitution_rights)
-
-# Questions about the descriptions (expectations) and about the texts (removal test).
 questions <- dplyr::bind_rows(
   questions_without_text(toy_constitutions, constitution_rights),
   questions_with_text(test, constitution_rights, "a national constitution")
 )
+estimate_cost(questions, models)                      # number of calls and tokens
+answers <- ask_models(questions, models, "answers.jsonl")
 
-estimate_cost(questions, model)                       # number of calls and tokens
-answers <- ask_models(questions, model, "answers.jsonl")
-
-compare_expectations(answers, toy_constitutions_coding, constitution_rights)
-test_removals(answers, removal_truth(test))
+expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
+removals <- test_removals(answers, removal_truth(test))
+compare_models(expectations, removals)                # which model to choose
 ```
 
+## Three figures
+
+- `plot_categories(removals, expectations)`: **Which model works best
+  for each category?** One row per category, from the most common to the
+  rarest, one symbol per model: how often it says a category is there
+  although the text lacks it, and absent although the text contains it.
+  Further left is better. A model whose symbols move right towards the
+  common categories fills in what is usual.
+- `plot_models(removals)`: **Which model to choose?** One row per model,
+  best at the top, one circle per category and a bar for the model’s
+  average.
+  [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
+  gives the same comparison as a table, with a placebo check and the
+  link between expectations and errors.
+- `plot_expectations(expectations)`: **Why?** What each model presumes
+  before reading: one row per category, a black tick for how many
+  documents actually contain it, and one symbol per model for how many
+  it expects to contain it.
+
+The figures are black and white, as most journals print, and each model
+keeps its symbol in all of them.
 [`vignette("absentia")`](https://lisalechner.github.io/absentia/articles/absentia.md)
-runs this example with two simulated models, draws the figures and
-explains the results.
-
-## Reading the results
-
-- [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
-  shows, for each model, whether it expects categories more often than
-  they occur (`bias`), how far its expectations are from the true shares
-  (`mean_abs_error`), and whether it ranks common and rare categories
-  correctly (`rank_correlation`). Two checks show a general tendency to
-  say yes: a placebo category that no document contains
-  (`placebo_yes_pct`), and questions asked both as “does it contain” and
-  “does it lack” (`wording_agreement_pct`).
-- [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
-  shows how often each model reports a category that is not in the text
-  (a **false presence**) and misses one that is (a **false absence**).
-  Its key result compares the same category across documents: how many
-  percentage points more often the model reports a deleted category
-  where it had expected it (`extra_errors_when_expected`, with an odds
-  ratio). A model with a large difference is a poor choice for coding
-  that category.
-- [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-  and
-  [`plot_removals()`](https://lisalechner.github.io/absentia/reference/plot_removals.md)
-  show both results as figures.
+walks through the example and explains how to read each figure.
 
 ## Use your own documents, categories and models
 

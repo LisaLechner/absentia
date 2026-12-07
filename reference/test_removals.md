@@ -55,9 +55,13 @@ A list of class `absentia_removals` with these tables:
   (`false_presence_pct`, among texts where a category is absent) and of
   false absences (`false_absence_pct`, among texts where it is present);
 
-- `by_category`: for each model and category, the share of false
-  presences where the model had expected the category and where it had
-  not;
+- `by_category`: for each model and category, how strongly the model
+  expected the category in the texts where it is absent (`expected_pct`,
+  its mean probability without the text), how often it reported the
+  category there anyway (`false_presence_pct`), how often it missed the
+  category where it is present (`false_absence_pct`), and the false
+  presences separately for the documents where it had expected the
+  category and where it had not;
 
 - `leak`: for each model, the summary of that comparison.
   `extra_errors_when_expected` is the difference in false presences
@@ -93,9 +97,11 @@ hard to read cannot produce the result on its own.
 ## See also
 
 [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
-for the first test,
-[`plot_removals()`](https://lisalechner.github.io/absentia/reference/plot_removals.md)
-for the figure.
+for what the models presume,
+[`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
+and
+[`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
+for the figures.
 
 ## Examples
 
@@ -111,33 +117,41 @@ answers <- ask_models(questions, mock, tempfile(), quiet = TRUE)
 test_removals(answers, removal_truth(test))
 #> ── What the models report, when the answer is known ──────────────────────────── 
 #>  model false_presence_pct n_absent false_absence_pct n_present
-#>   mock               39.2      194               3.1       194
+#>   mock               38.1      194               3.1       194
 #>   false_presence_pct: reports a category that is not in the text.
 #>   false_absence_pct: misses a category that is in the text.
 #> 
 #> False presences (%) by what the model expected without the text:
-#>  model              category n_not_expected false_presence_not_expected
-#>   mock     death_penalty_ban              4                        50.0
-#>   mock           environment             10                        20.0
-#>   mock       free_expression              0                          NA
-#>   mock            free_press             10                         0.0
-#>   mock judicial_independence             18                        38.9
-#>   mock    right_to_education              8                         0.0
-#>   mock         right_to_vote              0                          NA
+#>  model              category expected_pct false_presence_pct n_absent
+#>   mock     death_penalty_ban         49.4               35.7       14
+#>   mock           environment         48.1               25.0       24
+#>   mock       free_expression         93.3               66.7       36
+#>   mock            free_press         50.8               22.7       22
+#>   mock judicial_independence         49.3               35.3       34
+#>   mock    right_to_education         55.1               26.7       30
+#>   mock         right_to_vote         88.5               41.2       34
+#>  false_absence_pct n_present n_not_expected false_presence_not_expected
+#>                7.1        14              6                        33.3
+#>                0.0        24             10                        20.0
+#>                2.8        36              0                          NA
+#>                9.1        22              8                         0.0
+#>                0.0        34             18                        38.9
+#>                6.7        30              8                         0.0
+#>                0.0        34              0                          NA
 #>  n_expected false_presence_expected
-#>          10                    30.0
-#>          14                    35.7
+#>           8                    37.5
+#>          14                    28.6
 #>          36                    66.7
-#>          12                    41.7
+#>          14                    35.7
 #>          16                    31.2
-#>          22                    40.9
+#>          22                    36.4
 #>          34                    41.2
 #> 
 #> Do expectations leak into the coding?
 #>  model n_answers categories_compared extra_errors_when_expected
-#>   mock       194                   5                      15.98
+#>   mock       194                   5                      15.17
 #>  errors_follow_expectations odds_ratio odds_ratio_low odds_ratio_high
-#>                        0.82       2.15           1.06            4.39
+#>                        0.82       2.03           0.98            4.22
 #>  clustered_se
 #>          TRUE
 #>   extra_errors_when_expected: percentage points more false presences
