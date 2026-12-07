@@ -2,44 +2,47 @@
 % Please edit documentation in R/ask.R
 \name{ask_models}
 \alias{ask_models}
-\title{Send the questions to one or more models}
+\title{Send the questions to the models}
 \usage{
-ask_models(items, models, file, workers = 1, quiet = FALSE)
+ask_models(questions, models, file, workers = 1, quiet = FALSE)
 }
 \arguments{
-\item{items}{Output of \code{\link[=expectation_items]{expectation_items()}} and/or \code{\link[=reading_items]{reading_items()}}, bound with
-\code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}.}
+\item{questions}{Output of \code{\link[=questions_without_text]{questions_without_text()}} and/or \code{\link[=questions_with_text]{questions_with_text()}},
+combined with \code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}.}
 
 \item{models}{A model (see \link{models}) or a list of models.}
 
-\item{file}{Path of the \code{.jsonl} file for the answers.}
+\item{file}{Path of the file for the answers, ending in \code{.jsonl}. Keep it.}
 
-\item{workers}{Calls in parallel, in forked processes (always 1 on Windows). Keep 1 for a local
-model that answers one request at a time.}
+\item{workers}{How many calls to run at the same time (in separate processes; always one on
+Windows). Keep one for a model on your own computer, which answers one question at a time.}
 
-\item{quiet}{If \code{TRUE}, no progress messages.}
+\item{quiet}{If \code{TRUE}, show no progress messages.}
 }
 \value{
-The answers as read by \code{\link[=read_answers]{read_answers()}}, invisibly.
+The answers, as returned by \code{\link[=read_answers]{read_answers()}}, invisibly.
 }
 \description{
-Answers are appended to a JSON-lines file as they arrive, one line per call, with the model's
-settings, the system prompt, tokens, time and the package version. The file is the record of
-the run. If a run stops, call \code{ask_models()} again with the same file: calls that already have
-an answer are skipped and calls that failed are tried again.
+Sends every question to every model and saves each answer, as it arrives, to a file with one
+line per call (JSON lines). Besides the answer, each line records the model's settings, the
+system prompt, the tokens used, the time and the package version: the file is the full record
+of your run.
 }
 \details{
-The system prompt depends on the question. With a text, the model is told to answer only from
-the text; without a text it is not, because telling a model to use only a text it was not given
-makes many models refuse to answer.
+If a run stops, because a laptop went to sleep or a server did not answer, call
+\code{ask_models()} again with the same file. Calls that already have an answer are skipped, and
+calls that failed are tried again.
+
+The instruction the model receives along with each question (the system prompt) depends on
+the question. With a text, the model is told to answer only from the text. Without a text it
+is not, because many models refuse to answer when told to use a text they were not given.
 }
 \examples{
-m <- model_mock(desta_core, c(dispute_settlement = 0.9))
-items <- expectation_items(toy_agreements[1:2, ], desta_core, reps = 1)
-f <- tempfile(fileext = ".jsonl")
-ans <- ask_models(items, m, f)
-head(ans)
+mock <- model_mock(constitution_rights, c(free_expression = 0.95))
+questions <- questions_without_text(toy_constitutions[1:2, ], constitution_rights)
+answers <- ask_models(questions, mock, tempfile(fileext = ".jsonl"))
+head(answers)
 }
 \seealso{
-\code{\link[=estimate_load]{estimate_load()}} to see the size of a run before starting it.
+\code{\link[=estimate_cost]{estimate_cost()}} for the size of a run before you start it.
 }

@@ -2,24 +2,26 @@
 % Please edit documentation in R/ask.R
 \name{as_answers}
 \alias{as_answers}
-\title{Use answers collected elsewhere}
+\title{Use answers collected with other tools}
 \usage{
 as_answers(data)
 }
 \arguments{
-\item{data}{A data frame with \code{model}, \code{doc}, \code{condition} (\code{"expect"} for questions without
-text, \code{"read"} with text), \code{wording} (\code{"contains"} or \code{"lacks"}), \code{provision} and \code{answer}
-(\code{"yes"}/\code{"no"}); optionally \code{probability} (0-100, the probability that the answer is yes),
-\code{version} and \code{rep}.}
+\item{data}{A data frame with the columns \code{model}, \code{doc}, \code{condition} (\code{"without_text"} or
+\code{"with_text"}), \code{wording} (\code{"contains"} or \code{"lacks"}), \code{category} and \code{answer} (\code{"yes"} or
+\code{"no"}). Optional: \code{probability} (0-100, the probability that the answer is yes), \code{version},
+\code{repetition} and \code{evidence}.}
 }
 \value{
 A tibble like the output of \code{\link[=read_answers]{read_answers()}}.
 }
 \description{
-Turns a table of answers from another pipeline into the form \code{\link[=presumption_profile]{presumption_profile()}} and
-\code{\link[=disguise_test]{disguise_test()}} expect, and adds \code{says_present} and \code{p_present}.
+If you already have answers from your own pipeline, bring them into the form that
+\code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=test_removals]{test_removals()}} use.
 }
 \examples{
-as_answers(data.frame(model = "m", doc = "a1", condition = "expect", wording = "lacks",
-                      provision = "anti_dumping", answer = "no", probability = 10))
+as_answers(data.frame(
+  model = "my model", doc = "arland", condition = "without_text", wording = "lacks",
+  category = "free_press", answer = "no", probability = 10
+))
 }

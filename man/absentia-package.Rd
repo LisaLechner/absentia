@@ -4,21 +4,41 @@
 \name{absentia-package}
 \alias{absentia}
 \alias{absentia-package}
-\title{absentia: Check What a Language Model Presumes Before It Reads}
+\title{absentia: check what a language model assumes before it codes your texts}
 \description{
-Language models that are asked whether a document contains something tend to answer from what documents of that kind usually contain, and so claim provisions that a text lacks. 'absentia' measures this presumption with little data and little compute. Step 0 asks a model, without any text, how likely each provision is in each document and compares the answers with known shares. Step 1 removes a provision from a few real documents, so that its absence is known by construction, and tests whether the model still claims it where it expected it. Works with local models served by 'Ollama', the 'Claude' API, any 'OpenAI'-compatible endpoint, or any R function.
+When we code texts with a language model, we rarely ask what the model already believes about
+documents of this kind. Models trained on many constitutions "know" that nearly all guarantee
+freedom of expression, and may report that guarantee in a constitution that lacks it. absentia
+tests for this before your main coding run, so you can choose models on evidence and leave out
+those whose expectations leak into their coding.
 }
+\section{Words used in this package}{
+
+\itemize{
+\item \strong{Category}: anything a document may or may not contain and that you want to code, such as a
+right, a provision or a policy pledge. Defined with \code{\link[=categories]{categories()}}.
+\item \strong{Expectation}: how likely a model thinks a category is in a document, judged from a short
+description of the document, without its text.
+\item \strong{Removal test}: documents in which the article on one category has been deleted, so the
+category is absent by construction and no hand coding is needed.
+\item \strong{False presence}: the model reports a category that is not in the text.
+\strong{False absence}: the model misses a category that is in the text.
+\item \strong{Leak}: false presences are more frequent where the model expected the category. A model
+whose expectations leak reports missing categories most often where they are common.
+}
+}
+
 \section{Workflow}{
 
 \enumerate{
-\item Define what to look for: \code{\link[=provisions]{provisions()}} (or use \link{desta_core}).
-\item Step 0, without text: \code{\link[=expectation_items]{expectation_items()}}.
-\item Step 1, with text: \code{\link[=ablate_docs]{ablate_docs()}} removes a provision so that its absence is known,
-\code{\link[=reading_items]{reading_items()}} builds the questions.
-\item Ask: \code{\link[=ask_models]{ask_models()}} with models from \code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}},
-\code{\link[=model_openai]{model_openai()}} or \code{\link[=model_function]{model_function()}}; check the size first with \code{\link[=estimate_load]{estimate_load()}}.
-\item Measure: \code{\link[=presumption_profile]{presumption_profile()}} and \code{\link[=disguise_test]{disguise_test()}}.
-\item Show: \code{\link[=plot_presumptions]{plot_presumptions()}} and \code{\link[=plot_disguise]{plot_disguise()}}.
+\item Describe what you want to code: \code{\link[=categories]{categories()}}, or start from \link{constitution_rights}.
+\item Build the questions: \code{\link[=questions_without_text]{questions_without_text()}} for the expectations;
+\code{\link[=make_removal_test]{make_removal_test()}} and \code{\link[=questions_with_text]{questions_with_text()}} for the removal test. Check the edits
+with \code{\link[=check_removals]{check_removals()}} and the size of the run with \code{\link[=estimate_cost]{estimate_cost()}}.
+\item Choose models (\code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}},
+\code{\link[=model_function]{model_function()}}) and send the questions with \code{\link[=ask_models]{ask_models()}}.
+\item Compare: \code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=test_removals]{test_removals()}}, with the figures
+\code{\link[=plot_expectations]{plot_expectations()}} and \code{\link[=plot_removals]{plot_removals()}}.
 }
 }
 

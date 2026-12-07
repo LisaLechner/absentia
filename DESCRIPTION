@@ -1,18 +1,18 @@
 Package: absentia
-Title: Check What a Language Model Presumes Before It Reads
+Title: Test What Language Models Expect Before They Code Your Texts
 Version: 0.1.0
 Authors@R: 
     person("Lisa", "Lechner", , "lisa.lechner@uibk.ac.at", role = c("aut", "cre", "cph"))
-Description: Language models that are asked whether a document contains
-    something tend to answer from what documents of that kind usually
-    contain, and so claim provisions that a text lacks. 'absentia' measures
-    this presumption with little data and little compute. Step 0 asks a
-    model, without any text, how likely each provision is in each document
-    and compares the answers with known shares. Step 1 removes a provision
-    from a few real documents, so that its absence is known by
-    construction, and tests whether the model still claims it where it
-    expected it. Works with local models served by 'Ollama', the 'Claude'
-    API, any 'OpenAI'-compatible endpoint, or any R function.
+Description: Social scientists increasingly use large language models to code
+    texts. Models, however, bring expectations about what documents of a
+    kind contain, and may report a category that a text lacks because
+    documents like it usually have it. 'absentia' tests for this before the
+    main coding run, with little data and little compute. It asks each model
+    what it expects from short descriptions of the documents, and deletes
+    one category at a time from a few real documents, so that its absence
+    is known without hand coding, to see whether the model still reports it
+    where it expected it. Works with local models served by 'Ollama', the
+    'Claude' API, any 'OpenAI'-compatible service, or any R function.
 License: MIT + file LICENSE
 URL: https://github.com/LisaLechner/absentia
 BugReports: https://github.com/LisaLechner/absentia/issues

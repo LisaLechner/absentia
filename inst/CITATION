@@ -1,6 +1,6 @@
 bibentry(
   bibtype = "Manual",
-  title = "{absentia}: Check What a Language Model Presumes Before It Reads",
+  title = "{absentia}: Test What Language Models Expect Before They Code Your Texts",
   author = person("Lisa", "Lechner"),
   year = "2026",
   note = paste("R package version", meta$Version),

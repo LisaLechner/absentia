@@ -6,8 +6,7 @@
 \alias{model_anthropic}
 \alias{model_openai}
 \alias{model_function}
-\alias{model_mock}
-\title{Models to ask}
+\title{Choose the models to test}
 \usage{
 model_ollama(
   name,
@@ -44,82 +43,71 @@ model_openai(
 )
 
 model_function(fn, label, settings = list())
-
-model_mock(provisions, priors, leak = 0.5, seed = 1, label = "mock")
 }
 \arguments{
-\item{name}{The model as the server knows it, e.g. \code{"gemma4:26b"} or \code{"claude-sonnet-5-5"}.}
+\item{name}{The model as the provider names it, e.g. \code{"gemma4:26b"} or \code{"claude-sonnet-5-5"}.}
 
-\item{num_ctx}{\code{model_ollama()}: context window in tokens. Ollama's default is small and
-\strong{silently cuts} longer prompts; set it to cover the longest prompt (see \code{\link[=estimate_load]{estimate_load()}}).}
+\item{num_ctx}{\code{model_ollama()}: the context window in tokens. Ollama's default is small, and
+Ollama \strong{cuts longer prompts without warning}; set it to cover the longest prompt (see
+\code{\link[=estimate_cost]{estimate_cost()}}). \code{\link[=ask_models]{ask_models()}} warns if it is too small.}
 
-\item{think}{\code{model_ollama()}: \code{FALSE} switches off the thinking phase of reasoning models
-(otherwise thinking can use up \code{max_tokens} and leave an empty answer); \code{NULL} sends nothing,
+\item{think}{\code{model_ollama()}: \code{FALSE} switches off the thinking phase of reasoning models,
+which can otherwise use up \code{max_tokens} and leave an empty answer; \code{NULL} sends no setting,
 for models without a thinking phase.}
 
-\item{temperature}{Sampling temperature; \code{NULL} sends none (for models that refuse one).}
+\item{temperature}{Sampling temperature; \code{NULL} sends none, for models that refuse one.}
 
-\item{seed}{Random seed sent with each call where the server supports it (\code{NULL}: none).}
+\item{seed}{Random seed sent with each call, where the provider supports it; \code{NULL} sends none.}
 
-\item{max_tokens}{Upper limit on answer tokens.}
+\item{max_tokens}{Upper limit on the length of each answer, in tokens.}
 
-\item{base_url}{Server address.}
+\item{base_url}{Address of the server.}
 
-\item{timeout}{Seconds per call.}
+\item{timeout}{Seconds to wait for each answer.}
 
 \item{label}{The model's name in tables and figures. Defaults to \code{name}.}
 
-\item{effort}{\code{model_anthropic()}: output effort, \code{"low"}, \code{"medium"} or \code{"high"}.}
+\item{effort}{\code{model_anthropic()}: how much effort the model puts into its answer: \code{"low"},
+\code{"medium"} or \code{"high"}. Low is enough for yes/no coding and keeps costs down.}
 
 \item{api_key}{API key. Read from the environment by default; never write a key into a script.}
 
-\item{max_tokens_field}{\code{model_openai()}: name of the length field. Newer OpenAI reasoning
-models want \code{"max_completion_tokens"}.}
+\item{max_tokens_field}{\code{model_openai()}: the name of the length setting. Newer OpenAI
+reasoning models expect \code{"max_completion_tokens"}.}
 
-\item{extra}{\code{model_openai()}: further fields for the request body, e.g.
-\code{list(reasoning_effort = "low")}. Stored with every answer.}
+\item{extra}{\code{model_openai()}: further settings for the request, e.g.
+\code{list(reasoning_effort = "low")}. Saved with every answer.}
 
-\item{fn}{\code{model_function()}: a function \code{f(system, prompt)} returning the answer as a string.}
+\item{fn}{\code{model_function()}: a function \code{f(system, prompt)} that returns the answer as text.}
 
-\item{settings}{\code{model_function()}: a named list describing the model, stored with every answer.}
-
-\item{provisions}{\code{model_mock()}: the provisions; their \code{pattern}s let the mock "find" a
-provision in a text.}
-
-\item{priors}{\code{model_mock()}: named vector, the share of documents (0-1) the mock believes
-contain each provision; unnamed provisions get 0.5.}
-
-\item{leak}{\code{model_mock()}: how strongly beliefs leak into reading. The mock holds a belief per
-document (its prior plus a random document effect); for a text that lacks a provision it says
-"present" with probability \code{leak * belief}. Questions without text must come before questions
-with text in the same session for the beliefs to carry over.}
+\item{settings}{\code{model_function()}: a named list describing the model, saved with every
+answer.}
 }
 \value{
 An object of class \code{absentia_model}.
 }
 \description{
-Each function returns a model: a label and a function that sends one system prompt and one
-question and returns the answer text with what the call did (why it stopped, tokens). The
-settings are stored with every answer, so a run can be described and repeated. API keys are
-read from the environment and never stored.
+You decide which models to test; any mix works in one run. Each function below describes one
+model: where it runs, under which name and with which settings. \code{\link[=ask_models]{ask_models()}} then sends the
+questions to every model you list. The settings are saved with every answer, so you can report
+them and repeat the run. API keys are read from the environment and never saved.
 }
 \details{
 \itemize{
-\item \code{model_ollama()}: a local model served by \href{https://ollama.com}{Ollama}. Nothing leaves the
-computer, so this is the choice for confidential documents.
-\item \code{model_anthropic()}: Claude through the Messages API (key in \code{ANTHROPIC_API_KEY}).
-\item \code{model_openai()}: any OpenAI-compatible endpoint: OpenAI, Google Gemini
+\item \code{model_ollama()}: a model on your own computer, served by \href{https://ollama.com}{Ollama}.
+Nothing leaves the computer, which makes this the choice for confidential documents.
+\item \code{model_anthropic()}: Claude, through Anthropic's API (key in \code{ANTHROPIC_API_KEY}).
+\item \code{model_openai()}: any service that offers the OpenAI interface: OpenAI itself, Google Gemini
 (\verb{https://generativelanguage.googleapis.com/v1beta/openai}), Mistral
-(\verb{https://api.mistral.ai/v1}), OpenRouter (\verb{https://openrouter.ai/api/v1}, many models behind
-one key), Together, Groq, or a vLLM or LM Studio server.
-\item \code{model_function()}: any R function \code{f(system, prompt)} that returns the answer text, e.g. a
-wrapper around an 'ellmer' chat or an institute's own server.
-\item \code{model_mock()}: a simulated model with known presumptions, for testing a pipeline offline.
+(\verb{https://api.mistral.ai/v1}), OpenRouter (\verb{https://openrouter.ai/api/v1}, many models
+behind one key), Together, Groq, or a vLLM or LM Studio server.
+\item \code{model_function()}: anything else, through an R function \code{f(system, prompt)} that returns
+the answer as text, e.g. a wrapper around an 'ellmer' chat or your institute's server.
+\item \code{\link[=model_mock]{model_mock()}}: a simulated model with known expectations, for trying the package offline.
 }
 }
 \examples{
-m <- model_mock(desta_core, priors = c(dispute_settlement = 0.9, anti_dumping = 0.8))
-m
+model_ollama("gemma4:26b", num_ctx = 65536, label = "Gemma 4 26B")
 \dontrun{
 models <- list(
   model_ollama("gemma4:26b", num_ctx = 65536, label = "Gemma 4 26B"),
@@ -133,5 +121,5 @@ models <- list(
 }
 }
 \seealso{
-\code{\link[=ask_models]{ask_models()}}
+\code{\link[=ask_models]{ask_models()}} to send the questions.
 }

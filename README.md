@@ -6,77 +6,157 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE.md)
 <!-- badges: end -->
 
-`absentia` is an R package for researchers and analysts who use large language models (LLMs) to code documents. Use it to test whether a model reports finding a clause you know is missing, and whether that error is more common in documents where the model expects to find the clause.
+`absentia` helps social scientists who use large language models (LLMs) to code texts, that is,
+to assign categories to documents such as constitutions, laws, treaties, party manifestos or
+speeches. It tests what a model assumes about your documents before it reads them, and whether
+those assumptions end up in its coding. Run it before your main coding run to see which models
+you can trust with your categories, and which ones you can leave out.
 
 ## The problem
 
-Suppose you’re using an LLM to code which trade agreements contain a dispute settlement clause. The model says an agreement has one. Is that answer based on the text, or is dispute settlement simply common in agreements like this?
+When we code texts with an LLM, we usually check whether its answers match a set of hand-coded
+documents. We rarely ask what the model already believes about documents of this kind.
 
-To check, you can remove the clause from an agreement that has one and ask the model again. If it still says the clause is there, you’ve caught a false positive. Repeat the test across agreements and clauses to see when the model makes this mistake.
+But models do have such beliefs. A model has read many constitutions during training, so it
+"knows" that almost every constitution guarantees freedom of expression. Ask it whether a
+particular constitution does, and it may answer from that knowledge rather than from the text.
+When the guarantee is there, this goes unnoticed: the answer is right either way. When it is
+missing, the model reports a right that the constitution does not grant.
 
-## The solution
+These errors are not random. They occur where a category is common, where the model expects to
+find it, and they are hard to catch, because a false "yes" for a common category looks plausible.
+Absence is hidden exactly where presence is expected. A small validation sample can miss this,
+especially when most of its documents contain the common categories.
 
-`absentia` prepares the test documents and prompts, runs the model, and summarizes the results. It asks two questions.
+This is not a hypothetical problem. In our study of 507 trade agreements, Claude Sonnet 5.5
+reported provisions that an agreement did not contain in about half of the cases where it had
+expected them, and in about one in eight cases where it had not.
 
-| Question | What the model sees | What you need |
-| --- | --- | --- |
-| **What does the model expect to find?** | A short description of each document | Document descriptions, a list of provisions, and observed frequencies if you want to check how well the model’s expectations match the data |
-| **What does the model say it found?** | The document text, including versions with a provision removed | Document texts and a way to identify the sections that contain each provision |
+## What absentia does
 
-You can compare the answers to see whether the model is more likely to report a missing provision when it expected that same provision from the description alone.
+`absentia` runs two tests for every model and every category you plan to code.
 
-The examples use trade agreements. The deletion test is designed for structured texts, such as laws and treaties, where the provisions you want to test can be identified by section headings.
+1. **What does the model expect?** The model gets only a short description of each document,
+   such as "the constitution of Portugal, adopted in 1976", and says how likely each category
+   is, for example a guarantee of press freedom or a ban on the death penalty. You compare these
+   expectations with how often the categories actually occur. This takes a few hundred short
+   questions and no document texts.
+
+2. **Does the expectation change what it reports?** `absentia` takes a few real documents,
+   deletes the article on one category at a time (say, the article on press freedom), and
+   renumbers the rest so the gap is not visible. In the edited copy, the category is absent by
+   construction, so nobody has to code anything by hand. You then ask the model about the edited
+   texts. If it still reports the deleted category, and does so more often where it expected it,
+   its coding follows its expectations rather than the text.
+
+The two tests measure different things. A model can know very well how common each category is
+and still read badly. What matters for coding is whether its expectations leak into its answers.
+
+## Why test first: fewer models, less compute
+
+A full coding run is expensive. Sending hundreds of long documents to several models can take
+days on a laptop or cost hundreds of dollars through an API, and it uses a corresponding amount
+of energy.
+
+The tests are cheap. The questions about expectations need only short descriptions: a few
+hundred of them take minutes on a local model or cost cents through an API. The removal test
+needs 20 to 30 documents, and can send excerpts instead of whole texts. Together, the tests often
+tell you enough to drop a model before the main run, for example a model that reports categories
+that are not in the text. Every model you drop saves its share of time, money and energy, and
+choosing models on evidence is easier to justify in a methods section than choosing them by
+reputation.
 
 ## Installation
 
-Install the development version from GitHub with R 4.1 or later.
+Install the development version from GitHub. You need R 4.1 or later.
 
 ```r
 # install.packages("pak")
 pak::pak("LisaLechner/absentia")
 ```
 
+For the figures, also install `ggplot2`. To run models on your own computer, install
+[Ollama](https://ollama.com). For hosted models, put the provider's API key in `~/.Renviron`
+(for example `ANTHROPIC_API_KEY=...`) and restart R.
+
 ## Try it with the included data
 
-This example uses six fictional trade agreements and a simulated model. It runs without a model download or an API key.
+This example uses twenty invented constitutions and a simulated model that behaves like the
+problem described above: it believes what most of us believe about constitutions, and those
+beliefs leak into its reading. It runs without a model download or an API key.
 
 ```r
 library(absentia)
 
-priors <- setNames(desta_core_shares$share / 100, desta_core_shares$provision)
-model <- model_mock(desta_core, priors, leak = 0.6, label = "simulated")
+toy_constitutions          # twenty invented constitutions: id, description, text
+constitution_rights        # seven rights to code, plus a placebo no constitution contains
+toy_constitutions_coding   # which constitution grants which right
 
-# Make copies of the agreements with one provision removed at a time.
-edited <- ablate_docs(toy_agreements, desta_core)
+# A simulated model with common beliefs about constitutions.
+beliefs <- c(
+  free_expression = 0.9, judicial_independence = 0.85, right_to_vote = 0.85,
+  right_to_education = 0.7, free_press = 0.65, environment = 0.5,
+  death_penalty_ban = 0.4, space_travel = 0.01
+)
+model <- model_mock(constitution_rights, beliefs, leak = 0.6, label = "simulated")
 
-# Ask the model first about descriptions, then about the agreement texts.
-items <- dplyr::bind_rows(
-  expectation_items(toy_agreements, desta_core),
-  reading_items(edited, desta_core, "a trade agreement")
+# Copies of each constitution with one right deleted at a time.
+test <- make_removal_test(toy_constitutions, constitution_rights)
+
+# Questions about the descriptions (expectations) and about the texts (removal test).
+questions <- dplyr::bind_rows(
+  questions_without_text(toy_constitutions, constitution_rights),
+  questions_with_text(test, constitution_rights, "a national constitution")
 )
 
-estimate_load(items, model)
-answers <- ask_models(items, model, "answers.jsonl")
+estimate_cost(questions, model)                       # number of calls and tokens
+answers <- ask_models(questions, model, "answers.jsonl")
 
-expectations <- presumption_profile(answers, desta_core_shares, desta_core)
-expectations
-disguise_test(answers, ablation_truth(edited))
+compare_expectations(answers, toy_constitutions_coding, constitution_rights)
+test_removals(answers, removal_truth(test))
 ```
 
-With `ggplot2` installed, use `plot_presumptions(expectations)` to visualize the model’s expectations.
+`vignette("absentia")` runs this example with two simulated models, draws the figures and
+explains the results.
 
-## What the results tell you
+## Reading the results
 
-- `presumption_profile()` compares the model’s expectations with observed frequencies. It shows whether the model overestimates how often provisions occur and whether it correctly ranks common and rare provisions. Checks using provisions known to be absent and questions phrased as “contains” or “lacks” help you spot a tendency to agree with the prompt.
-- `disguise_test()` reports how often the model says a missing provision is present or misses a provision that is present. For the same provision, it also compares false-positive rates across documents where the model did and did not expect to find it.
+- `compare_expectations()` shows, for each model, whether it expects categories more often than
+  they occur (`bias`), how far its expectations are from the true shares (`mean_abs_error`), and
+  whether it ranks common and rare categories correctly (`rank_correlation`). Two checks show a
+  general tendency to say yes: a placebo category that no document contains
+  (`placebo_yes_pct`), and questions asked both as "does it contain" and "does it lack"
+  (`wording_agreement_pct`).
+- `test_removals()` shows how often each model reports a category that is not in the text (a
+  **false presence**) and misses one that is (a **false absence**). Its key result compares the
+  same category across documents: how many percentage points more often the model reports a
+  deleted category where it had expected it (`extra_errors_when_expected`, with an odds ratio).
+  A model with a large difference is a poor choice for coding that category.
+- `plot_expectations()` and `plot_removals()` show both results as figures.
 
-## Use your own documents and models
+## Use your own documents, categories and models
 
-Start with `vignette("own-models")` for a walkthrough. You can run a local model through [Ollama](https://ollama.com), use a hosted model through an API, or connect a model with `model_function()`. For hosted models, set the provider’s API key in `~/.Renviron` and restart R.
+`vignette("own-models")` walks through a full run. In short, you need:
 
-For the deletion test, `ablate_docs()` removes sections whose headings match the target provision, renumbers the remaining sections and references, and drops sentences that refer to a removed section. Review `ablation_report()` before running the model. The test depends on the edit actually removing the provision, so check whether other sections still contain it. You can also compare versions that keep or remove sentences that name the provision using the `mentions` argument.
+- **Documents:** a table with an id, a short description and the text of each document.
+- **Categories:** made with `categories()`: a name, the definition the model should apply, and
+  a pattern that finds the article on each category by its heading (for the removal test).
+  `constitution_rights` is a starting point for constitutions; `trade_provisions` holds nine
+  provisions of trade agreements, with their true shares in `trade_provision_shares`.
+- **Models:** any mix of local models through Ollama (`model_ollama()`), Claude
+  (`model_anthropic()`), any service with the OpenAI interface, such as OpenAI, Gemini, Mistral or
+  OpenRouter (`model_openai()`), or your own function (`model_function()`).
 
-`estimate_load()` estimates calls and tokens before you run the test. `ask_models()` records responses and settings in a JSONL file so you can resume the run. Use a local model for confidential documents and check that the full prompt fits within the model’s context window.
+The removal test works best for structured texts such as constitutions, laws and treaties, where
+categories correspond to articles or chapters. `make_removal_test()` deletes the matching
+articles, renumbers the rest and drops sentences that refer to a deleted article. Read
+`check_removals()` before running the models: it shows what was deleted, and whether the category
+is still named somewhere else. With `mentions = c("keep", "remove")` you can also test whether a
+model reacts to the category's name appearing elsewhere in the text.
+
+`ask_models()` saves every answer with the model's settings to a file, so an interrupted run can
+be resumed and every result can be traced. Use a local model for confidential documents: nothing
+then leaves your computer.
 
 ## Citation
 
@@ -84,9 +164,10 @@ For the deletion test, `ablate_docs()` removes sections whose headings match the
 citation("absentia")
 ```
 
-Lechner, Lisa (2026). *I Didn't Say It, but You Said I Said It: Do Language Models Disguise Absence?*
-Working paper.
+Lechner, Lisa (2026). I Didn't Say It, but You Said I Said It: Do Language Models Disguise
+Absence? Working paper.
 
 ## Contributing
 
-Bug reports and pull requests are welcome. See the [contribution guide](.github/CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
+Bug reports and pull requests are welcome. See the [contribution guide](.github/CONTRIBUTING.md)
+and the [code of conduct](CODE_OF_CONDUCT.md).

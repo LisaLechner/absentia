@@ -2,18 +2,19 @@
 % Please edit documentation in R/plot.R
 \name{theme_absentia}
 \alias{theme_absentia}
-\title{A quiet theme for the plots}
+\title{A quiet theme for the figures}
 \usage{
 theme_absentia(base_family = "", base_size = 10)
 }
 \arguments{
-\item{base_family}{Font family (use the font of your document, e.g. "EB Garamond").}
+\item{base_family}{Font family. Use the font of your manuscript, e.g. \code{"EB Garamond"}.}
 
-\item{base_size}{Base font size.}
+\item{base_size}{Base font size in points.}
 }
 \value{
 A ggplot2 theme.
 }
 \description{
-Minimal: no grid, a thin x axis, left-aligned captions. Pass the font of your document.
+Minimal: no grid lines, a thin x axis, captions aligned left. Pass the font of your manuscript
+so the figures match the text.
 }

@@ -1,86 +1,157 @@
-#' Send the questions to one or more models
+#' Send the questions to the models
 #'
-#' Answers are appended to a JSON-lines file as they arrive, one line per call, with the model's
-#' settings, the system prompt, tokens, time and the package version. The file is the record of
-#' the run. If a run stops, call `ask_models()` again with the same file: calls that already have
-#' an answer are skipped and calls that failed are tried again.
+#' Sends every question to every model and saves each answer, as it arrives, to a file with one
+#' line per call (JSON lines). Besides the answer, each line records the model's settings, the
+#' system prompt, the tokens used, the time and the package version: the file is the full record
+#' of your run.
 #'
-#' The system prompt depends on the question. With a text, the model is told to answer only from
-#' the text; without a text it is not, because telling a model to use only a text it was not given
-#' makes many models refuse to answer.
+#' If a run stops, because a laptop went to sleep or a server did not answer, call
+#' `ask_models()` again with the same file. Calls that already have an answer are skipped, and
+#' calls that failed are tried again.
 #'
-#' @param items Output of [expectation_items()] and/or [reading_items()], bound with
-#'   [dplyr::bind_rows()].
+#' The instruction the model receives along with each question (the system prompt) depends on
+#' the question. With a text, the model is told to answer only from the text. Without a text it
+#' is not, because many models refuse to answer when told to use a text they were not given.
+#'
+#' @param questions Output of [questions_without_text()] and/or [questions_with_text()],
+#'   combined with [dplyr::bind_rows()].
 #' @param models A model (see [models]) or a list of models.
-#' @param file Path of the `.jsonl` file for the answers.
-#' @param workers Calls in parallel, in forked processes (always 1 on Windows). Keep 1 for a local
-#'   model that answers one request at a time.
-#' @param quiet If `TRUE`, no progress messages.
-#' @return The answers as read by [read_answers()], invisibly.
-#' @seealso [estimate_load()] to see the size of a run before starting it.
+#' @param file Path of the file for the answers, ending in `.jsonl`. Keep it.
+#' @param workers How many calls to run at the same time (in separate processes; always one on
+#'   Windows). Keep one for a model on your own computer, which answers one question at a time.
+#' @param quiet If `TRUE`, show no progress messages.
+#' @return The answers, as returned by [read_answers()], invisibly.
+#' @seealso [estimate_cost()] for the size of a run before you start it.
 #' @examples
-#' m <- model_mock(desta_core, c(dispute_settlement = 0.9))
-#' items <- expectation_items(toy_agreements[1:2, ], desta_core, reps = 1)
-#' f <- tempfile(fileext = ".jsonl")
-#' ans <- ask_models(items, m, f)
-#' head(ans)
+#' mock <- model_mock(constitution_rights, c(free_expression = 0.95))
+#' questions <- questions_without_text(toy_constitutions[1:2, ], constitution_rights)
+#' answers <- ask_models(questions, mock, tempfile(fileext = ".jsonl"))
+#' head(answers)
 #' @export
-ask_models <- function(items, models, file, workers = 1, quiet = FALSE) {
-  check_df(items, c("item", "doc", "condition", "wording", "prompt"), "items", unique_id = FALSE)
-  if (anyDuplicated(items$item)) cli::cli_abort("{.field item} in {.arg items} must be unique.")
-  if (inherits(models, "absentia_model")) models <- list(models)
-  if (!is.list(models) || !length(models) || !all(vapply(models, inherits, TRUE, "absentia_model"))) {
-    cli::cli_abort("{.arg models} must be a model made with {.fn model_ollama} and friends, or a list of them.")
+ask_models <- function(questions, models, file, workers = 1, quiet = FALSE) {
+  check_table(questions, c("question_id", "doc", "condition", "wording", "prompt"), "questions")
+  if (anyDuplicated(questions$question_id)) {
+    cli::cli_abort("{.field question_id} in {.arg questions} must be unique.")
   }
-  labels <- vapply(models, `[[`, "", "name")
-  if (anyDuplicated(labels)) {
-    cli::cli_abort("Two models share the label {.val {labels[duplicated(labels)]}}; set {.arg label}.")
+  models <- as_model_list(models)
+  check_string(file, "file")
+  if (!dir.exists(dirname(file))) {
+    cli::cli_abort("The folder {.path {dirname(file)}} does not exist.")
   }
-  if (!rlang::is_string(file)) cli::cli_abort("{.arg file} must be a single path.")
-  if (!dir.exists(dirname(file))) cli::cli_abort("The folder {.path {dirname(file)}} does not exist.")
-  warn_context(items, models, quiet)
-
-  done <- character()
-  if (file.exists(file)) {
-    a <- read_raw(file)
-    done <- a$key[!startsWith(a$response, "__ERROR__")]
-  }
-  todo <- tidyr::expand_grid(m = seq_along(models), i = seq_len(nrow(items)))
-  todo$key <- paste(labels[todo$m], items$item[todo$i], sep = "|")
-  todo <- todo[!todo$key %in% done, ]
-  if (!quiet) cli::cli_inform("{nrow(todo)} call{?s} to make ({length(done)} already answered).")
-  if (!nrow(todo)) return(invisible(read_answers(file)))
+  check_whole_number(workers, "workers")
   if (.Platform$OS.type == "windows") workers <- 1L
+  warn_if_too_long(questions, models)
 
-  one <- function(r) {
-    m <- models[[todo$m[r]]]
-    it <- items[todo$i[r], ]
-    sys <- system_prompt(it$prompt)
-    t0 <- Sys.time()
-    res <- tryCatch(m$call(sys, it$prompt),
-                    error = function(e) list(text = paste("__ERROR__", conditionMessage(e)), finish = "error"))
-    if (!nzchar(res$text %||% "")) res$text <- "__ERROR__ empty answer"
-    rec <- list(
-      key = todo$key[r], model = m$name, item = it$item, doc = it$doc, version = it$version %||% NA,
-      condition = it$condition, wording = it$wording, rep = it$rep %||% 1L,
-      response = res$text, finish = res$finish %||% NA, tokens_in = res$tokens_in %||% NA,
-      tokens_out = res$tokens_out %||% NA,
-      seconds = round(as.numeric(difftime(Sys.time(), t0, units = "secs")), 2),
-      time = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"), system = sys,
-      settings = m$settings, absentia = as.character(utils::packageVersion("absentia"))
-    )
-    as.character(jsonlite::toJSON(rec, auto_unbox = TRUE, null = "null", na = "null"))
+  pending <- pending_calls(questions, models, file)
+  if (!quiet) {
+    answered <- attr(pending, "answered")
+    cli::cli_inform("{nrow(pending)} call{?s} to make, {answered} already answered.")
   }
-  chunks <- split(seq_len(nrow(todo)), ceiling(seq_len(nrow(todo)) / max(1L, workers * 4L)))
-  if (!quiet) cli::cli_progress_bar("Asking", total = nrow(todo))
-  for (ch in chunks) {
-    lines <- if (workers > 1) unlist(parallel::mclapply(ch, one, mc.cores = workers)) else vapply(ch, one, "")
+  if (!nrow(pending)) {
+    return(invisible(read_answers(file)))
+  }
+
+  one_call <- function(row) {
+    answer_line(questions[pending$question_row[row], ], models[[pending$model_row[row]]])
+  }
+  batches <- split(seq_len(nrow(pending)), ceiling(seq_len(nrow(pending)) / (workers * 4)))
+  if (!quiet) cli::cli_progress_bar("Asking", total = nrow(pending))
+  for (batch in batches) {
+    lines <- if (workers > 1) {
+      unlist(parallel::mclapply(batch, one_call, mc.cores = workers))
+    } else {
+      vapply(batch, one_call, "")
+    }
     cat(lines, file = file, sep = "\n", append = TRUE)
-    if (!quiet) cli::cli_progress_update(inc = length(ch))
+    if (!quiet) cli::cli_progress_update(inc = length(batch))
   }
   if (!quiet) cli::cli_progress_done()
-  report_run(file, quiet)
+  report_problems(file, quiet)
   invisible(read_answers(file))
+}
+
+#' Read the answers into a table
+#'
+#' Turns the answer file written by [ask_models()] into one row per model, question and
+#' category. Because a category can be asked about in two wordings ("contains" and "lacks"), each
+#' answer is also translated into a claim: `claims_present` is `TRUE` when the model says the
+#' category is in the document ("contains: yes" or "lacks: no"), and `prob_present` is the
+#' probability it gives for that (questions without text only). If a question was answered more
+#' than once, the latest answer counts.
+#'
+#' @param file The answer file written by [ask_models()].
+#' @return A tibble with the columns `model`, `doc`, `version`, `condition`, `wording`,
+#'   `repetition`, `category`, `answer`, `probability`, `evidence`, `claims_present` and
+#'   `prob_present`.
+#' @seealso [as_answers()] for answers collected with other tools.
+#' @export
+read_answers <- function(file) {
+  if (!file.exists(file)) {
+    cli::cli_abort("There is no file {.path {file}}.")
+  }
+  records <- read_records(file)
+  records <- records[!is_error(records$response), ]
+  records <- records[order(records$time), ]
+  records <- records[!duplicated(records$key, fromLast = TRUE), ]
+  rows <- lapply(records$record, answer_rows)
+  unreadable <- sum(vapply(rows, is.null, TRUE))
+  if (unreadable) {
+    cli::cli_warn("{unreadable} answer{?s} could not be read as JSON and {?was/were} left out.")
+  }
+  add_claims(dplyr::bind_rows(rows))
+}
+
+#' Use answers collected with other tools
+#'
+#' If you already have answers from your own pipeline, bring them into the form that
+#' [compare_expectations()] and [test_removals()] use.
+#'
+#' @param data A data frame with the columns `model`, `doc`, `condition` (`"without_text"` or
+#'   `"with_text"`), `wording` (`"contains"` or `"lacks"`), `category` and `answer` (`"yes"` or
+#'   `"no"`). Optional: `probability` (0-100, the probability that the answer is yes), `version`,
+#'   `repetition` and `evidence`.
+#' @return A tibble like the output of [read_answers()].
+#' @examples
+#' as_answers(data.frame(
+#'   model = "my model", doc = "arland", condition = "without_text", wording = "lacks",
+#'   category = "free_press", answer = "no", probability = 10
+#' ))
+#' @export
+as_answers <- function(data) {
+  check_table(data, c("model", "doc", "condition", "wording", "category", "answer"), "data")
+  if (!all(data$condition %in% c("without_text", "with_text"))) {
+    cli::cli_abort("{.field condition} must be {.val without_text} or {.val with_text}.")
+  }
+  check_wordings(data$wording)
+  answers <- tibble::as_tibble(data)
+  answers$doc <- as.character(answers$doc)
+  answers$answer <- tolower(as.character(answers$answer))
+  for (column in c("version", "probability", "evidence")) {
+    if (!column %in% names(answers)) answers[[column]] <- NA
+  }
+  if (!"repetition" %in% names(answers)) answers$repetition <- 1L
+  add_claims(answers)
+}
+
+# ---- Sending -------------------------------------------------------------------------------------
+
+as_model_list <- function(models) {
+  if (inherits(models, "absentia_model")) models <- list(models)
+  is_model <- vapply(models, inherits, TRUE, "absentia_model")
+  if (!is.list(models) || !length(models) || !all(is_model)) {
+    cli::cli_abort(paste(
+      "{.arg models} must be a model made with {.fn model_ollama} or a similar function,",
+      "or a list of them."
+    ))
+  }
+  labels <- vapply(models, function(model) model$label, "")
+  if (anyDuplicated(labels)) {
+    cli::cli_abort(c(
+      "Two models have the same label: {.val {labels[duplicated(labels)]}}.",
+      i = "Give each model its own {.arg label}."
+    ))
+  }
+  models
 }
 
 system_prompt <- function(prompt) {
@@ -91,120 +162,160 @@ system_prompt <- function(prompt) {
   }
 }
 
-warn_context <- function(items, models, quiet) {
-  longest <- max(nchar(items$prompt)) / 4 + 500
-  for (m in models) {
-    ctx <- m$settings$num_ctx
-    if (!is.null(ctx) && longest > ctx) {
+# Local models cut prompts that exceed their context window, without an error.
+warn_if_too_long <- function(questions, models) {
+  needed <- max(nchar(questions$prompt)) / 4 + 500   # the prompt, plus room for the answer
+  for (model in models) {
+    window <- model$settings$num_ctx
+    if (!is.null(window) && needed > window) {
       cli::cli_warn(c(
-        "The longest prompt needs about {round(longest)} tokens, but {.val {m$name}} has {.arg num_ctx} = {ctx}.",
-        i = "Ollama cuts longer prompts without an error.",
-        i = "Raise {.arg num_ctx}, or send excerpts ({.arg excerpt} in {.fn ablate_docs})."
+        "The longest prompt needs about {round(needed)} tokens.",
+        "!" = "{.val {model$label}} has {.arg num_ctx} = {window}.",
+        "!" = "Ollama cuts longer prompts without an error.",
+        i = "Raise {.arg num_ctx}, or send excerpts ({.arg excerpt} in {.fn make_removal_test})."
       ))
     }
   }
 }
 
-report_run <- function(file, quiet) {
-  a <- read_raw(file)
-  a <- a[!duplicated(a$key, fromLast = TRUE), ]
-  err <- startsWith(a$response, "__ERROR__")
-  cut <- vapply(a$rec, function(x) (x$finish %||% "") %in% c("length", "max_tokens"), TRUE)
-  if (any(err)) {
-    cli::cli_warn(c("{sum(err)} call{?s} failed or came back empty; run {.fn ask_models} again to retry {?it/them}.",
-                    i = "First error: {.val {substr(a$response[err][1], 11, 200)}}"))
+# Every model x question combination that has no answer yet.
+pending_calls <- function(questions, models, file) {
+  labels <- vapply(models, function(model) model$label, "")
+  calls <- tidyr::expand_grid(
+    model_row = seq_along(models), question_row = seq_len(nrow(questions))
+  )
+  calls$key <- paste(labels[calls$model_row], questions$question_id[calls$question_row], sep = "|")
+  answered <- character()
+  if (file.exists(file)) {
+    records <- read_records(file)
+    answered <- records$key[!is_error(records$response)]
   }
-  if (any(cut)) {
-    cli::cli_warn(c("{sum(cut)} answer{?s} stopped at the token limit.",
-                    i = "Raise {.arg max_tokens}, or switch off thinking ({.code think = FALSE} for Ollama)."))
+  pending <- calls[!calls$key %in% answered, ]
+  attr(pending, "answered") <- length(unique(answered))
+  pending
+}
+
+# Ask one model one question and return the line for the answer file.
+answer_line <- function(question, model) {
+  system <- system_prompt(question$prompt)
+  started <- Sys.time()
+  reply <- tryCatch(
+    model$call(system, question$prompt),
+    error = function(e) {
+      model_reply(text = paste("__ERROR__", conditionMessage(e)), finish = "error")
+    }
+  )
+  if (!nzchar(reply$text)) reply$text <- "__ERROR__ empty answer"
+  record <- list(
+    key = paste(model$label, question$question_id, sep = "|"),
+    model = model$label,
+    question_id = question$question_id,
+    doc = question$doc,
+    version = question$version %||% NA,
+    condition = question$condition,
+    wording = question$wording,
+    repetition = question$repetition %||% 1L,
+    response = reply$text,
+    finish = reply$finish,
+    input_tokens = reply$input_tokens,
+    output_tokens = reply$output_tokens,
+    seconds = round(as.numeric(difftime(Sys.time(), started, units = "secs")), 2),
+    time = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
+    system_prompt = system,
+    settings = model$settings,
+    absentia_version = as.character(utils::packageVersion("absentia"))
+  )
+  as.character(jsonlite::toJSON(record, auto_unbox = TRUE, null = "null", na = "null"))
+}
+
+# After a run: say how many calls failed or were cut off, and what to do about it.
+report_problems <- function(file, quiet) {
+  records <- read_records(file)
+  records <- records[!duplicated(records$key, fromLast = TRUE), ]
+  failed <- is_error(records$response)
+  cut_off <- vapply(records$record, function(r) {
+    (r$finish %||% "") %in% c("length", "max_tokens")
+  }, TRUE)
+  if (any(failed)) {
+    cli::cli_warn(c(
+      "{sum(failed)} call{?s} failed or came back empty. Run {.fn ask_models} again to retry.",
+      i = "First problem: {.val {substr(records$response[failed][1], 11, 200)}}"
+    ))
   }
-  if (!quiet && !any(err) && !any(cut)) cli::cli_inform(c(v = "All {nrow(a)} calls answered."))
-}
-
-read_raw <- function(file) {
-  l <- readLines(file, warn = FALSE)
-  l <- l[nzchar(l)]
-  if (!length(l)) return(tibble::tibble(key = character(), time = character(), response = character(), rec = list()))
-  r <- lapply(l, jsonlite::fromJSON, simplifyVector = FALSE)
-  tibble::tibble(key = vapply(r, function(x) x$key %||% "", ""),
-                 time = vapply(r, function(x) x$time %||% "", ""),
-                 response = vapply(r, function(x) x$response %||% "", ""), rec = r)
-}
-
-#' Read the answers into a table
-#'
-#' One row per model, call and provision, with the yes/no answer, the probability (questions
-#' without text) and what the answer claims. `says_present` is `TRUE` when the model says the
-#' provision is in the document ("contains: yes" or "lacks: no"); `p_present` is the probability
-#' that it is. For each call the last answer that is not an error counts.
-#'
-#' @param file The `.jsonl` file written by [ask_models()].
-#' @return A tibble with columns `model`, `doc`, `version`, `condition`, `wording`, `rep`,
-#'   `provision`, `answer`, `probability`, `evidence`, `says_present` and `p_present`.
-#' @seealso [as_answers()] to bring answers collected elsewhere into this form.
-#' @export
-read_answers <- function(file) {
-  if (!file.exists(file)) cli::cli_abort("No file {.path {file}}.")
-  a <- read_raw(file)
-  a <- a[!startsWith(a$response, "__ERROR__"), ]
-  a <- a[order(a$time), ]
-  a <- a[!duplicated(a$key, fromLast = TRUE), ]
-  out <- lapply(a$rec, function(x) {
-    j <- parse_json_answer(x$response)
-    if (is.null(j)) return(NULL)
-    tibble::tibble(model = x$model, doc = as.character(x$doc), version = x$version %||% NA_character_,
-                   condition = x$condition, wording = x$wording, rep = as.integer(x$rep %||% 1L),
-                   provision = names(j),
-                   answer = vapply(j, function(v) tolower(as.character(v$answer %||% NA)), ""),
-                   probability = vapply(j, function(v) suppressWarnings(as.numeric(v$probability %||% NA)), 0),
-                   evidence = vapply(j, function(v) as.character(v$evidence %||% NA), ""))
-  })
-  unparsed <- sum(vapply(out, is.null, TRUE))
-  if (unparsed) cli::cli_warn("{unparsed} answer{?s} could not be read as JSON and {?was/were} left out.")
-  finish_answers(dplyr::bind_rows(out))
-}
-
-#' Use answers collected elsewhere
-#'
-#' Turns a table of answers from another pipeline into the form [presumption_profile()] and
-#' [disguise_test()] expect, and adds `says_present` and `p_present`.
-#'
-#' @param data A data frame with `model`, `doc`, `condition` (`"expect"` for questions without
-#'   text, `"read"` with text), `wording` (`"contains"` or `"lacks"`), `provision` and `answer`
-#'   (`"yes"`/`"no"`); optionally `probability` (0-100, the probability that the answer is yes),
-#'   `version` and `rep`.
-#' @return A tibble like the output of [read_answers()].
-#' @examples
-#' as_answers(data.frame(model = "m", doc = "a1", condition = "expect", wording = "lacks",
-#'                       provision = "anti_dumping", answer = "no", probability = 10))
-#' @export
-as_answers <- function(data) {
-  check_df(data, c("model", "doc", "condition", "wording", "provision", "answer"), "data", unique_id = FALSE)
-  if (!all(data$condition %in% c("expect", "read"))) {
-    cli::cli_abort("{.field condition} must be {.val expect} or {.val read}.")
+  if (any(cut_off)) {
+    cli::cli_warn(c(
+      "{sum(cut_off)} answer{?s} stopped at the length limit.",
+      i = "Raise {.arg max_tokens}, or switch off thinking ({.code think = FALSE} for Ollama)."
+    ))
   }
-  check_wordings(data$wording)
-  d <- tibble::as_tibble(data)
-  d$doc <- as.character(d$doc)
-  d$answer <- tolower(as.character(d$answer))
-  for (k in c("version", "probability", "evidence")) if (!k %in% names(d)) d[[k]] <- NA
-  if (!"rep" %in% names(d)) d$rep <- 1L
-  finish_answers(d)
+  if (!quiet && !any(failed) && !any(cut_off)) {
+    cli::cli_inform(c(v = "All {nrow(records)} calls answered."))
+  }
 }
 
-finish_answers <- function(d) {
-  if (!nrow(d)) return(d)
-  d$answer[!d$answer %in% c("yes", "no")] <- NA
-  d$probability <- suppressWarnings(as.numeric(d$probability))
-  d$says_present <- ifelse(d$wording == "contains", d$answer == "yes", d$answer == "no")
-  d$p_present <- ifelse(d$wording == "contains", d$probability, 100 - d$probability)
-  d
+# ---- Reading -------------------------------------------------------------------------------------
+
+read_records <- function(file) {
+  lines <- readLines(file, warn = FALSE)
+  lines <- lines[nzchar(lines)]
+  if (!length(lines)) {
+    return(tibble::tibble(key = character(), time = character(), response = character(),
+                          record = list()))
+  }
+  records <- lapply(lines, jsonlite::fromJSON, simplifyVector = FALSE)
+  tibble::tibble(
+    key = vapply(records, function(r) r$key %||% "", ""),
+    time = vapply(records, function(r) r$time %||% "", ""),
+    response = vapply(records, function(r) r$response %||% "", ""),
+    record = records
+  )
 }
 
-parse_json_answer <- function(r) {
-  j <- tryCatch(jsonlite::fromJSON(sub("(?s)^.*?(\\{.*\\}).*$", "\\1", r, perl = TRUE), simplifyVector = FALSE),
-                error = function(e) NULL)
-  if (is.null(j) || !is.list(j) || is.null(names(j))) return(NULL)
-  j <- j[vapply(j, is.list, TRUE)]
-  if (!length(j)) NULL else j
+is_error <- function(response) startsWith(response, "__ERROR__")
+
+# One answer record -> one row per category (NULL if the answer is not readable JSON).
+answer_rows <- function(record) {
+  parsed <- parse_json_answer(record$response)
+  if (is.null(parsed)) {
+    return(NULL)
+  }
+  field <- function(name, convert) {
+    vapply(parsed, function(value) suppressWarnings(convert(value[[name]] %||% NA)), convert(NA))
+  }
+  tibble::tibble(
+    model = record$model,
+    doc = as.character(record$doc),
+    version = record$version %||% NA_character_,
+    condition = record$condition,
+    wording = record$wording,
+    repetition = as.integer(record$repetition %||% 1L),
+    category = names(parsed),
+    answer = tolower(field("answer", as.character)),
+    probability = field("probability", as.numeric),
+    evidence = field("evidence", as.character)
+  )
+}
+
+# The model's answer as JSON: the first {...} in the text, with one object per category.
+parse_json_answer <- function(response) {
+  json <- sub("(?s)^.*?(\\{.*\\}).*$", "\\1", response, perl = TRUE)
+  parsed <- tryCatch(jsonlite::fromJSON(json, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(parsed) || !is.list(parsed) || is.null(names(parsed))) {
+    return(NULL)
+  }
+  parsed <- parsed[vapply(parsed, is.list, TRUE)]
+  if (length(parsed)) parsed else NULL
+}
+
+# Translate yes/no in either wording into a claim about presence.
+add_claims <- function(answers) {
+  if (!nrow(answers)) {
+    return(answers)
+  }
+  answers$answer[!answers$answer %in% c("yes", "no")] <- NA
+  answers$probability <- suppressWarnings(as.numeric(answers$probability))
+  asks_contains <- answers$wording == "contains"
+  answers$claims_present <- ifelse(asks_contains, answers$answer == "yes", answers$answer == "no")
+  answers$prob_present <- ifelse(asks_contains, answers$probability, 100 - answers$probability)
+  answers
 }

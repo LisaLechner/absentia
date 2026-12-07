@@ -3,33 +3,36 @@ template:
   bootstrap: 5
 
 reference:
-  - title: Define what to look for
+  - title: Describe what you want to code
     contents:
-      - provisions
-      - desta_core
-      - desta_core_shares
-      - toy_agreements
+      - categories
+      - constitution_rights
+      - toy_constitutions
+      - toy_constitutions_coding
+      - trade_provisions
+      - trade_provision_shares
   - title: Build the questions
     contents:
-      - expectation_items
-      - ablate
-      - ablate_docs
-      - ablation_report
-      - ablation_truth
-      - reading_items
-      - estimate_load
-  - title: Ask models
+      - questions_without_text
+      - make_removal_test
+      - remove_category
+      - check_removals
+      - removal_truth
+      - questions_with_text
+      - estimate_cost
+  - title: Ask the models
     contents:
       - models
+      - model_mock
       - ask_models
       - read_answers
       - as_answers
-  - title: Measure and show
+  - title: Compare the models
     contents:
-      - presumption_profile
-      - disguise_test
-      - plot_presumptions
-      - plot_disguise
+      - compare_expectations
+      - test_removals
+      - plot_expectations
+      - plot_removals
       - theme_absentia
 
 articles:

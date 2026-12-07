@@ -1,13 +1,33 @@
-#' @keywords internal
+#' absentia: check what a language model assumes before it codes your texts
+#'
+#' When we code texts with a language model, we rarely ask what the model already believes about
+#' documents of this kind. Models trained on many constitutions "know" that nearly all guarantee
+#' freedom of expression, and may report that guarantee in a constitution that lacks it. absentia
+#' tests for this before your main coding run, so you can choose models on evidence and leave out
+#' those whose expectations leak into their coding.
+#'
+#' @section Words used in this package:
+#' * **Category**: anything a document may or may not contain and that you want to code, such as a
+#'   right, a provision or a policy pledge. Defined with [categories()].
+#' * **Expectation**: how likely a model thinks a category is in a document, judged from a short
+#'   description of the document, without its text.
+#' * **Removal test**: documents in which the article on one category has been deleted, so the
+#'   category is absent by construction and no hand coding is needed.
+#' * **False presence**: the model reports a category that is not in the text.
+#'   **False absence**: the model misses a category that is in the text.
+#' * **Leak**: false presences are more frequent where the model expected the category. A model
+#'   whose expectations leak reports missing categories most often where they are common.
+#'
 #' @section Workflow:
-#' 1. Define what to look for: [provisions()] (or use [desta_core]).
-#' 2. Step 0, without text: [expectation_items()].
-#' 3. Step 1, with text: [ablate_docs()] removes a provision so that its absence is known,
-#'    [reading_items()] builds the questions.
-#' 4. Ask: [ask_models()] with models from [model_ollama()], [model_anthropic()],
-#'    [model_openai()] or [model_function()]; check the size first with [estimate_load()].
-#' 5. Measure: [presumption_profile()] and [disguise_test()].
-#' 6. Show: [plot_presumptions()] and [plot_disguise()].
+#' 1. Describe what you want to code: [categories()], or start from [constitution_rights].
+#' 2. Build the questions: [questions_without_text()] for the expectations;
+#'    [make_removal_test()] and [questions_with_text()] for the removal test. Check the edits
+#'    with [check_removals()] and the size of the run with [estimate_cost()].
+#' 3. Choose models ([model_ollama()], [model_anthropic()], [model_openai()],
+#'    [model_function()]) and send the questions with [ask_models()].
+#' 4. Compare: [compare_expectations()] and [test_removals()], with the figures
+#'    [plot_expectations()] and [plot_removals()].
+#' @keywords internal
 "_PACKAGE"
 
 ## usethis namespace: start

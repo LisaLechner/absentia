@@ -7,18 +7,21 @@
 read_answers(file)
 }
 \arguments{
-\item{file}{The \code{.jsonl} file written by \code{\link[=ask_models]{ask_models()}}.}
+\item{file}{The answer file written by \code{\link[=ask_models]{ask_models()}}.}
 }
 \value{
-A tibble with columns \code{model}, \code{doc}, \code{version}, \code{condition}, \code{wording}, \code{rep},
-\code{provision}, \code{answer}, \code{probability}, \code{evidence}, \code{says_present} and \code{p_present}.
+A tibble with the columns \code{model}, \code{doc}, \code{version}, \code{condition}, \code{wording},
+\code{repetition}, \code{category}, \code{answer}, \code{probability}, \code{evidence}, \code{claims_present} and
+\code{prob_present}.
 }
 \description{
-One row per model, call and provision, with the yes/no answer, the probability (questions
-without text) and what the answer claims. \code{says_present} is \code{TRUE} when the model says the
-provision is in the document ("contains: yes" or "lacks: no"); \code{p_present} is the probability
-that it is. For each call the last answer that is not an error counts.
+Turns the answer file written by \code{\link[=ask_models]{ask_models()}} into one row per model, question and
+category. Because a category can be asked about in two wordings ("contains" and "lacks"), each
+answer is also translated into a claim: \code{claims_present} is \code{TRUE} when the model says the
+category is in the document ("contains: yes" or "lacks: no"), and \code{prob_present} is the
+probability it gives for that (questions without text only). If a question was answered more
+than once, the latest answer counts.
 }
 \seealso{
-\code{\link[=as_answers]{as_answers()}} to bring answers collected elsewhere into this form.
+\code{\link[=as_answers]{as_answers()}} for answers collected with other tools.
 }

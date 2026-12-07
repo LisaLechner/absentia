@@ -1,64 +1,67 @@
-ok_json <- function(body) function(req) httr2::response_json(body = body)
-
-test_that("model_ollama sends the settings and reads the answer", {
-  seen <- NULL
+test_that("model_ollama sends its settings and reads the reply", {
+  sent <- NULL
   httr2::local_mocked_responses(function(req) {
-    seen <<- req
-    httr2::response_json(body = list(message = list(content = "{\"x\": {\"answer\": \"yes\"}}"),
-                                     done_reason = "stop", prompt_eval_count = 10, eval_count = 5))
+    sent <<- req
+    fake_reply(list(message = list(content = "{\"x\": {\"answer\": \"yes\"}}"),
+                    done_reason = "stop", prompt_eval_count = 10, eval_count = 5))(req)
   })
-  m <- model_ollama("gemma4:26b", num_ctx = 1000, label = "Gemma")
-  r <- m$call("sys", "question")
-  expect_equal(r$finish, "stop")
-  expect_equal(r$tokens_in, 10)
-  b <- seen$body$data
-  expect_equal(b$options$num_ctx, 1000)
-  expect_false(b$think)
-  expect_equal(b$messages[[1]]$content, "sys")
-  expect_equal(m$name, "Gemma")
+  model <- model_ollama("gemma4:26b", num_ctx = 1000, label = "Gemma")
+  reply <- model$call("system text", "question")
+  expect_equal(reply$finish, "stop")
+  expect_equal(reply$input_tokens, 10)
+  expect_equal(sent$body$data$options$num_ctx, 1000)
+  expect_false(sent$body$data$think)
+  expect_equal(sent$body$data$messages[[1]]$content, "system text")
+  expect_equal(model$label, "Gemma")
 })
 
-test_that("model_anthropic sends no temperature and keeps only text blocks", {
-  seen <- NULL
+test_that("model_anthropic sends no temperature, keeps only text and never stores the key", {
+  sent <- NULL
   httr2::local_mocked_responses(function(req) {
-    seen <<- req
-    httr2::response_json(body = list(content = list(list(type = "thinking", thinking = "hm"),
-                                                    list(type = "text", text = "{}")),
-                                     stop_reason = "end_turn", usage = list(input_tokens = 3, output_tokens = 2)))
+    sent <<- req
+    content <- list(list(type = "thinking", thinking = "hm"), list(type = "text", text = "{}"))
+    fake_reply(list(content = content, stop_reason = "end_turn",
+                    usage = list(input_tokens = 3, output_tokens = 2)))(req)
   })
-  m <- model_anthropic(api_key = "test-key")
-  r <- m$call("sys", "question")
-  expect_equal(r$text, "{}")
-  expect_null(seen$body$data$temperature)
-  expect_equal(seen$body$data$system, "sys")
-  expect_false(any(grepl("test-key", unlist(m$settings))))     # keys are never stored
+  model <- model_anthropic(api_key = "secret-test-key")
+  reply <- model$call("system text", "question")
+  expect_equal(reply$text, "{}")
+  expect_null(sent$body$data$temperature)
+  expect_equal(sent$body$data$system, "system text")
+  expect_false(any(grepl("secret-test-key", unlist(model$settings))))
+  expect_error(model_anthropic(api_key = "")$call("s", "q"), "No API key")
 })
 
-test_that("model_openai honours max_tokens_field, extra and temperature = NULL", {
-  seen <- NULL
+test_that("model_openai honours max_tokens_field, extra settings and temperature = NULL", {
+  sent <- NULL
   httr2::local_mocked_responses(function(req) {
-    seen <<- req
-    httr2::response_json(body = list(choices = list(list(message = list(content = "{}"), finish_reason = "stop")),
-                                     usage = list(prompt_tokens = 1, completion_tokens = 1)))
+    sent <<- req
+    choices <- list(list(message = list(content = "{}"), finish_reason = "stop"))
+    fake_reply(list(choices = choices, usage = list(prompt_tokens = 1, completion_tokens = 1)))(req)
   })
-  m <- model_openai("x", api_key = "k", temperature = NULL, max_tokens_field = "max_completion_tokens",
-                    extra = list(reasoning_effort = "none"))
-  m$call("sys", "q")
-  b <- seen$body$data
-  expect_equal(b$max_completion_tokens, 2000)
-  expect_null(b$max_tokens)
-  expect_null(b$temperature)
-  expect_equal(b$reasoning_effort, "none")
+  model <- model_openai("x", api_key = "k", temperature = NULL,
+                        max_tokens_field = "max_completion_tokens",
+                        extra = list(reasoning_effort = "none"))
+  model$call("system text", "question")
+  expect_equal(sent$body$data$max_completion_tokens, 2000)
+  expect_null(sent$body$data$max_tokens)
+  expect_null(sent$body$data$temperature)
+  expect_equal(sent$body$data$reasoning_effort, "none")
 })
 
-test_that("model_function wraps any function; the mock leaves the user's seed alone", {
-  m <- model_function(function(system, prompt) "{}", label = "f")
-  expect_equal(m$call("s", "p")$text, "{}")
+test_that("model_function wraps any function", {
+  model <- model_function(function(system, prompt) "{}", label = "mine")
+  expect_equal(model$call("s", "p")$text, "{}")
+  expect_output(print(model), "mine")
+  expect_error(model_function("not a function", "x"), "must be a function")
+})
+
+test_that("the simulated model checks its input and leaves the session's random seed alone", {
+  expect_error(model_mock(constitution_rights, c(0.5)), "named vector")
+  expect_error(model_mock(constitution_rights, common_beliefs(), leak = 2), "between 0 and 1")
   set.seed(42)
-  a <- stats::runif(1)
+  first <- stats::runif(1)
   set.seed(42)
-  model_mock(desta_core, mock_priors())$call("s", "Consider X. You are not given it")
-  b <- stats::runif(1)
-  expect_equal(a, b)
-  expect_output(print(m), "absentia_model")
+  model_mock(constitution_rights, common_beliefs())$call("s", "Consider X. You are not given it")
+  expect_equal(stats::runif(1), first)
 })
