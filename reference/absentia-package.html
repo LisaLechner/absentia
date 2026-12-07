@@ -81,11 +81,14 @@ whose expectations leak says absent categories are there, most often where they 
 <code><a href="make_removal_test.html">make_removal_test()</a></code> and <code><a href="questions_with_text.html">questions_with_text()</a></code> for the removal test. Check the edits
 with <code><a href="check_removals.html">check_removals()</a></code> and the size of the run with <code><a href="estimate_cost.html">estimate_cost()</a></code>.</p></li>
 <li><p>Choose models (<code><a href="models.html">model_ollama()</a></code>, <code><a href="models.html">model_anthropic()</a></code>, <code><a href="models.html">model_openai()</a></code>,
-<code><a href="models.html">model_function()</a></code>) and send the questions with <code><a href="ask_models.html">ask_models()</a></code>.</p></li>
+<code><a href="models.html">model_function()</a></code>; <code><a href="../articles/setup.html">vignette("setup")</a></code> shows how to set them up), check that each answers
+with <code><a href="check_models.html">check_models()</a></code>, and send the questions with <code><a href="ask_models.html">ask_models()</a></code>.</p></li>
 <li><p>Compare: <code><a href="test_removals.html">test_removals()</a></code> counts each model's wrong answers, shown per category by
 <code><a href="plot_categories.html">plot_categories()</a></code> and per model by <code><a href="plot_models.html">plot_models()</a></code>; <code><a href="compare_models.html">compare_models()</a></code> gives the table.</p></li>
 <li><p>Explain: <code><a href="compare_expectations.html">compare_expectations()</a></code> and <code><a href="plot_expectations.html">plot_expectations()</a></code> show what each model expects,
 which is where its wrong answers come from.</p></li>
+<li><p>Correct: after coding all your documents with the chosen model, <code><a href="correct_shares.html">correct_shares()</a></code> and
+<code><a href="correct_shares.html">correct_coding()</a></code> correct its coding with the error rates from the test.</p></li>
 </ol></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

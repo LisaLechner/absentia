@@ -53,7 +53,10 @@ evidence and leave out those whose expectations leak into their coding.
     ([`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
     [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md),
     [`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md),
-    [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md))
+    [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md);
+    [`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
+    shows how to set them up), check that each answers with
+    [`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md),
     and send the questions with
     [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md).
 
@@ -72,6 +75,12 @@ evidence and leave out those whose expectations leak into their coding.
     [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
     show what each model expects, which is where its wrong answers come
     from.
+
+6.  Correct: after coding all your documents with the chosen model,
+    [`correct_shares()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+    and
+    [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+    correct its coding with the error rates from the test.
 
 ## See also
 

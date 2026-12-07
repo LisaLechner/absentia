@@ -63,7 +63,9 @@ of your run.</p>
 
 <dl><dt id="arg-questions">questions<a class="anchor" aria-label="anchor" href="#arg-questions"></a></dt>
 <dd><p>Output of <code><a href="questions_without_text.html">questions_without_text()</a></code> and/or <code><a href="questions_with_text.html">questions_with_text()</a></code>,
-combined with <code><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">dplyr::bind_rows()</a></code>.</p></dd>
+combined with <code><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">dplyr::bind_rows()</a></code>. Questions written elsewhere work too: a table with
+<code>question_id</code>, <code>doc</code>, <code>condition</code> (<code>"without_text"</code> or <code>"with_text"</code>), <code>wording</code> and
+<code>prompt</code>, and optionally <code>system</code>, your own system prompt for each question.</p></dd>
 
 
 <dt id="arg-models">models<a class="anchor" aria-label="anchor" href="#arg-models"></a></dt>
@@ -97,7 +99,8 @@ any further calls are made.</p>
 calls that failed are tried again.</p>
 <p>The instruction the model receives along with each question (the system prompt) depends on
 the question. With a text, the model is told to answer only from the text. Without a text it
-is not, because many models refuse to answer when told to use a text they were not given.</p>
+is not, because many models refuse to answer when told to use a text they were not given. To
+repeat an earlier study with its own system prompt, add a column <code>system</code> to <code>questions</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

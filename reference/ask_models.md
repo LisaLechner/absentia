@@ -22,6 +22,10 @@ ask_models(questions, models, file, workers = 1, quiet = FALSE)
   [`questions_with_text()`](https://lisalechner.github.io/absentia/reference/questions_with_text.md),
   combined with
   [`dplyr::bind_rows()`](https://dplyr.tidyverse.org/reference/bind_rows.html).
+  Questions written elsewhere work too: a table with `question_id`,
+  `doc`, `condition` (`"without_text"` or `"with_text"`), `wording` and
+  `prompt`, and optionally `system`, your own system prompt for each
+  question.
 
 - models:
 
@@ -62,7 +66,9 @@ have an answer are skipped, and calls that failed are tried again.
 The instruction the model receives along with each question (the system
 prompt) depends on the question. With a text, the model is told to
 answer only from the text. Without a text it is not, because many models
-refuse to answer when told to use a text they were not given.
+refuse to answer when told to use a text they were not given. To repeat
+an earlier study with its own system prompt, add a column `system` to
+`questions`.
 
 ## See also
 

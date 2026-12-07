@@ -66,3 +66,9 @@
   : Plot which model to choose
 - [`theme_absentia()`](https://lisalechner.github.io/absentia/reference/theme_absentia.md)
   : A quiet theme for the figures
+
+## Correct the coding
+
+- [`correct_shares()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+  [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+  : Correct a model's coding for its known errors

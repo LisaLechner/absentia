@@ -25,6 +25,12 @@ First version.
   and
   [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
   bring both tests together, one row per model.
+- Correct:
+  [`correct_shares()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+  and
+  [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+  use the test’s error rates to correct a model’s coding of all
+  documents, by category and by what the model expected.
 - Models:
   [`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
   [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md),

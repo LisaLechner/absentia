@@ -259,6 +259,14 @@ category is still named somewhere else. With
 `mentions = c("keep", "remove")` you can also test whether a model
 reacts to the category’s name appearing elsewhere in the text.
 
+After the full coding,
+[`correct_shares()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+and
+[`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
+use the test’s error rates to correct the model’s coding: the share of
+documents with each category, and for each document the probability that
+a category is really present, for use in regressions.
+
 [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
 saves every answer with the model’s settings to a file, so an
 interrupted run can be resumed and every result can be traced. Use a
