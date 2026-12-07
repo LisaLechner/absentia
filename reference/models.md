@@ -132,6 +132,12 @@ An object of class `absentia_model`.
 
 ## Details
 
+The models themselves are not part of the package.
+[`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
+shows how to install a model on your own computer or get an API key, and
+[`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md)
+whether each model answers.
+
 - `model_ollama()`: a model on your own computer, served by
   [Ollama](https://ollama.com). Nothing leaves the computer, which makes
   this the choice for confidential documents.
@@ -156,6 +162,8 @@ An object of class `absentia_model`.
 
 ## See also
 
+[`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md)
+to see whether each model answers,
 [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
 to send the questions.
 

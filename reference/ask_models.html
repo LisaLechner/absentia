@@ -25,7 +25,8 @@ of your run."></head><body>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/own-models.html">Your own documents, categories and models</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/setup.html">Setting up the models you want to test</a></li>
+    <li><a class="dropdown-item" href="../articles/own-models.html">Your own documents, categories and models</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -88,7 +89,10 @@ Windows). Keep one for a model on your own computer, which answers one question 
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>If a run stops, because a laptop went to sleep or a server did not answer, call
+    <p>Each model first gets a single call. If that call fails, because of a missing API key, a
+wrong model name or a server that is not running, <code>ask_models()</code> stops with the error before
+any further calls are made.</p>
+<p>If a run stops, because a laptop went to sleep or a server did not answer, call
 <code>ask_models()</code> again with the same file. Calls that already have an answer are skipped, and
 calls that failed are tried again.</p>
 <p>The instruction the model receives along with each question (the system prompt) depends on

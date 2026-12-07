@@ -35,7 +35,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/own-models.html">Your own documents, categories and models</a></li>
+<li><a class="dropdown-item" href="articles/setup.html">Setting up the models you want to test</a></li>
+    <li><a class="dropdown-item" href="articles/own-models.html">Your own documents, categories and models</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -89,7 +90,19 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"LisaLechner/absentia"</span><span class="op">)</span></span></code></pre></div>
-<p>For the figures, also install <code>ggplot2</code>. To run models on your own computer, install <a href="https://ollama.com" class="external-link">Ollama</a>. For hosted models, put the provider’s API key in <code>~/.Renviron</code> (for example <code>ANTHROPIC_API_KEY=...</code>) and restart R.</p>
+<p>For the figures, also install <code>ggplot2</code>.</p>
+<div class="section level3">
+<h3 id="the-models">The models<a class="anchor" aria-label="anchor" href="#the-models"></a>
+</h3>
+<p>absentia does not include language models: it tests the models you can already reach. You need at least one, and for a comparison two or more:</p>
+<ul>
+<li>
+<strong>On your own computer</strong>, with <a href="https://ollama.com" class="external-link">Ollama</a>: free, and nothing leaves your computer. Install Ollama, then download a model, e.g. <code>ollama pull gemma4:26b</code> in the Terminal.</li>
+<li>
+<strong>Through a provider’s API</strong>, such as Anthropic, OpenAI, Google or Mistral: nothing to install, but you need an account and an API key, you pay per use, and your texts go to the provider. Save the key in <code>.Renviron</code> (<code>usethis::edit_r_environ()</code>), e.g. <code>ANTHROPIC_API_KEY=sk-ant-...</code>, and restart R.</li>
+</ul>
+<p><code><a href="articles/setup.html">vignette("setup")</a></code> explains both step by step, and <code><a href="reference/check_models.html">check_models()</a></code> tells you whether each model answers, and if not, why. To try the package first, no model is needed: the example below uses simulated ones.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="try-it-with-the-included-data">Try it with the included data<a class="anchor" aria-label="anchor" href="#try-it-with-the-included-data"></a>
@@ -169,7 +182,7 @@
 <div class="section level2">
 <h2 id="use-your-own-documents-categories-and-models">Use your own documents, categories and models<a class="anchor" aria-label="anchor" href="#use-your-own-documents-categories-and-models"></a>
 </h2>
-<p><code><a href="articles/own-models.html">vignette("own-models")</a></code> walks through a full run. In short, you need:</p>
+<p><code><a href="articles/setup.html">vignette("setup")</a></code> shows how to set up the models, and <code><a href="articles/own-models.html">vignette("own-models")</a></code> walks through a full run. In short, you need:</p>
 <ul>
 <li>
 <strong>Documents:</strong> a table with an id, a short description and the text of each document.</li>

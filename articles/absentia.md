@@ -255,3 +255,7 @@ expected it.
 
 For your own check, use 20 to 30 documents that differ in which
 categories they contain, and the models you are considering.
+[`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
+shows how to set up the models, and
+[`vignette("own-models")`](https://lisalechner.github.io/absentia/articles/own-models.md)
+walks through a full run.

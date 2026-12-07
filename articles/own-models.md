@@ -43,8 +43,11 @@ my_categories <- categories(
 
 ## 3. Models
 
-Any mix. Keys come from environment variables: put them in
-`~/.Renviron`, never in a script.
+Any mix.
+[`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
+shows how to install a model on your own computer or get an API key.
+Keys come from environment variables: put them in `.Renviron`, never in
+a script.
 
 ``` r
 
@@ -61,6 +64,13 @@ models <- list(
 **Confidential documents go to local models only.**
 [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
 sends exactly the prompts you give it to exactly the models you list.
+
+Check that every model answers before you go on:
+
+``` r
+
+check_models(models)
+```
 
 ## 4. Questions, and the size of the run
 

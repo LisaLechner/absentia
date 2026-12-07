@@ -41,6 +41,8 @@
   : Choose the models to test
 - [`model_mock()`](https://lisalechner.github.io/absentia/reference/model_mock.md)
   : A simulated model with known expectations
+- [`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md)
+  : Does each model answer?
 - [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
   : Send the questions to the models
 - [`read_answers()`](https://lisalechner.github.io/absentia/reference/read_answers.md)

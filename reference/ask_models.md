@@ -51,6 +51,10 @@ invisibly.
 
 ## Details
 
+Each model first gets a single call. If that call fails, because of a
+missing API key, a wrong model name or a server that is not running,
+`ask_models()` stops with the error before any further calls are made.
+
 If a run stops, because a laptop went to sleep or a server did not
 answer, call `ask_models()` again with the same file. Calls that already
 have an answer are skipped, and calls that failed are tried again.
