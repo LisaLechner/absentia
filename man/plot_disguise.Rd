@@ -16,7 +16,7 @@ plot_disguise(disguise, min_n = 10, base_family = "", base_size = 10)
 \item{base_size}{Base font size.}
 }
 \value{
-A ggplot.
+A ggplot object; requires the 'ggplot2' package.
 }
 \description{
 For each provision (absent by construction or by coding), the share of answers with text that

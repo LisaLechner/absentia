@@ -11,6 +11,9 @@ theme_absentia(base_family = "", base_size = 10)
 
 \item{base_size}{Base font size.}
 }
+\value{
+A ggplot2 theme.
+}
 \description{
-A quiet theme for the plots
+Minimal: no grid, a thin x axis, left-aligned captions. Pass the font of your document.
 }

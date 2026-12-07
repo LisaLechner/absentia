@@ -41,3 +41,15 @@ false presence. The test asks whether false presences are more frequent where th
 the provision, \strong{within the same provision}, so that differences between provisions cannot
 produce the result.
 }
+\examples{
+priors <- setNames(desta_core_shares$share / 100, desta_core_shares$provision)
+m <- model_mock(desta_core, priors, leak = 0.6)
+ab <- ablate_docs(toy_agreements, desta_core)
+items <- dplyr::bind_rows(expectation_items(toy_agreements, desta_core),
+                          reading_items(ab, desta_core, "a trade agreement"))
+ans <- ask_models(items, m, tempfile(), quiet = TRUE)
+disguise_test(ans, ablation_truth(ab))
+}
+\seealso{
+\code{\link[=presumption_profile]{presumption_profile()}} for step 0, \code{\link[=plot_disguise]{plot_disguise()}} for the figure.
+}

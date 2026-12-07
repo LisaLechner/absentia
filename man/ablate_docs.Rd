@@ -34,3 +34,8 @@ For each document and provision with a \code{pattern}, removes the provision (se
 edited version the provision is absent by construction; in the unedited version it is present,
 because a unit dealing with it was found. No coding by hand is needed.
 }
+\examples{
+ab <- ablate_docs(toy_agreements, desta_core)
+table(ab$version)
+head(ablation_truth(ab))
+}

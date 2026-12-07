@@ -1,5 +1,13 @@
 ^data-raw$
 ^doc$
 ^Meta$
-^paper$
+^docs$
+^_pkgdown\.yml$
+^\.github$
+^\.lintr$
+^LICENSE\.md$
+^CODE_OF_CONDUCT\.md$
 ^README\.Rmd$
+^.*\.Rproj$
+^\.Rproj\.user$
+^codecov\.yml$

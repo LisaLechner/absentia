@@ -1,8 +1,8 @@
 ---
-title: "Checking a model's presumptions"
+title: "Get started"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Checking a model's presumptions}
+  %\VignetteIndexEntry{Get started}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -26,8 +26,8 @@ and one that has no idea what is usual but reads carefully.
 
 ```{r}
 priors <- setNames(c(desta_core_shares$share / 100, 0.01), desta_core$name)
-models <- list(model_mock(desta_core, priors, leak = 0.6, name = "knows, leaks"),
-               model_mock(desta_core, priors * 0 + 0.5, leak = 0.05, name = "guesses, reads"))
+models <- list(model_mock(desta_core, priors, leak = 0.6, label = "knows, leaks"),
+               model_mock(desta_core, priors * 0 + 0.5, leak = 0.05, label = "guesses, reads"))
 ```
 
 ## Step 0 and step 1 in one run

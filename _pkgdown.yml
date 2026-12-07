@@ -1,0 +1,40 @@
+url: https://lisalechner.github.io/absentia/
+template:
+  bootstrap: 5
+
+reference:
+  - title: Define what to look for
+    contents:
+      - provisions
+      - desta_core
+      - desta_core_shares
+      - toy_agreements
+  - title: Build the questions
+    contents:
+      - expectation_items
+      - ablate
+      - ablate_docs
+      - ablation_report
+      - ablation_truth
+      - reading_items
+      - estimate_load
+  - title: Ask models
+    contents:
+      - models
+      - ask_models
+      - read_answers
+      - as_answers
+  - title: Measure and show
+    contents:
+      - presumption_profile
+      - disguise_test
+      - plot_presumptions
+      - plot_disguise
+      - theme_absentia
+
+articles:
+  - title: Articles
+    navbar: ~
+    contents:
+      - absentia
+      - own-models

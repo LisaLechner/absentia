@@ -10,11 +10,15 @@ read_answers(file)
 \item{file}{The \code{.jsonl} file written by \code{\link[=ask_models]{ask_models()}}.}
 }
 \value{
-A tibble.
+A tibble with columns \code{model}, \code{doc}, \code{version}, \code{condition}, \code{wording}, \code{rep},
+\code{provision}, \code{answer}, \code{probability}, \code{evidence}, \code{says_present} and \code{p_present}.
 }
 \description{
-One row per model, item and provision: the yes/no answer, the probability (questions without
-text), and what the answer claims: \code{says_present} is \code{TRUE} when the model says the provision is
-in the document ("contains: yes" or "lacks: no"); \code{p_present} is the probability that it is.
-For each call the last answer that is not an error counts.
+One row per model, call and provision, with the yes/no answer, the probability (questions
+without text) and what the answer claims. \code{says_present} is \code{TRUE} when the model says the
+provision is in the document ("contains: yes" or "lacks: no"); \code{p_present} is the probability
+that it is. For each call the last answer that is not an error counts.
+}
+\seealso{
+\code{\link[=as_answers]{as_answers()}} to bring answers collected elsewhere into this form.
 }

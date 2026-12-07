@@ -13,23 +13,30 @@ reading_items(
 )
 }
 \arguments{
-\item{docs}{A data frame with \code{id} and \code{text}. Output of \code{\link[=ablate_docs]{ablate_docs()}} works directly (it has
-a column \code{version}, which is kept).}
+\item{docs}{A data frame with \code{id} and \code{text}; the output of \code{\link[=ablate_docs]{ablate_docs()}} works directly
+(its \code{version} column is kept).}
 
 \item{provisions}{Output of \code{\link[=provisions]{provisions()}}.}
 
-\item{doc_type}{What the documents are, e.g. \code{"a trade agreement"}.}
+\item{doc_type}{What the documents are, as it reads after "Below is the text of", e.g.
+\code{"a trade agreement"}.}
 
 \item{wordings}{See \code{\link[=expectation_items]{expectation_items()}}.}
 
-\item{evidence}{Ask for a quoted passage with each "present" answer. Costs output tokens, but
+\item{evidence}{Ask for a quoted passage with each "present" answer. Costs output tokens but
 makes errors easy to audit.}
 }
 \value{
-A tibble of items: \code{item}, \code{doc}, \code{version}, \code{condition} ("read"), \code{wording}, \code{rep},
-\code{n_chars}, \code{prompt}.
+A tibble of items with columns \code{item}, \code{doc}, \code{version}, \code{condition} (\code{"read"}),
+\code{wording}, \code{rep}, \code{n_chars} and \code{prompt}.
 }
 \description{
-One prompt per document (or edited document from \code{\link[=ablate_docs]{ablate_docs()}}) and wording, asking about all
-provisions at once. Asking about all of them hides which one was removed in a deletion test.
+Builds one prompt per document (or edited document from \code{\link[=ablate_docs]{ablate_docs()}}) and wording, asking
+about all provisions at once. Asking about all of them also hides which one was removed in a
+deletion test.
+}
+\examples{
+ab <- ablate_docs(toy_agreements[1:2, ], desta_core)
+items <- reading_items(ab, desta_core, "a trade agreement")
+table(items$version)
 }

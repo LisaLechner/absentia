@@ -11,7 +11,15 @@ ablation_report(ablated, docs)
 
 \item{docs}{The original documents.}
 }
+\value{
+A tibble: \code{doc}, \code{provision}, \code{mentions}, \code{removed} (titles of the removed units),
+\code{chars_sent} and \code{chars_original}.
+}
 \description{
 One row per document and provision: was a unit found, what was removed, how much text went.
 Read the \code{removed} column: a pattern that matches the wrong article is the most common mistake.
+}
+\examples{
+ab <- ablate_docs(toy_agreements, desta_core)
+ablation_report(ab, toy_agreements)
 }

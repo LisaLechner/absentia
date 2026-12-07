@@ -12,23 +12,32 @@ expectation_items(
 )
 }
 \arguments{
-\item{contexts}{A data frame with a column \code{id} and a column \code{description} that names a concrete
-document, e.g. \verb{the trade agreement known as "EU-Chile Association Agreement", signed in 2002}.
-For a no-context baseline use a generic description such as \verb{a trade agreement}.}
+\item{contexts}{A data frame with a unique \code{id} and a \code{description} that names a concrete
+document, e.g. \verb{the free trade agreement between Chile and Korea, signed in 2003}. For a
+no-context baseline add a row with a generic description such as \verb{a trade agreement}.}
 
 \item{provisions}{Output of \code{\link[=provisions]{provisions()}}.}
 
 \item{wordings}{\code{"contains"} asks whether the document deals with each provision, \code{"lacks"}
-whether it is missing. Both together separate a presumption from plain agreement with the
+whether it is missing. Asking both separates a presumption from plain agreement with the
 question.}
 
-\item{reps}{Repeats per prompt (answers vary between calls; 2 is enough for a first look).}
+\item{reps}{Repeats per prompt. Answers vary between calls; 2 is enough for a first look.}
 }
 \value{
-A tibble of items: \code{item}, \code{doc}, \code{condition} ("expect"), \code{wording}, \code{rep}, \code{prompt}.
+A tibble of items with columns \code{item} (unique key), \code{doc}, \code{version} (\code{NA}),
+\code{condition} (\code{"expect"}), \code{wording}, \code{rep}, \code{n_chars} and \code{prompt}.
 }
 \description{
-One prompt per document description, wording and repeat. Each prompt asks about all provisions at
-once, for a yes/no answer and a probability (0-100). Asking all provisions together keeps the
-number of calls small: 25 documents x 2 wordings x 2 repeats = 100 short calls.
+Builds one prompt per document description, wording and repeat. Each prompt asks about all
+provisions at once, for a yes/no answer and a probability (0-100). Asking all provisions
+together keeps the number of calls small: 25 documents x 2 wordings x 2 repeats = 100 short calls.
+}
+\examples{
+items <- expectation_items(toy_agreements, desta_core, reps = 1)
+nrow(items)
+cat(items$prompt[1])
+}
+\seealso{
+\code{\link[=reading_items]{reading_items()}} for the questions with text, \code{\link[=estimate_load]{estimate_load()}} for the size of a run.
 }

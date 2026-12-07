@@ -7,11 +7,22 @@
 #' @param profile Output of [presumption_profile()].
 #' @param base_family Font family (use the font of your document, e.g. "EB Garamond").
 #' @param base_size Base font size.
-#' @return A ggplot.
+#' @return A ggplot object; requires the 'ggplot2' package.
+#' @examples
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   priors <- setNames(desta_core_shares$share / 100, desta_core_shares$provision)
+#'   m <- model_mock(desta_core, priors)
+#'   ans <- ask_models(expectation_items(toy_agreements, desta_core), m, tempfile(), quiet = TRUE)
+#'   plot_presumptions(presumption_profile(ans, desta_core_shares, desta_core))
+#' }
 #' @export
 plot_presumptions <- function(profile, base_family = "", base_size = 10) {
+  rlang::check_installed("ggplot2", "to draw the figure")
+  if (!inherits(profile, "absentia_profile")) cli::cli_abort("{.arg profile} must come from {.fn presumption_profile}.")
   d <- profile$by_provision
-  ord <- d |> dplyr::group_by(provision) |> dplyr::summarise(t = mean(true_share), .groups = "drop") |>
+  ord <- d |>
+    dplyr::group_by(provision) |>
+    dplyr::summarise(t = mean(true_share), .groups = "drop") |>
     dplyr::arrange(t)
   d$provision <- factor(d$provision, levels = ord$provision)
   truth <- dplyr::distinct(d, provision, true_share)
@@ -37,12 +48,16 @@ plot_presumptions <- function(profile, base_family = "", base_size = 10) {
 #' @param disguise Output of [disguise_test()].
 #' @param min_n Leave out comparisons with fewer answers than this in either group.
 #' @inheritParams plot_presumptions
-#' @return A ggplot.
+#' @return A ggplot object; requires the 'ggplot2' package.
 #' @export
 plot_disguise <- function(disguise, min_n = 10, base_family = "", base_size = 10) {
+  rlang::check_installed("ggplot2", "to draw the figure")
+  if (!inherits(disguise, "absentia_disguise")) cli::cli_abort("{.arg disguise} must come from {.fn disguise_test}.")
   d <- disguise$by_provision |> dplyr::filter(n_expected >= min_n, n_not_expected >= min_n)
-  if (!nrow(d)) stop("no provision has at least `min_n` answers in both groups")
-  ord <- d |> dplyr::group_by(provision) |> dplyr::summarise(t = mean(fp_expected - fp_not_expected)) |>
+  if (!nrow(d)) cli::cli_abort("No provision has at least {min_n} answers in both groups; lower {.arg min_n}.")
+  ord <- d |>
+    dplyr::group_by(provision) |>
+    dplyr::summarise(t = mean(fp_expected - fp_not_expected)) |>
     dplyr::arrange(t)
   d$provision <- factor(d$provision, levels = ord$provision)
   ggplot2::ggplot(d, ggplot2::aes(y = provision)) +
@@ -53,14 +68,19 @@ plot_disguise <- function(disguise, min_n = 10, base_family = "", base_size = 10
     ggplot2::facet_wrap(~ model, nrow = 1) +                 # same scale in every panel
     ggplot2::scale_x_continuous("Claims the absent provision (%)", limits = c(0, 100),
                                 breaks = seq(0, 100, 25), expand = ggplot2::expansion(add = 2)) +
-    ggplot2::labs(y = NULL, caption = "Open: the model did not expect the provision without the text. Filled: it did.") +
+    ggplot2::labs(y = NULL,
+                  caption = "Open: the model did not expect the provision without the text. Filled: it did.") +
     theme_absentia(base_family, base_size)
 }
 
 #' A quiet theme for the plots
+#'
+#' Minimal: no grid, a thin x axis, left-aligned captions. Pass the font of your document.
 #' @inheritParams plot_presumptions
+#' @return A ggplot2 theme.
 #' @export
 theme_absentia <- function(base_family = "", base_size = 10) {
+  rlang::check_installed("ggplot2")
   ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
     ggplot2::theme(panel.grid = ggplot2::element_blank(),
                    axis.ticks.x = ggplot2::element_line(colour = "grey40", linewidth = 0.3),
@@ -75,5 +95,3 @@ theme_absentia <- function(base_family = "", base_size = 10) {
 }
 
 absentia_colours <- function(n) c("#1b1b1b", "#c0392b", "#2c6e9b", "#7a7a7a", "#d68910", "#6c3483")[seq_len(n)]
-
-utils::globalVariables(c("n_expected", "n_not_expected", "t"))

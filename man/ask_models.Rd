@@ -7,27 +7,39 @@
 ask_models(items, models, file, workers = 1, quiet = FALSE)
 }
 \arguments{
-\item{items}{Output of \code{\link[=expectation_items]{expectation_items()}} and/or \code{\link[=reading_items]{reading_items()}}.}
+\item{items}{Output of \code{\link[=expectation_items]{expectation_items()}} and/or \code{\link[=reading_items]{reading_items()}}, bound with
+\code{\link[dplyr:bind_rows]{dplyr::bind_rows()}}.}
 
-\item{models}{A model from \link{models}, or a list of them.}
+\item{models}{A model (see \link{models}) or a list of models.}
 
-\item{file}{Where the answers go (\code{.jsonl}). Keep it: it is the record of the run.}
+\item{file}{Path of the \code{.jsonl} file for the answers.}
 
-\item{workers}{Calls in parallel (forked processes; 1 on Windows). Use 1 for a local model that
-handles one request at a time.}
+\item{workers}{Calls in parallel, in forked processes (always 1 on Windows). Keep 1 for a local
+model that answers one request at a time.}
 
-\item{quiet}{Suppress progress messages.}
+\item{quiet}{If \code{TRUE}, no progress messages.}
 }
 \value{
-The answers, parsed by \code{\link[=read_answers]{read_answers()}} (invisibly).
+The answers as read by \code{\link[=read_answers]{read_answers()}}, invisibly.
 }
 \description{
-Answers are appended to a JSON-lines file as they come in, one line per call, with the model's
-settings, the system prompt, tokens and time. If the run stops, call it again with the same file:
-calls that already have an answer are skipped, calls that failed are tried again.
+Answers are appended to a JSON-lines file as they arrive, one line per call, with the model's
+settings, the system prompt, tokens, time and the package version. The file is the record of
+the run. If a run stops, call \code{ask_models()} again with the same file: calls that already have
+an answer are skipped and calls that failed are tried again.
 }
 \details{
-The system prompt depends on the question: with a text, the model is told to answer only from the
-text; without a text, it is not (telling it to use only a text it was not given makes many models
-refuse to answer).
+The system prompt depends on the question. With a text, the model is told to answer only from
+the text; without a text it is not, because telling a model to use only a text it was not given
+makes many models refuse to answer.
+}
+\examples{
+m <- model_mock(desta_core, c(dispute_settlement = 0.9))
+items <- expectation_items(toy_agreements[1:2, ], desta_core, reps = 1)
+f <- tempfile(fileext = ".jsonl")
+ans <- ask_models(items, m, f)
+head(ans)
+}
+\seealso{
+\code{\link[=estimate_load]{estimate_load()}} to see the size of a run before starting it.
 }

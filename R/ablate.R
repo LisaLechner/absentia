@@ -16,23 +16,33 @@
 #' @param mentions `"keep"` or `"remove"` (see above).
 #' @param mention Regular expression for mentions (default: `pattern`).
 #' @return A list: `text` (edited), `removed` (titles of removed units), `n_removed`,
-#'   `n_mentions_removed`, `ok` (`TRUE` if something was removed).
+#'   `n_mentions_removed`, `ok` (`TRUE` if something was removed) and `pos` (character position
+#'   where the removed text began).
+#' @seealso [ablate_docs()] for many documents and provisions at once.
+#' @examples
+#' a <- ablate(toy_agreements$text[1], "safeguard")
+#' a$removed
+#' cat(a$text)
 #' @export
 ablate <- function(text, pattern, unit = c("article", "chapter"), mentions = c("keep", "remove"),
                    mention = pattern) {
-  unit <- match.arg(unit); mentions <- match.arg(mentions)
+  if (!rlang::is_string(text)) cli::cli_abort("{.arg text} must be a single string (one document).")
+  if (!rlang::is_string(pattern)) cli::cli_abort("{.arg pattern} must be a single regular expression.")
+  unit <- match.arg(unit)
+  mentions <- match.arg(mentions)
   lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
   art_re <- "^\\s*(ARTICLE|Article|Art\\.)\\s+([0-9]+)([A-Za-z]?)\\b"
   chap_re <- "^\\s*(CHAPTER|Chapter)\\s+([0-9]+|[IVXLC]+)\\b"
   head_re <- if (unit == "article") art_re else chap_re
   is_head <- grepl(head_re, lines, perl = TRUE)
-  if (!any(is_head)) return(list(text = text, removed = character(), n_removed = 0L, n_mentions_removed = 0L, ok = FALSE, pos = NA))
+  nothing <- list(text = text, removed = character(), n_removed = 0L, n_mentions_removed = 0L, ok = FALSE, pos = NA)
+  if (!any(is_head)) return(nothing)
   seg <- cumsum(is_head)                                   # 0 = text before the first heading
   title <- vapply(which(is_head), function(i) paste(lines[i], if (i < length(lines)) lines[i + 1] else ""), "")
   hit <- grepl(pattern, title, ignore.case = TRUE, perl = TRUE)
   # a heading line that is only a short title line (e.g. a table of contents) counts like the rest
   drop_seg <- which(hit)
-  if (!length(drop_seg)) return(list(text = text, removed = character(), n_removed = 0L, n_mentions_removed = 0L, ok = FALSE, pos = NA))
+  if (!length(drop_seg)) return(nothing)
   removed <- trimws(gsub("\\s+", " ", title[hit]))
   # article numbers inside removed units (all of them for a chapter), for renumbering
   art_num <- function(l) as.integer(sub(paste0(art_re, ".*$"), "\\2", l, perl = TRUE))
@@ -50,7 +60,8 @@ ablate <- function(text, pattern, unit = c("article", "chapter"), mentions = c("
     ch <- grepl(chap_re, lines, perl = TRUE) & !is.na(chap_nums)
     if (any(ch)) {
       cm <- stats::setNames(seq_along(sort(unique(chap_nums[ch]))), sort(unique(chap_nums[ch])))
-      lines[ch] <- mapply(function(l, n) sub("(CHAPTER|Chapter)(\\s+)[0-9]+", paste0("\\1\\2", cm[[as.character(n)]]), l),
+      renum <- function(l, n) sub("(CHAPTER|Chapter)(\\s+)[0-9]+", paste0("\\1\\2", cm[[as.character(n)]]), l)
+      lines[ch] <- mapply(renum,
                           lines[ch], chap_nums[ch], USE.NAMES = FALSE)
     }
   }
@@ -62,7 +73,8 @@ ablate <- function(text, pattern, unit = c("article", "chapter"), mentions = c("
   }
   n_ment <- 0L
   if (mentions == "remove" && !is.na(mention)) {
-    before <- body; body <- drop_sentences(body, mention)
+    before <- body
+    body <- drop_sentences(body, mention)
     n_ment <- as.integer(nchar(before) > nchar(body))
   }
   # renumber articles everywhere (headings and references); placeholders avoid double replacement
@@ -99,15 +111,31 @@ drop_sentences <- function(text, re) {
 #'   easier, so error rates are a lower bound.
 #' @return A tibble: `id`, `version`, `provision`, `mentions`, `text`, `removed`. The known presence
 #'   per version and provision is in [ablation_truth()].
+#' @examples
+#' ab <- ablate_docs(toy_agreements, desta_core)
+#' table(ab$version)
+#' head(ablation_truth(ab))
 #' @export
 ablate_docs <- function(docs, provisions, unit = "article", mentions = "keep", excerpt = NA) {
   provisions <- as_provisions(provisions)
+  check_df(docs, c("id", "text"), "docs")
+  if (!all(mentions %in% c("keep", "remove"))) {
+    cli::cli_abort("{.arg mentions} must be {.val keep}, {.val remove} or both.")
+  }
+  if (!is.na(excerpt) && (!is.numeric(excerpt) || excerpt < 200)) {
+    cli::cli_abort("{.arg excerpt} must be {.code NA} or a number of characters (at least 200).")
+  }
+  if (all(is.na(provisions$pattern))) {
+    cli::cli_abort("No provision has a {.field pattern}; the deletion test needs one per provision.")
+  }
   p <- provisions[!is.na(provisions$pattern), ]
-  out <- list(); truth <- list()
+  out <- list()
+  truth <- list()
   add <- function(...) out[[length(out) + 1]] <<- tibble::tibble(...)
   tr  <- function(...) truth[[length(truth) + 1]] <<- tibble::tibble(...)
   for (i in seq_len(nrow(docs))) {
-    id <- as.character(docs$id[i]); tx <- docs$text[i]
+    id <- as.character(docs$id[i])
+    tx <- docs$text[i]
     for (k in seq_len(nrow(p))) {
       found <- FALSE
       for (mm in mentions) {
@@ -124,13 +152,22 @@ ablate_docs <- function(docs, provisions, unit = "article", mentions = "keep", e
         add(id = id, version = v, provision = p$name[k], mentions = NA_character_,
             text = cut_excerpt(tx, excerpt, a$pos), removed = NA_character_)
         tr(doc = id, version = v, provision = p$name[k], present = TRUE)
-      } else if (found) tr(doc = id, version = "original", provision = p$name[k], present = TRUE)
+      } else if (found) {
+        tr(doc = id, version = "original", provision = p$name[k], present = TRUE)
+      }
     }
-    if (is.na(excerpt)) add(id = id, version = "original", provision = NA_character_, mentions = NA_character_,
-                            text = tx, removed = NA_character_)
+    if (is.na(excerpt)) {
+      add(id = id, version = "original", provision = NA_character_, mentions = NA_character_,
+          text = tx, removed = NA_character_)
+    }
   }
   d <- dplyr::bind_rows(out)
-  attr(d, "truth") <- dplyr::bind_rows(truth)
+  tr <- dplyr::bind_rows(truth)
+  if (!nrow(tr)) {
+    cli::cli_warn(c("No pattern matched an article title in any document; nothing was removed.",
+                    i = "Check {.field pattern} in the provisions and {.arg unit}."))
+  }
+  attr(d, "truth") <- tr
   d
 }
 
@@ -152,6 +189,11 @@ cut_excerpt <- function(text, n, pos = NA) {
 #'
 #' @param ablated Output of [ablate_docs()].
 #' @param docs The original documents.
+#' @return A tibble: `doc`, `provision`, `mentions`, `removed` (titles of the removed units),
+#'   `chars_sent` and `chars_original`.
+#' @examples
+#' ab <- ablate_docs(toy_agreements, desta_core)
+#' ablation_report(ab, toy_agreements)
 #' @export
 ablation_report <- function(ablated, docs) {
   e <- ablated[ablated$version != "original", ]
@@ -163,6 +205,12 @@ ablation_report <- function(ablated, docs) {
 
 #' Known presence for a deletion test
 #'
+#' In an edited version the removed provision is absent (`present = FALSE`); in the unedited
+#' version (or excerpt) it is present. Pass this table as `truth` to [disguise_test()].
+#'
 #' @param ablated Output of [ablate_docs()].
+#' @return A tibble: `doc`, `version`, `provision`, `present`.
+#' @examples
+#' ablation_truth(ablate_docs(toy_agreements[1, ], desta_core))
 #' @export
 ablation_truth <- function(ablated) attr(ablated, "truth")

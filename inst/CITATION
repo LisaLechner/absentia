@@ -1,0 +1,16 @@
+bibentry(
+  bibtype = "Manual",
+  title = "{absentia}: Check What a Language Model Presumes Before It Reads",
+  author = person("Lisa", "Lechner"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/LisaLechner/absentia"
+)
+
+bibentry(
+  bibtype = "Unpublished",
+  title = "I Didn't Say It, but You Said I Said It: Do Language Models Disguise Absence?",
+  author = person("Lisa", "Lechner"),
+  year = "2026",
+  note = "Working paper"
+)

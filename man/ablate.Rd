@@ -26,7 +26,8 @@ line after it (where many documents put the title).}
 }
 \value{
 A list: \code{text} (edited), \code{removed} (titles of removed units), \code{n_removed},
-\code{n_mentions_removed}, \code{ok} (\code{TRUE} if something was removed).
+\code{n_mentions_removed}, \code{ok} (\code{TRUE} if something was removed) and \code{pos} (character position
+where the removed text began).
 }
 \description{
 Splits the text at article (or chapter) headings, drops every unit whose heading matches
@@ -38,4 +39,12 @@ names it somewhere").
 }
 \details{
 The edit is mechanical. Check it with \code{\link[=ablation_report]{ablation_report()}} before sending anything to a model.
+}
+\examples{
+a <- ablate(toy_agreements$text[1], "safeguard")
+a$removed
+cat(a$text)
+}
+\seealso{
+\code{\link[=ablate_docs]{ablate_docs()}} for many documents and provisions at once.
 }

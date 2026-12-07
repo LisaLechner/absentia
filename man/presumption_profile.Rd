@@ -31,3 +31,12 @@ know which provisions are common?), the \strong{yes to placebos} and the \strong
 Compares the answers given without text with the true share of documents that contain each
 provision.
 }
+\examples{
+priors <- setNames(desta_core_shares$share / 100, desta_core_shares$provision)
+m <- model_mock(desta_core, priors)
+ans <- ask_models(expectation_items(toy_agreements, desta_core), m, tempfile(), quiet = TRUE)
+presumption_profile(ans, desta_core_shares, desta_core)
+}
+\seealso{
+\code{\link[=disguise_test]{disguise_test()}} for step 1, \code{\link[=plot_presumptions]{plot_presumptions()}} for the figure.
+}

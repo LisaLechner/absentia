@@ -1,3 +1,9 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
 doc
 Meta
-.Rhistory
+docs
+*.jsonl

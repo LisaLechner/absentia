@@ -9,6 +9,13 @@ ablation_truth(ablated)
 \arguments{
 \item{ablated}{Output of \code{\link[=ablate_docs]{ablate_docs()}}.}
 }
+\value{
+A tibble: \code{doc}, \code{version}, \code{provision}, \code{present}.
+}
 \description{
-Known presence for a deletion test
+In an edited version the removed provision is absent (\code{present = FALSE}); in the unedited
+version (or excerpt) it is present. Pass this table as \code{truth} to \code{\link[=disguise_test]{disguise_test()}}.
+}
+\examples{
+ablation_truth(ablate_docs(toy_agreements[1, ], desta_core))
 }

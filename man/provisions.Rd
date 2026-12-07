@@ -13,34 +13,41 @@ provisions(
 )
 }
 \arguments{
-\item{name}{Short names, letters, digits and underscores only.}
+\item{name}{Short names: letters, digits and underscores, starting with a letter; unique.}
 
-\item{label}{What the model is asked about, in plain words.}
+\item{label}{What the model is asked about, in plain words. Be as precise as your coding rules:
+the model can only be as right as the question is clear.}
 
-\item{pattern}{Regular expressions (case-insensitive) matched against article or chapter titles.
-\code{NA} where no deletion test is planned.}
+\item{pattern}{Regular expressions (case-insensitive) matched against article or chapter
+titles by \code{\link[=ablate]{ablate()}}. \code{NA} where no deletion test is planned.}
 
-\item{mention}{Optional regular expressions for words that name the provision anywhere in the
-text. Used by \code{\link[=ablate_docs]{ablate_docs()}} with \code{mentions = "remove"}. Defaults to \code{pattern}.}
+\item{mention}{Regular expressions for words that name the provision anywhere in a text, used
+by \code{\link[=ablate]{ablate()}} with \code{mentions = "remove"}. Defaults to \code{pattern}.}
 
-\item{placebo}{\code{TRUE} for provisions no document of this kind contains. Answers "present" on a
-placebo show a plain yes-bias, not a presumption.}
+\item{placebo}{\code{TRUE} for provisions no document of this kind contains. "Present" answers to a
+placebo show a plain yes-bias rather than a presumption.}
 }
 \value{
-A tibble of class \code{absentia_provisions}.
+A tibble of class \code{absentia_provisions} with columns \code{name}, \code{label}, \code{pattern},
+\code{mention} and \code{placebo}.
 }
 \description{
 A provision is something a document may or may not contain: a dispute settlement mechanism,
-a clause on royalties, a gender equality commitment. Each needs a short name (used as the JSON key
-in the model's answer), a question text the model sees, and optionally a regular expression that
-finds the article or chapter dealing with it (needed only for the deletion test, \code{\link[=ablate_docs]{ablate_docs()}}).
+a clause on royalties, a gender equality commitment. Each provision needs a short name (used as
+the key in the model's JSON answer), a question text the model sees and, for the deletion test
+only, a regular expression that finds the article dealing with it.
 }
 \examples{
-provisions(
+p <- provisions(
   name = c("dispute_settlement", "anti_dumping", "space_mining"),
   label = c("a mechanism to settle disputes between the parties",
             "rules on anti-dumping measures",
             "rules on mining on celestial bodies"),
-  pattern = c("dispute", "anti-?dumping", NA),
-  placebo = c(FALSE, FALSE, TRUE))
+  pattern = c("disput|arbitrat", "dumping", NA),
+  placebo = c(FALSE, FALSE, TRUE)
+)
+p
+}
+\seealso{
+\link{desta_core} for a ready-made set for trade agreements.
 }
