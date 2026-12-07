@@ -25,8 +25,10 @@
 #'    with [check_removals()] and the size of the run with [estimate_cost()].
 #' 3. Choose models ([model_ollama()], [model_anthropic()], [model_openai()],
 #'    [model_function()]) and send the questions with [ask_models()].
-#' 4. Compare: [compare_expectations()] and [test_removals()], with the figures
-#'    [plot_expectations()] and [plot_removals()].
+#' 4. Compare: [test_removals()] counts each model's wrong answers, shown per category by
+#'    [plot_categories()] and per model by [plot_models()]; [compare_models()] gives the table.
+#' 5. Explain: [compare_expectations()] and [plot_expectations()] show what each model presumes,
+#'    which is where its wrong answers come from.
 #' @keywords internal
 "_PACKAGE"
 

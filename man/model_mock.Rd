@@ -29,9 +29,10 @@ its reading, and can then check that the measures find exactly that.
 }
 \details{
 The simulated model holds a belief for every document and category: your \code{beliefs} value plus
-a random amount for each document. Asked without the text, it reports that belief. Asked with
-the text, it finds a category when the category's \code{heading} pattern occurs in the text; when it
-does not occur, it still says the category is present with probability \code{leak} times its belief.
+a small random amount for each document. Asked without the text, it reports that belief. Asked
+with the text, it finds a category when the category's \code{heading} pattern occurs in the text;
+when it does not, it still says the category is present with probability \code{leak} times its
+belief.
 }
 \section{Note}{
  Ask the questions without text before the questions with text, in the same

@@ -37,8 +37,10 @@ whose expectations leak reports missing categories most often where they are com
 with \code{\link[=check_removals]{check_removals()}} and the size of the run with \code{\link[=estimate_cost]{estimate_cost()}}.
 \item Choose models (\code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}},
 \code{\link[=model_function]{model_function()}}) and send the questions with \code{\link[=ask_models]{ask_models()}}.
-\item Compare: \code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=test_removals]{test_removals()}}, with the figures
-\code{\link[=plot_expectations]{plot_expectations()}} and \code{\link[=plot_removals]{plot_removals()}}.
+\item Compare: \code{\link[=test_removals]{test_removals()}} counts each model's wrong answers, shown per category by
+\code{\link[=plot_categories]{plot_categories()}} and per model by \code{\link[=plot_models]{plot_models()}}; \code{\link[=compare_models]{compare_models()}} gives the table.
+\item Explain: \code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=plot_expectations]{plot_expectations()}} show what each model presumes,
+which is where its wrong answers come from.
 }
 }
 

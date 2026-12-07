@@ -25,8 +25,11 @@
 #'   * `error_rates`: for each model, the share of false presences (`false_presence_pct`, among
 #'     texts where a category is absent) and of false absences (`false_absence_pct`, among texts
 #'     where it is present);
-#'   * `by_category`: for each model and category, the share of false presences where the model
-#'     had expected the category and where it had not;
+#'   * `by_category`: for each model and category, how strongly the model expected the category in
+#'     the texts where it is absent (`expected_pct`, its mean probability without the text), how
+#'     often it reported the category there anyway (`false_presence_pct`), how often it missed the
+#'     category where it is present (`false_absence_pct`), and the false presences separately for
+#'     the documents where it had expected the category and where it had not;
 #'   * `leak`: for each model, the summary of that comparison. `extra_errors_when_expected` is the
 #'     difference in false presences (percentage points), expected minus not expected, averaged
 #'     over the categories that have documents of both kinds. `odds_ratio` (with a 95% interval)
@@ -37,7 +40,8 @@
 #'     these are 0, 1 and 0;
 #'   * `by_mentions`: false presences with mentions kept and removed, if both were tested;
 #'   * `data`: the answers behind the tables.
-#' @seealso [compare_expectations()] for the first test, [plot_removals()] for the figure.
+#' @seealso [compare_expectations()] for what the models presume, [plot_categories()] and
+#'   [plot_models()] for the figures.
 #' @examples
 #' beliefs <- c(free_expression = 0.95, right_to_vote = 0.9, death_penalty_ban = 0.4)
 #' mock <- model_mock(constitution_rights, beliefs, leak = 0.6)
@@ -70,15 +74,21 @@ test_removals <- function(answers, truth, threshold = 50,
       .groups = "drop"
     )
 
-  by_category <- absent |>
+  by_category <- scored |>
     dplyr::group_by(.data$model, .data$category) |>
     dplyr::summarise(
-      n_not_expected = sum(!.data$expected),
-      false_presence_not_expected = pct(.data$claims_present[!.data$expected]),
-      n_expected = sum(.data$expected),
-      false_presence_expected = pct(.data$claims_present[.data$expected]),
+      expected_pct = mean(.data$prob_expected[!.data$present], na.rm = TRUE),
+      false_presence_pct = pct(.data$claims_present[!.data$present]),
+      n_absent = sum(!.data$present),
+      false_absence_pct = pct(!.data$claims_present[.data$present]),
+      n_present = sum(.data$present),
+      n_not_expected = sum(!.data$present & !.data$expected, na.rm = TRUE),
+      false_presence_not_expected = pct(.data$claims_present[!.data$present & !.data$expected]),
+      n_expected = sum(!.data$present & .data$expected, na.rm = TRUE),
+      false_presence_expected = pct(.data$claims_present[!.data$present & .data$expected]),
       .groups = "drop"
-    )
+    ) |>
+    dplyr::mutate(expected_pct = ifelse(is.nan(.data$expected_pct), NA_real_, .data$expected_pct))
 
   by_mentions <- NULL
   if (length(unique(stats::na.omit(scored$mentions))) > 1) {

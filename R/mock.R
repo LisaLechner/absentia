@@ -5,9 +5,10 @@
 #' its reading, and can then check that the measures find exactly that.
 #'
 #' The simulated model holds a belief for every document and category: your `beliefs` value plus
-#' a random amount for each document. Asked without the text, it reports that belief. Asked with
-#' the text, it finds a category when the category's `heading` pattern occurs in the text; when it
-#' does not occur, it still says the category is present with probability `leak` times its belief.
+#' a small random amount for each document. Asked without the text, it reports that belief. Asked
+#' with the text, it finds a category when the category's `heading` pattern occurs in the text;
+#' when it does not, it still says the category is present with probability `leak` times its
+#' belief.
 #'
 #' @param categories Output of [categories()]; the `heading` patterns let the mock "find" a
 #'   category in a text.
@@ -70,7 +71,7 @@ mock_expect <- function(prompt, memory, base, seed) {
   description <- sub("^Consider (.*?)\\. You are not given.*$", "\\1", prompt)
   if (is.null(memory[[description]])) {
     set.seed(sum(utf8ToInt(description)) + seed)
-    memory[[description]] <- base + stats::rnorm(length(base), 0, 1)
+    memory[[description]] <- base + stats::rnorm(length(base), 0, 0.5)
   }
   noisy <- memory[[description]] + stats::rnorm(length(base), 0, 0.2)
   probability <- round(100 * stats::plogis(noisy))

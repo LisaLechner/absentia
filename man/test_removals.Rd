@@ -31,8 +31,11 @@ A list of class \code{absentia_removals} with these tables:
 \item \code{error_rates}: for each model, the share of false presences (\code{false_presence_pct}, among
 texts where a category is absent) and of false absences (\code{false_absence_pct}, among texts
 where it is present);
-\item \code{by_category}: for each model and category, the share of false presences where the model
-had expected the category and where it had not;
+\item \code{by_category}: for each model and category, how strongly the model expected the category in
+the texts where it is absent (\code{expected_pct}, its mean probability without the text), how
+often it reported the category there anyway (\code{false_presence_pct}), how often it missed the
+category where it is present (\code{false_absence_pct}), and the false presences separately for
+the documents where it had expected the category and where it had not;
 \item \code{leak}: for each model, the summary of that comparison. \code{extra_errors_when_expected} is the
 difference in false presences (percentage points), expected minus not expected, averaged
 over the categories that have documents of both kinds. \code{odds_ratio} (with a 95\% interval)
@@ -73,5 +76,6 @@ answers <- ask_models(questions, mock, tempfile(), quiet = TRUE)
 test_removals(answers, removal_truth(test))
 }
 \seealso{
-\code{\link[=compare_expectations]{compare_expectations()}} for the first test, \code{\link[=plot_removals]{plot_removals()}} for the figure.
+\code{\link[=compare_expectations]{compare_expectations()}} for what the models presume, \code{\link[=plot_categories]{plot_categories()}} and
+\code{\link[=plot_models]{plot_models()}} for the figures.
 }

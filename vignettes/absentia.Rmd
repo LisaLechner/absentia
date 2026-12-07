@@ -45,23 +45,35 @@ constitution_rights[, c("name", "definition", "placebo")]
 travel to other planets, is in none of them; a model that reports it is agreeing with the
 question rather than reading.
 
-## Two simulated models
+## Three simulated models
 
-The first model holds the beliefs most of us share about constitutions (almost all protect
-freedom of expression; fewer ban the death penalty) and lets them leak into its reading. The
-second has no particular beliefs and reads carefully.
+In your own run, you would compare real models, for example Claude Sonnet, Gemma and Qwen, and
+the figures would carry their names. Here we use three simulated models whose behaviour we know,
+so you can see what the tests find:
+
+- **Model A** knows constitutions well: it knows which rights are common. But it assumes that a
+  constitution is complete, and when a right is missing from the text, it often reports it
+  anyway, the more often the more common the right is.
+- **Model B** knows constitutions just as well, but codes only what is in the text.
+- **Model C** has no idea which rights are common and tends to say yes.
 
 ```{r}
-beliefs <- c(
+common <- c(
   free_expression = 0.9, judicial_independence = 0.85, right_to_vote = 0.85,
-  right_to_education = 0.7, free_press = 0.65, environment = 0.5,
-  death_penalty_ban = 0.4, space_travel = 0.01
+  right_to_education = 0.75, environment = 0.6, free_press = 0.55,
+  death_penalty_ban = 0.35, space_travel = 0.01
 )
+no_idea <- common * 0 + 0.5
 models <- list(
-  model_mock(constitution_rights, beliefs, leak = 0.6, label = "knows, leaks"),
-  model_mock(constitution_rights, beliefs * 0 + 0.5, leak = 0.05, label = "guesses, reads")
+  model_mock(constitution_rights, common, leak = 0.9, label = "Model A"),
+  model_mock(constitution_rights, common, leak = 0.03, label = "Model B"),
+  model_mock(constitution_rights, no_idea, leak = 0.45, label = "Model C")
 )
 ```
+
+Real models are rarely this clear-cut, and how they behave depends on your documents and
+categories. That is why you test them on your own data. The simulated models show what to look
+for.
 
 ## The questions
 
@@ -73,43 +85,73 @@ test <- make_removal_test(toy_constitutions, constitution_rights)
 head(check_removals(test, toy_constitutions, constitution_rights))
 
 questions <- dplyr::bind_rows(
-  questions_without_text(toy_constitutions, constitution_rights),               # expectations
+  questions_without_text(toy_constitutions, constitution_rights),               # presumptions
   questions_with_text(test, constitution_rights, "a national constitution")    # removal test
 )
-estimate_cost(questions, models, price_input = 3, price_output = 15)
+estimate_cost(questions, models)
 answers <- ask_models(questions, models, tempfile(fileext = ".jsonl"), quiet = TRUE)
 ```
 
-## What the models expect
+## Step 1: which model works best for each category
 
-```{r}
+```{r, fig.height = 4.2}
+removals <- test_removals(answers, removal_truth(test))
 expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
-expectations
+plot_categories(removals, expectations, min_n = 5)
+```
+
+Each row is a right, from the most common (top) to the rarest; each symbol is a model. Further
+left is better.
+
+- Left panel: how often the model says a right is there, although the constitution lacks it.
+- Right panel: how often it says a right is not there, although the constitution grants it.
+
+Model B (open circle) is furthest left for every right. Model A (filled circle) says that missing
+rights are there in most cases, and most often for the common rights at the top: freedom of
+expression, independent courts, the right to vote. Model C (triangle) errs on every right alike.
+On the right panel, the three models barely differ: none of them misses many rights that are
+there.
+
+## Step 2: which model to choose
+
+```{r, fig.height = 2.6}
+plot_models(removals, min_n = 5)
+compare_models(expectations, removals)
+```
+
+One row per model, best at the top. Each circle is one right, the bar the model's average. Model
+B makes few wrong answers of either kind: run your full coding with it. Model A and Model C do
+not need to be run on the full corpus.
+
+The table adds the checks behind the figure: `placebo_yes_pct` shows that Model C says yes to a
+right no constitution contains in about half of its answers, and `errors_follow_expectations`
+shows that Model A's wrong answers follow what it expects (about 0.9). Step 3 shows where that
+comes from.
+
+## Step 3: why, what each model presumes
+
+```{r, fig.height = 4.4}
 plot_expectations(expectations)
 ```
 
-The first model knows constitutions well: it ranks the rights in the right order from common to
-rare, and never mentions travel to other planets. The second model's expectations have little to
-do with the true shares, and it says yes to the placebo about half the time.
+Each row is a right. The black tick shows how many of the twenty constitutions actually grant it:
+freedom of expression 18 of 20, so 90%. Each symbol shows how many constitutions one model expects
+to grant the right, when it is told only the country and the year.
 
-## Whether the expectations change what they report
+Models A and B both sit close to the ticks: they know which rights are common. Model C puts every
+right near 50%, the placebo included. So Model A does not err because it knows too little. It
+errs because it knows what constitutions usually contain, and fills that in when a right is
+missing. Its knowledge is what leads it astray, and no comparison of expectations alone would
+have shown it: you need the removal test.
 
-```{r}
-removals <- test_removals(answers, removal_truth(test))
-removals
-plot_removals(removals, min_n = 2)
-```
+## Beyond the example
 
-The first model reports about half of the removed rights anyway, and the second almost none. The
-first model's errors also follow its expectations: it reports a removed right more often in the
-constitutions where it had expected that right (`extra_errors_when_expected`), and more often for
-the rights it believes to be common (`errors_follow_expectations`).
+`extra_errors_when_expected` and the odds ratio in the table compare documents within the same
+right: how much more often a model reports a missing right where it had expected it. They need
+documents for which a model's expectations differ, so twenty invented constitutions are too few
+for them. With real documents they are the most direct test: in our study of 507 trade
+agreements, Claude Sonnet 5.5 had about six times the odds of reporting a missing provision where
+it had expected it.
 
-Its knowledge about constitutions is good, and that is exactly the problem: it fills in what
-constitutions usually contain. For coding, the second model is the better choice despite its
-poor expectations, and you would not need to run the first one on your full corpus at all.
-
-With twenty documents, the numbers are rough, and some categories have too few documents in one
-group to compare (the first model expects some rights in nearly every constitution). For a real
-check, use 20 to 30 documents that differ in which categories they contain, and look at the
-confidence interval of the odds ratio.
+For your own check, use 20 to 30 documents that differ in which categories they contain, and the
+models you are considering.

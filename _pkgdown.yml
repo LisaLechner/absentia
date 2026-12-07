@@ -31,8 +31,10 @@ reference:
     contents:
       - compare_expectations
       - test_removals
+      - compare_models
       - plot_expectations
-      - plot_removals
+      - plot_categories
+      - plot_models
       - theme_absentia
 
 articles:

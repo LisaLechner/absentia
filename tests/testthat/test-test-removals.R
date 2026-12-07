@@ -32,9 +32,14 @@ test_that("the figures are ggplot objects, with one scale for all panels", {
   expectations <- compare_expectations(run$answers, toy_constitutions_coding, constitution_rights)
   expect_s3_class(plot_expectations(expectations), "ggplot")
   removals <- test_removals(run$answers, removal_truth(run$test))
-  removals_plot <- plot_removals(removals, min_n = 1)
-  expect_s3_class(removals_plot, "ggplot")
-  expect_false(isTRUE(removals_plot$facet$params$free$x))
+  expect_s3_class(plot_categories(removals, min_n = 1), "ggplot")
+  expect_s3_class(plot_categories(removals, expectations, min_n = 1), "ggplot")
   expect_error(plot_expectations(list()), "compare_expectations")
-  expect_error(plot_removals(removals, min_n = 1000), "min_n")
+  expect_error(plot_categories(removals, min_n = 1000), "min_n")
+})
+
+test_that("category labels in the figures are readable and kept apart", {
+  expect_equal(absentia:::readable_category(c("free_press", "space_travel"), c(FALSE, TRUE)),
+               c("Free press", "Space travel (placebo)"))
+  expect_equal(absentia:::readable_category(c("a_b", "c_d")), c("A b", "C d"))
 })
