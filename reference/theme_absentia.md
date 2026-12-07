@@ -1,7 +1,7 @@
-# A quiet theme for the plots
+# A quiet theme for the figures
 
-Minimal: no grid, a thin x axis, left-aligned captions. Pass the font of
-your document.
+Minimal: no grid lines, a thin x axis, captions aligned left. Pass the
+font of your manuscript so the figures match the text.
 
 ## Usage
 
@@ -13,11 +13,11 @@ theme_absentia(base_family = "", base_size = 10)
 
 - base_family:
 
-  Font family (use the font of your document, e.g. "EB Garamond").
+  Font family. Use the font of your manuscript, e.g. `"EB Garamond"`.
 
 - base_size:
 
-  Base font size.
+  Base font size in points.
 
 ## Value
 

@@ -1,10 +1,11 @@
-# Use answers collected elsewhere
+# Use answers collected with other tools
 
-Turns a table of answers from another pipeline into the form
-[`presumption_profile()`](https://lisalechner.github.io/absentia/reference/presumption_profile.md)
+If you already have answers from your own pipeline, bring them into the
+form that
+[`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
 and
-[`disguise_test()`](https://lisalechner.github.io/absentia/reference/disguise_test.md)
-expect, and adds `says_present` and `p_present`.
+[`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
+use.
 
 ## Usage
 
@@ -16,11 +17,11 @@ as_answers(data)
 
 - data:
 
-  A data frame with `model`, `doc`, `condition` (`"expect"` for
-  questions without text, `"read"` with text), `wording` (`"contains"`
-  or `"lacks"`), `provision` and `answer` (`"yes"`/`"no"`); optionally
+  A data frame with the columns `model`, `doc`, `condition`
+  (`"without_text"` or `"with_text"`), `wording` (`"contains"` or
+  `"lacks"`), `category` and `answer` (`"yes"` or `"no"`). Optional:
   `probability` (0-100, the probability that the answer is yes),
-  `version` and `rep`.
+  `version`, `repetition` and `evidence`.
 
 ## Value
 
@@ -30,11 +31,14 @@ A tibble like the output of
 ## Examples
 
 ``` r
-as_answers(data.frame(model = "m", doc = "a1", condition = "expect", wording = "lacks",
-                      provision = "anti_dumping", answer = "no", probability = 10))
+as_answers(data.frame(
+  model = "my model", doc = "arland", condition = "without_text", wording = "lacks",
+  category = "free_press", answer = "no", probability = 10
+))
 #> # A tibble: 1 × 12
-#>   model doc   condition wording provision    answer probability version evidence
-#>   <chr> <chr> <chr>     <chr>   <chr>        <chr>        <dbl> <lgl>   <lgl>   
-#> 1 m     a1    expect    lacks   anti_dumping no              10 NA      NA      
-#> # ℹ 3 more variables: rep <int>, says_present <lgl>, p_present <dbl>
+#>   model    doc    condition wording category answer probability version evidence
+#>   <chr>    <chr>  <chr>     <chr>   <chr>    <chr>        <dbl> <lgl>   <lgl>   
+#> 1 my model arland without_… lacks   free_pr… no              10 NA      NA      
+#> # ℹ 3 more variables: repetition <int>, claims_present <lgl>,
+#> #   prob_present <dbl>
 ```

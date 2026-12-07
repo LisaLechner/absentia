@@ -9,12 +9,12 @@
 Source:
 [`inst/CITATION`](https://github.com/LisaLechner/absentia/blob/main/inst/CITATION)
 
-Lechner L (2026). *absentia: Check What a Language Model Presumes Before
-It Reads*. R package version 0.1.0,
+Lechner L (2026). *absentia: Test What Language Models Expect Before
+They Code Your Texts*. R package version 0.1.0,
 <https://github.com/LisaLechner/absentia>.
 
     @Manual{,
-      title = {{absentia}: Check What a Language Model Presumes Before It Reads},
+      title = {{absentia}: Test What Language Models Expect Before They Code Your Texts},
       author = {Lisa Lechner},
       year = {2026},
       note = {R package version 0.1.0},

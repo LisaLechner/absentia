@@ -1,60 +1,62 @@
 # Package index
 
-## Define what to look for
+## Describe what you want to code
 
-- [`provisions()`](https://lisalechner.github.io/absentia/reference/provisions.md)
-  : Define the provisions to check
-- [`desta_core`](https://lisalechner.github.io/absentia/reference/desta_core.md)
-  : Nine core provisions of trade agreements (and one placebo), ready to
-  use
-- [`desta_core_shares`](https://lisalechner.github.io/absentia/reference/desta_core_shares.md)
-  : True shares of the core provisions in DESTA base treaties
-- [`toy_agreements`](https://lisalechner.github.io/absentia/reference/toy_agreements.md)
-  : Six invented trade agreements
+- [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md)
+  : Define the categories you want to code
+- [`constitution_rights`](https://lisalechner.github.io/absentia/reference/constitution_rights.md)
+  : Rights in national constitutions, ready to use
+- [`toy_constitutions`](https://lisalechner.github.io/absentia/reference/toy_constitutions.md)
+  : Six invented constitutions
+- [`toy_constitutions_coding`](https://lisalechner.github.io/absentia/reference/toy_constitutions_coding.md)
+  : Which invented constitution grants which right
+- [`trade_provisions`](https://lisalechner.github.io/absentia/reference/trade_provisions.md)
+  : Nine core provisions of trade agreements
+- [`trade_provision_shares`](https://lisalechner.github.io/absentia/reference/trade_provision_shares.md)
+  : How common the core provisions are in trade agreements
 
 ## Build the questions
 
-- [`expectation_items()`](https://lisalechner.github.io/absentia/reference/expectation_items.md)
-  : Questions without text: what does the model expect?
-- [`ablate()`](https://lisalechner.github.io/absentia/reference/ablate.md)
-  : Remove a provision from a text, so that its absence is known
-- [`ablate_docs()`](https://lisalechner.github.io/absentia/reference/ablate_docs.md)
-  : Make the documents for a deletion test
-- [`ablation_report()`](https://lisalechner.github.io/absentia/reference/ablation_report.md)
-  : Check a deletion test before sending it
-- [`ablation_truth()`](https://lisalechner.github.io/absentia/reference/ablation_truth.md)
-  : Known presence for a deletion test
-- [`reading_items()`](https://lisalechner.github.io/absentia/reference/reading_items.md)
-  : Questions with text: what does the model read?
-- [`estimate_load()`](https://lisalechner.github.io/absentia/reference/estimate_load.md)
-  : How big is a run? Calls, tokens and cost before sending anything
+- [`questions_without_text()`](https://lisalechner.github.io/absentia/reference/questions_without_text.md)
+  : Questions without the text: what does the model expect?
+- [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md)
+  : Build a removal test from your documents
+- [`remove_category()`](https://lisalechner.github.io/absentia/reference/remove_category.md)
+  : Remove one category from a text
+- [`check_removals()`](https://lisalechner.github.io/absentia/reference/check_removals.md)
+  : Check the edits before you use them
+- [`removal_truth()`](https://lisalechner.github.io/absentia/reference/removal_truth.md)
+  : The answer key of a removal test
+- [`questions_with_text()`](https://lisalechner.github.io/absentia/reference/questions_with_text.md)
+  : Questions with the text: what does the model report?
+- [`estimate_cost()`](https://lisalechner.github.io/absentia/reference/estimate_cost.md)
+  : How big is a run? Calls, tokens and cost before you start
 
-## Ask models
+## Ask the models
 
 - [`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md)
   [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md)
   [`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md)
   [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md)
-  [`model_mock()`](https://lisalechner.github.io/absentia/reference/models.md)
-  : Models to ask
+  : Choose the models to test
+- [`model_mock()`](https://lisalechner.github.io/absentia/reference/model_mock.md)
+  : A simulated model with known expectations
 - [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
-  : Send the questions to one or more models
+  : Send the questions to the models
 - [`read_answers()`](https://lisalechner.github.io/absentia/reference/read_answers.md)
   : Read the answers into a table
 - [`as_answers()`](https://lisalechner.github.io/absentia/reference/as_answers.md)
-  : Use answers collected elsewhere
+  : Use answers collected with other tools
 
-## Measure and show
+## Compare the models
 
-- [`presumption_profile()`](https://lisalechner.github.io/absentia/reference/presumption_profile.md)
-  : Step 0: what does the model expect, and how far is that from the
-  truth?
-- [`disguise_test()`](https://lisalechner.github.io/absentia/reference/disguise_test.md)
-  : Step 1: does the expectation leak into reading?
-- [`plot_presumptions()`](https://lisalechner.github.io/absentia/reference/plot_presumptions.md)
-  : Plot what the models expect against the truth
-- [`plot_disguise()`](https://lisalechner.github.io/absentia/reference/plot_disguise.md)
-  : Plot the leak: false presences where the model expected the
-  provision and where it did not
+- [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
+  : Compare what the models expect with what the documents contain
+- [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
+  : Test whether expectations change what the models report
+- [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
+  : Plot what the models expect against what the documents contain
+- [`plot_removals()`](https://lisalechner.github.io/absentia/reference/plot_removals.md)
+  : Plot whether expectations change what the models report
 - [`theme_absentia()`](https://lisalechner.github.io/absentia/reference/theme_absentia.md)
-  : A quiet theme for the plots
+  : A quiet theme for the figures

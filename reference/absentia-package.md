@@ -1,52 +1,69 @@
-# absentia: Check What a Language Model Presumes Before It Reads
+# absentia: check what a language model assumes before it codes your texts
 
-Language models that are asked whether a document contains something
-tend to answer from what documents of that kind usually contain, and so
-claim provisions that a text lacks. 'absentia' measures this presumption
-with little data and little compute. Step 0 asks a model, without any
-text, how likely each provision is in each document and compares the
-answers with known shares. Step 1 removes a provision from a few real
-documents, so that its absence is known by construction, and tests
-whether the model still claims it where it expected it. Works with local
-models served by 'Ollama', the 'Claude' API, any 'OpenAI'-compatible
-endpoint, or any R function.
+When we code texts with a language model, we rarely ask what the model
+already believes about documents of this kind. Models trained on many
+constitutions "know" that nearly all guarantee freedom of expression,
+and may report that guarantee in a constitution that lacks it. absentia
+tests for this before your main coding run, so you can choose models on
+evidence and leave out those whose expectations leak into their coding.
+
+## Words used in this package
+
+- **Category**: anything a document may or may not contain and that you
+  want to code, such as a right, a provision or a policy pledge. Defined
+  with
+  [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md).
+
+- **Expectation**: how likely a model thinks a category is in a
+  document, judged from a short description of the document, without its
+  text.
+
+- **Removal test**: documents in which the article on one category has
+  been deleted, so the category is absent by construction and no hand
+  coding is needed.
+
+- **False presence**: the model reports a category that is not in the
+  text. **False absence**: the model misses a category that is in the
+  text.
+
+- **Leak**: false presences are more frequent where the model expected
+  the category. A model whose expectations leak reports missing
+  categories most often where they are common.
 
 ## Workflow
 
-1.  Define what to look for:
-    [`provisions()`](https://lisalechner.github.io/absentia/reference/provisions.md)
-    (or use
-    [desta_core](https://lisalechner.github.io/absentia/reference/desta_core.md)).
+1.  Describe what you want to code:
+    [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md),
+    or start from
+    [constitution_rights](https://lisalechner.github.io/absentia/reference/constitution_rights.md).
 
-2.  Step 0, without text:
-    [`expectation_items()`](https://lisalechner.github.io/absentia/reference/expectation_items.md).
+2.  Build the questions:
+    [`questions_without_text()`](https://lisalechner.github.io/absentia/reference/questions_without_text.md)
+    for the expectations;
+    [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md)
+    and
+    [`questions_with_text()`](https://lisalechner.github.io/absentia/reference/questions_with_text.md)
+    for the removal test. Check the edits with
+    [`check_removals()`](https://lisalechner.github.io/absentia/reference/check_removals.md)
+    and the size of the run with
+    [`estimate_cost()`](https://lisalechner.github.io/absentia/reference/estimate_cost.md).
 
-3.  Step 1, with text:
-    [`ablate_docs()`](https://lisalechner.github.io/absentia/reference/ablate_docs.md)
-    removes a provision so that its absence is known,
-    [`reading_items()`](https://lisalechner.github.io/absentia/reference/reading_items.md)
-    builds the questions.
-
-4.  Ask:
-    [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
-    with models from
-    [`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
+3.  Choose models
+    ([`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
     [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md),
-    [`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md)
-    or
-    [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md);
-    check the size first with
-    [`estimate_load()`](https://lisalechner.github.io/absentia/reference/estimate_load.md).
+    [`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md),
+    [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md))
+    and send the questions with
+    [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md).
 
-5.  Measure:
-    [`presumption_profile()`](https://lisalechner.github.io/absentia/reference/presumption_profile.md)
+4.  Compare:
+    [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
     and
-    [`disguise_test()`](https://lisalechner.github.io/absentia/reference/disguise_test.md).
-
-6.  Show:
-    [`plot_presumptions()`](https://lisalechner.github.io/absentia/reference/plot_presumptions.md)
+    [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md),
+    with the figures
+    [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
     and
-    [`plot_disguise()`](https://lisalechner.github.io/absentia/reference/plot_disguise.md).
+    [`plot_removals()`](https://lisalechner.github.io/absentia/reference/plot_removals.md).
 
 ## See also
 

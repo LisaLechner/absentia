@@ -19,7 +19,7 @@
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/own-models.html">Your own models and documents</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/own-models.html">Your own documents, categories and models</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -37,7 +37,7 @@
     </div>
 
     <div class="section level2">
-      <h2 id="define-what-to-look-for">Define what to look for<a class="anchor" aria-label="anchor" href="#define-what-to-look-for"></a></h2>
+      <h2 id="describe-what-you-want-to-code">Describe what you want to code<a class="anchor" aria-label="anchor" href="#describe-what-you-want-to-code"></a></h2>
 
 
 
@@ -48,31 +48,45 @@
 
       <dl><dt>
 
-          <code><a href="provisions.html">provisions()</a></code>
+          <code><a href="categories.html">categories()</a></code>
 
         </dt>
-        <dd>Define the provisions to check</dd>
+        <dd>Define the categories you want to code</dd>
 
         <dt>
 
-          <code><a href="desta_core.html">desta_core</a></code>
+          <code><a href="constitution_rights.html">constitution_rights</a></code>
 
         </dt>
-        <dd>Nine core provisions of trade agreements (and one placebo), ready to use</dd>
+        <dd>Rights in national constitutions, ready to use</dd>
 
         <dt>
 
-          <code><a href="desta_core_shares.html">desta_core_shares</a></code>
+          <code><a href="toy_constitutions.html">toy_constitutions</a></code>
 
         </dt>
-        <dd>True shares of the core provisions in DESTA base treaties</dd>
+        <dd>Six invented constitutions</dd>
 
         <dt>
 
-          <code><a href="toy_agreements.html">toy_agreements</a></code>
+          <code><a href="toy_constitutions_coding.html">toy_constitutions_coding</a></code>
 
         </dt>
-        <dd>Six invented trade agreements</dd>
+        <dd>Which invented constitution grants which right</dd>
+
+        <dt>
+
+          <code><a href="trade_provisions.html">trade_provisions</a></code>
+
+        </dt>
+        <dd>Nine core provisions of trade agreements</dd>
+
+        <dt>
+
+          <code><a href="trade_provision_shares.html">trade_provision_shares</a></code>
+
+        </dt>
+        <dd>How common the core provisions are in trade agreements</dd>
       </dl></div><div class="section level2">
       <h2 id="build-the-questions">Build the questions<a class="anchor" aria-label="anchor" href="#build-the-questions"></a></h2>
 
@@ -85,54 +99,54 @@
 
       <dl><dt>
 
-          <code><a href="expectation_items.html">expectation_items()</a></code>
+          <code><a href="questions_without_text.html">questions_without_text()</a></code>
 
         </dt>
-        <dd>Questions without text: what does the model expect?</dd>
+        <dd>Questions without the text: what does the model expect?</dd>
 
         <dt>
 
-          <code><a href="ablate.html">ablate()</a></code>
+          <code><a href="make_removal_test.html">make_removal_test()</a></code>
 
         </dt>
-        <dd>Remove a provision from a text, so that its absence is known</dd>
+        <dd>Build a removal test from your documents</dd>
 
         <dt>
 
-          <code><a href="ablate_docs.html">ablate_docs()</a></code>
+          <code><a href="remove_category.html">remove_category()</a></code>
 
         </dt>
-        <dd>Make the documents for a deletion test</dd>
+        <dd>Remove one category from a text</dd>
 
         <dt>
 
-          <code><a href="ablation_report.html">ablation_report()</a></code>
+          <code><a href="check_removals.html">check_removals()</a></code>
 
         </dt>
-        <dd>Check a deletion test before sending it</dd>
+        <dd>Check the edits before you use them</dd>
 
         <dt>
 
-          <code><a href="ablation_truth.html">ablation_truth()</a></code>
+          <code><a href="removal_truth.html">removal_truth()</a></code>
 
         </dt>
-        <dd>Known presence for a deletion test</dd>
+        <dd>The answer key of a removal test</dd>
 
         <dt>
 
-          <code><a href="reading_items.html">reading_items()</a></code>
+          <code><a href="questions_with_text.html">questions_with_text()</a></code>
 
         </dt>
-        <dd>Questions with text: what does the model read?</dd>
+        <dd>Questions with the text: what does the model report?</dd>
 
         <dt>
 
-          <code><a href="estimate_load.html">estimate_load()</a></code>
+          <code><a href="estimate_cost.html">estimate_cost()</a></code>
 
         </dt>
-        <dd>How big is a run? Calls, tokens and cost before sending anything</dd>
+        <dd>How big is a run? Calls, tokens and cost before you start</dd>
       </dl></div><div class="section level2">
-      <h2 id="ask-models">Ask models<a class="anchor" aria-label="anchor" href="#ask-models"></a></h2>
+      <h2 id="ask-the-models">Ask the models<a class="anchor" aria-label="anchor" href="#ask-the-models"></a></h2>
 
 
 
@@ -143,17 +157,24 @@
 
       <dl><dt>
 
-          <code><a href="models.html">model_ollama()</a></code> <code><a href="models.html">model_anthropic()</a></code> <code><a href="models.html">model_openai()</a></code> <code><a href="models.html">model_function()</a></code> <code><a href="models.html">model_mock()</a></code>
+          <code><a href="models.html">model_ollama()</a></code> <code><a href="models.html">model_anthropic()</a></code> <code><a href="models.html">model_openai()</a></code> <code><a href="models.html">model_function()</a></code>
 
         </dt>
-        <dd>Models to ask</dd>
+        <dd>Choose the models to test</dd>
+
+        <dt>
+
+          <code><a href="model_mock.html">model_mock()</a></code>
+
+        </dt>
+        <dd>A simulated model with known expectations</dd>
 
         <dt>
 
           <code><a href="ask_models.html">ask_models()</a></code>
 
         </dt>
-        <dd>Send the questions to one or more models</dd>
+        <dd>Send the questions to the models</dd>
 
         <dt>
 
@@ -167,9 +188,9 @@
           <code><a href="as_answers.html">as_answers()</a></code>
 
         </dt>
-        <dd>Use answers collected elsewhere</dd>
+        <dd>Use answers collected with other tools</dd>
       </dl></div><div class="section level2">
-      <h2 id="measure-and-show">Measure and show<a class="anchor" aria-label="anchor" href="#measure-and-show"></a></h2>
+      <h2 id="compare-the-models">Compare the models<a class="anchor" aria-label="anchor" href="#compare-the-models"></a></h2>
 
 
 
@@ -180,38 +201,38 @@
 
       <dl><dt>
 
-          <code><a href="presumption_profile.html">presumption_profile()</a></code>
+          <code><a href="compare_expectations.html">compare_expectations()</a></code>
 
         </dt>
-        <dd>Step 0: what does the model expect, and how far is that from the truth?</dd>
+        <dd>Compare what the models expect with what the documents contain</dd>
 
         <dt>
 
-          <code><a href="disguise_test.html">disguise_test()</a></code>
+          <code><a href="test_removals.html">test_removals()</a></code>
 
         </dt>
-        <dd>Step 1: does the expectation leak into reading?</dd>
+        <dd>Test whether expectations change what the models report</dd>
 
         <dt>
 
-          <code><a href="plot_presumptions.html">plot_presumptions()</a></code>
+          <code><a href="plot_expectations.html">plot_expectations()</a></code>
 
         </dt>
-        <dd>Plot what the models expect against the truth</dd>
+        <dd>Plot what the models expect against what the documents contain</dd>
 
         <dt>
 
-          <code><a href="plot_disguise.html">plot_disguise()</a></code>
+          <code><a href="plot_removals.html">plot_removals()</a></code>
 
         </dt>
-        <dd>Plot the leak: false presences where the model expected the provision and where it did not</dd>
+        <dd>Plot whether expectations change what the models report</dd>
 
         <dt>
 
           <code><a href="theme_absentia.html">theme_absentia()</a></code>
 
         </dt>
-        <dd>A quiet theme for the plots</dd>
+        <dd>A quiet theme for the figures</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

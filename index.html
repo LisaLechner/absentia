@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Check What a Language Model Presumes Before It Reads • absentia</title>
+<title>Test What Language Models Expect Before They Code Your Texts • absentia</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Check What a Language Model Presumes Before It Reads">
-<meta name="description" content="Language models that are asked whether a document contains something tend to answer from what documents of that kind usually contain, and so claim provisions that a text lacks. absentia measures this presumption with little data and little compute. Step 0 asks a model, without any text, how likely each provision is in each document and compares the answers with known shares. Step 1 removes a provision from a few real documents, so that its absence is known by construction, and tests whether the model still claims it where it expected it. Works with local models served by Ollama, the Claude API, any OpenAI-compatible endpoint, or any R function.">
-<meta property="og:description" content="Language models that are asked whether a document contains something tend to answer from what documents of that kind usually contain, and so claim provisions that a text lacks. absentia measures this presumption with little data and little compute. Step 0 asks a model, without any text, how likely each provision is in each document and compares the answers with known shares. Step 1 removes a provision from a few real documents, so that its absence is known by construction, and tests whether the model still claims it where it expected it. Works with local models served by Ollama, the Claude API, any OpenAI-compatible endpoint, or any R function.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Test What Language Models Expect Before They Code Your Texts">
+<meta name="description" content="Social scientists increasingly use large language models to code texts. Models, however, bring expectations about what documents of a kind contain, and may report a category that a text lacks because documents like it usually have it. absentia tests for this before the main coding run, with little data and little compute. It asks each model what it expects from short descriptions of the documents, and deletes one category at a time from a few real documents, so that its absence is known without hand coding, to see whether the model still reports it where it expected it. Works with local models served by Ollama, the Claude API, any OpenAI-compatible service, or any R function.">
+<meta property="og:description" content="Social scientists increasingly use large language models to code texts. Models, however, bring expectations about what documents of a kind contain, and may report a category that a text lacks because documents like it usually have it. absentia tests for this before the main coding run, with little data and little compute. It asks each model what it expects from short descriptions of the documents, and deletes one category at a time from a few real documents, so that its absence is known without hand coding, to see whether the model still reports it where it expected it. Works with local models served by Ollama, the Claude API, any OpenAI-compatible service, or any R function.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -35,7 +35,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/own-models.html">Your own models and documents</a></li>
+<li><a class="dropdown-item" href="articles/own-models.html">Your own documents, categories and models</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -57,107 +57,113 @@
 </h1></div>
 <!-- badges: start -->
 
-<p><code>absentia</code> is an R package for researchers and analysts who use large language models (LLMs) to code documents. Use it to test whether a model reports finding a clause you know is missing, and whether that error is more common in documents where the model expects to find the clause.</p>
+<p><code>absentia</code> helps social scientists who use large language models (LLMs) to code texts, that is, to assign categories to documents such as constitutions, laws, treaties, party manifestos or speeches. It tests what a model assumes about your documents before it reads them, and whether those assumptions end up in its coding. Run it before your main coding run to see which models you can trust with your categories, and which ones you can leave out.</p>
 <div class="section level2">
 <h2 id="the-problem">The problem<a class="anchor" aria-label="anchor" href="#the-problem"></a>
 </h2>
-<p>Suppose you’re using an LLM to code which trade agreements contain a dispute settlement clause. The model says an agreement has one. Is that answer based on the text, or is dispute settlement simply common in agreements like this?</p>
-<p>To check, you can remove the clause from an agreement that has one and ask the model again. If it still says the clause is there, you’ve caught a false positive. Repeat the test across agreements and clauses to see when the model makes this mistake.</p>
+<p>When we code texts with an LLM, we usually check whether its answers match a set of hand-coded documents. We rarely ask what the model already believes about documents of this kind.</p>
+<p>But models do have such beliefs. A model has read many constitutions during training, so it “knows” that almost every constitution guarantees freedom of expression. Ask it whether a particular constitution does, and it may answer from that knowledge rather than from the text. When the guarantee is there, this goes unnoticed: the answer is right either way. When it is missing, the model reports a right that the constitution does not grant.</p>
+<p>These errors are not random. They occur where a category is common, where the model expects to find it, and they are hard to catch, because a false “yes” for a common category looks plausible. Absence is hidden exactly where presence is expected. A small validation sample can miss this, especially when most of its documents contain the common categories.</p>
+<p>This is not a hypothetical problem. In our study of 507 trade agreements, Claude Sonnet 5.5 reported provisions that an agreement did not contain in about half of the cases where it had expected them, and in about one in eight cases where it had not.</p>
 </div>
 <div class="section level2">
-<h2 id="the-solution">The solution<a class="anchor" aria-label="anchor" href="#the-solution"></a>
+<h2 id="what-absentia-does">What absentia does<a class="anchor" aria-label="anchor" href="#what-absentia-does"></a>
 </h2>
-<p><code>absentia</code> prepares the test documents and prompts, runs the model, and summarizes the results. It asks two questions.</p>
-<table class="table">
-<colgroup>
-<col width="33%">
-<col width="33%">
-<col width="33%">
-</colgroup>
-<thead><tr>
-<th>Question</th>
-<th>What the model sees</th>
-<th>What you need</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><strong>What does the model expect to find?</strong></td>
-<td>A short description of each document</td>
-<td>Document descriptions, a list of provisions, and observed frequencies if you want to check how well the model’s expectations match the data</td>
-</tr>
-<tr>
-<td><strong>What does the model say it found?</strong></td>
-<td>The document text, including versions with a provision removed</td>
-<td>Document texts and a way to identify the sections that contain each provision</td>
-</tr>
-</tbody>
-</table>
-<p>You can compare the answers to see whether the model is more likely to report a missing provision when it expected that same provision from the description alone.</p>
-<p>The examples use trade agreements. The deletion test is designed for structured texts, such as laws and treaties, where the provisions you want to test can be identified by section headings.</p>
+<p><code>absentia</code> runs two tests for every model and every category you plan to code.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>What does the model expect?</strong> The model gets only a short description of each document, such as “the constitution of Portugal, adopted in 1976”, and says how likely each category is, for example a guarantee of press freedom or a ban on the death penalty. You compare these expectations with how often the categories actually occur. This takes a few hundred short questions and no document texts.</p></li>
+<li><p><strong>Does the expectation change what it reports?</strong> <code>absentia</code> takes a few real documents, deletes the article on one category at a time (say, the article on press freedom), and renumbers the rest so the gap is not visible. In the edited copy, the category is absent by construction, so nobody has to code anything by hand. You then ask the model about the edited texts. If it still reports the deleted category, and does so more often where it expected it, its coding follows its expectations rather than the text.</p></li>
+</ol>
+<p>The two tests measure different things. A model can know very well how common each category is and still read badly. What matters for coding is whether its expectations leak into its answers.</p>
+</div>
+<div class="section level2">
+<h2 id="why-test-first-fewer-models-less-compute">Why test first: fewer models, less compute<a class="anchor" aria-label="anchor" href="#why-test-first-fewer-models-less-compute"></a>
+</h2>
+<p>A full coding run is expensive. Sending hundreds of long documents to several models can take days on a laptop or cost hundreds of dollars through an API, and it uses a corresponding amount of energy.</p>
+<p>The tests are cheap. The questions about expectations need only short descriptions: a few hundred of them take minutes on a local model or cost cents through an API. The removal test needs 20 to 30 documents, and can send excerpts instead of whole texts. Together, the tests often tell you enough to drop a model before the main run, for example a model that reports categories that are not in the text. Every model you drop saves its share of time, money and energy, and choosing models on evidence is easier to justify in a methods section than choosing them by reputation.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Install the development version from GitHub with R 4.1 or later.</p>
+<p>Install the development version from GitHub. You need R 4.1 or later.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"LisaLechner/absentia"</span><span class="op">)</span></span></code></pre></div>
+<p>For the figures, also install <code>ggplot2</code>. To run models on your own computer, install <a href="https://ollama.com" class="external-link">Ollama</a>. For hosted models, put the provider’s API key in <code>~/.Renviron</code> (for example <code>ANTHROPIC_API_KEY=...</code>) and restart R.</p>
 </div>
 <div class="section level2">
 <h2 id="try-it-with-the-included-data">Try it with the included data<a class="anchor" aria-label="anchor" href="#try-it-with-the-included-data"></a>
 </h2>
-<p>This example uses six fictional trade agreements and a simulated model. It runs without a model download or an API key.</p>
+<p>This example uses twenty invented constitutions and a simulated model that behaves like the problem described above: it believes what most of us believe about constitutions, and those beliefs leak into its reading. It runs without a model download or an API key.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">priors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">desta_core_shares</span><span class="op">$</span><span class="va">share</span> <span class="op">/</span> <span class="fl">100</span>, <span class="va">desta_core_shares</span><span class="op">$</span><span class="va">provision</span><span class="op">)</span></span>
-<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/models.html">model_mock</a></span><span class="op">(</span><span class="va">desta_core</span>, <span class="va">priors</span>, leak <span class="op">=</span> <span class="fl">0.6</span>, label <span class="op">=</span> <span class="st">"simulated"</span><span class="op">)</span></span>
+<span><span class="va">toy_constitutions</span>          <span class="co"># twenty invented constitutions: id, description, text</span></span>
+<span><span class="va">constitution_rights</span>        <span class="co"># seven rights to code, plus a placebo no constitution contains</span></span>
+<span><span class="va">toy_constitutions_coding</span>   <span class="co"># which constitution grants which right</span></span>
 <span></span>
-<span><span class="co"># Make copies of the agreements with one provision removed at a time.</span></span>
-<span><span class="va">edited</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ablate_docs.html">ablate_docs</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span><span class="op">)</span></span>
+<span><span class="co"># A simulated model with common beliefs about constitutions.</span></span>
+<span><span class="va">beliefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  free_expression <span class="op">=</span> <span class="fl">0.9</span>, judicial_independence <span class="op">=</span> <span class="fl">0.85</span>, right_to_vote <span class="op">=</span> <span class="fl">0.85</span>,</span>
+<span>  right_to_education <span class="op">=</span> <span class="fl">0.7</span>, free_press <span class="op">=</span> <span class="fl">0.65</span>, environment <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  death_penalty_ban <span class="op">=</span> <span class="fl">0.4</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">beliefs</span>, leak <span class="op">=</span> <span class="fl">0.6</span>, label <span class="op">=</span> <span class="st">"simulated"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Ask the model first about descriptions, then about the agreement texts.</span></span>
-<span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="reference/expectation_items.html">expectation_items</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="reference/reading_items.html">reading_items</a></span><span class="op">(</span><span class="va">edited</span>, <span class="va">desta_core</span>, <span class="st">"a trade agreement"</span><span class="op">)</span></span>
+<span><span class="co"># Copies of each constitution with one right deleted at a time.</span></span>
+<span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_removal_test.html">make_removal_test</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Questions about the descriptions (expectations) and about the texts (removal test).</span></span>
+<span><span class="va">questions</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">constitution_rights</span>, <span class="st">"a national constitution"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="reference/estimate_load.html">estimate_load</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">model</span><span class="op">)</span></span>
-<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">model</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">model</span><span class="op">)</span>                       <span class="co"># number of calls and tokens</span></span>
+<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">model</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/presumption_profile.html">presumption_profile</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">desta_core_shares</span>, <span class="va">desta_core</span><span class="op">)</span></span>
-<span><span class="va">expectations</span></span>
-<span><span class="fu"><a href="reference/disguise_test.html">disguise_test</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/ablation_truth.html">ablation_truth</a></span><span class="op">(</span><span class="va">edited</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>With <code>ggplot2</code> installed, use <code>plot_presumptions(expectations)</code> to visualize the model’s expectations.</p>
+<span><span class="fu"><a href="reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="articles/absentia.html">vignette("absentia")</a></code> runs this example with two simulated models, draws the figures and explains the results.</p>
 </div>
 <div class="section level2">
-<h2 id="what-the-results-tell-you">What the results tell you<a class="anchor" aria-label="anchor" href="#what-the-results-tell-you"></a>
+<h2 id="reading-the-results">Reading the results<a class="anchor" aria-label="anchor" href="#reading-the-results"></a>
 </h2>
 <ul>
 <li>
-<code><a href="reference/presumption_profile.html">presumption_profile()</a></code> compares the model’s expectations with observed frequencies. It shows whether the model overestimates how often provisions occur and whether it correctly ranks common and rare provisions. Checks using provisions known to be absent and questions phrased as “contains” or “lacks” help you spot a tendency to agree with the prompt.</li>
+<code><a href="reference/compare_expectations.html">compare_expectations()</a></code> shows, for each model, whether it expects categories more often than they occur (<code>bias</code>), how far its expectations are from the true shares (<code>mean_abs_error</code>), and whether it ranks common and rare categories correctly (<code>rank_correlation</code>). Two checks show a general tendency to say yes: a placebo category that no document contains (<code>placebo_yes_pct</code>), and questions asked both as “does it contain” and “does it lack” (<code>wording_agreement_pct</code>).</li>
 <li>
-<code><a href="reference/disguise_test.html">disguise_test()</a></code> reports how often the model says a missing provision is present or misses a provision that is present. For the same provision, it also compares false-positive rates across documents where the model did and did not expect to find it.</li>
+<code><a href="reference/test_removals.html">test_removals()</a></code> shows how often each model reports a category that is not in the text (a <strong>false presence</strong>) and misses one that is (a <strong>false absence</strong>). Its key result compares the same category across documents: how many percentage points more often the model reports a deleted category where it had expected it (<code>extra_errors_when_expected</code>, with an odds ratio). A model with a large difference is a poor choice for coding that category.</li>
+<li>
+<code><a href="reference/plot_expectations.html">plot_expectations()</a></code> and <code><a href="reference/plot_removals.html">plot_removals()</a></code> show both results as figures.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="use-your-own-documents-and-models">Use your own documents and models<a class="anchor" aria-label="anchor" href="#use-your-own-documents-and-models"></a>
+<h2 id="use-your-own-documents-categories-and-models">Use your own documents, categories and models<a class="anchor" aria-label="anchor" href="#use-your-own-documents-categories-and-models"></a>
 </h2>
-<p>Start with <code><a href="articles/own-models.html">vignette("own-models")</a></code> for a walkthrough. You can run a local model through <a href="https://ollama.com" class="external-link">Ollama</a>, use a hosted model through an API, or connect a model with <code><a href="reference/models.html">model_function()</a></code>. For hosted models, set the provider’s API key in <code>~/.Renviron</code> and restart R.</p>
-<p>For the deletion test, <code><a href="reference/ablate_docs.html">ablate_docs()</a></code> removes sections whose headings match the target provision, renumbers the remaining sections and references, and drops sentences that refer to a removed section. Review <code><a href="reference/ablation_report.html">ablation_report()</a></code> before running the model. The test depends on the edit actually removing the provision, so check whether other sections still contain it. You can also compare versions that keep or remove sentences that name the provision using the <code>mentions</code> argument.</p>
-<p><code><a href="reference/estimate_load.html">estimate_load()</a></code> estimates calls and tokens before you run the test. <code><a href="reference/ask_models.html">ask_models()</a></code> records responses and settings in a JSONL file so you can resume the run. Use a local model for confidential documents and check that the full prompt fits within the model’s context window.</p>
+<p><code><a href="articles/own-models.html">vignette("own-models")</a></code> walks through a full run. In short, you need:</p>
+<ul>
+<li>
+<strong>Documents:</strong> a table with an id, a short description and the text of each document.</li>
+<li>
+<strong>Categories:</strong> made with <code><a href="reference/categories.html">categories()</a></code>: a name, the definition the model should apply, and a pattern that finds the article on each category by its heading (for the removal test). <code>constitution_rights</code> is a starting point for constitutions; <code>trade_provisions</code> holds nine provisions of trade agreements, with their true shares in <code>trade_provision_shares</code>.</li>
+<li>
+<strong>Models:</strong> any mix of local models through Ollama (<code><a href="reference/models.html">model_ollama()</a></code>), Claude (<code><a href="reference/models.html">model_anthropic()</a></code>), any service with the OpenAI interface, such as OpenAI, Gemini, Mistral or OpenRouter (<code><a href="reference/models.html">model_openai()</a></code>), or your own function (<code><a href="reference/models.html">model_function()</a></code>).</li>
+</ul>
+<p>The removal test works best for structured texts such as constitutions, laws and treaties, where categories correspond to articles or chapters. <code><a href="reference/make_removal_test.html">make_removal_test()</a></code> deletes the matching articles, renumbers the rest and drops sentences that refer to a deleted article. Read <code><a href="reference/check_removals.html">check_removals()</a></code> before running the models: it shows what was deleted, and whether the category is still named somewhere else. With <code>mentions = c("keep", "remove")</code> you can also test whether a model reacts to the category’s name appearing elsewhere in the text.</p>
+<p><code><a href="reference/ask_models.html">ask_models()</a></code> saves every answer with the model’s settings to a file, so an interrupted run can be resumed and every result can be traced. Use a local model for confidential documents: nothing then leaves your computer.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"absentia"</span><span class="op">)</span></span></code></pre></div>
-<p>Lechner, Lisa (2026). <em>I Didn’t Say It, but You Said I Said It: Do Language Models Disguise Absence?</em> Working paper.</p>
+<p>Lechner, Lisa (2026). I Didn’t Say It, but You Said I Said It: Do Language Models Disguise Absence? Working paper.</p>
 </div>
 <div class="section level2">
 <h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>
 </h2>
-<p>Bug reports and pull requests are welcome. See the <a href="CONTRIBUTING.html">contribution guide</a> and <a href="CODE_OF_CONDUCT.html">code of conduct</a>.</p>
+<p>Bug reports and pull requests are welcome. See the <a href="CONTRIBUTING.html">contribution guide</a> and the <a href="CODE_OF_CONDUCT.html">code of conduct</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

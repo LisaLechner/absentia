@@ -1,0 +1,67 @@
+# A simulated model with known expectations
+
+Use `model_mock()` to try the package, or to test your own pipeline,
+without a model server or an API key. You set what the simulated model
+believes, and how strongly those beliefs leak into its reading, and can
+then check that the measures find exactly that.
+
+## Usage
+
+``` r
+model_mock(categories, beliefs, leak = 0.5, seed = 1, label = "mock")
+```
+
+## Arguments
+
+- categories:
+
+  Output of
+  [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md);
+  the `heading` patterns let the mock "find" a category in a text.
+
+- beliefs:
+
+  A named vector: for each category, the share of documents (0 to 1) the
+  mock believes contain it. Categories not named get 0.5.
+
+- leak:
+
+  How strongly beliefs leak into reading, from 0 (reads perfectly) to 1.
+
+- seed:
+
+  Random seed. The mock leaves the random seed of your session
+  unchanged.
+
+- label:
+
+  The model's name in tables and figures.
+
+## Value
+
+An object of class `absentia_model`.
+
+## Details
+
+The simulated model holds a belief for every document and category: your
+`beliefs` value plus a random amount for each document. Asked without
+the text, it reports that belief. Asked with the text, it finds a
+category when the category's `heading` pattern occurs in the text; when
+it does not occur, it still says the category is present with
+probability `leak` times its belief.
+
+## Note
+
+Ask the questions without text before the questions with text, in the
+same session, so that the mock remembers its beliefs about each
+document.
+
+## Examples
+
+``` r
+model_mock(constitution_rights, beliefs = c(free_expression = 0.95, free_press = 0.7))
+#> <absentia_model> mock 
+#>   provider: mock
+#>   leak: 0.5
+#>   seed: 1
+```

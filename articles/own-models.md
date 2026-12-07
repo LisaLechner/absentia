@@ -1,7 +1,7 @@
-# Your own models and documents
+# Your own documents, categories and models
 
-This article shows a real run. The code is not evaluated here, because
-it needs model servers, API keys and documents.
+This article shows a real run, step by step. The code is not run here,
+because it needs model servers, API keys and documents.
 
 ## 1. Documents
 
@@ -12,107 +12,122 @@ that names the document as you would to a colleague, and the full
 ``` r
 
 library(absentia)
-docs <- readr::read_csv("my_agreements.csv")   # id, description, text
-docs$description[1]
-#> "the free trade agreement between Chile and Korea, signed in 2003"
+documents <- readr::read_csv("my_constitutions.csv")   # id, description, text
+documents$description[1]
+#> "the constitution of Portugal, adopted in 1976"
 ```
 
-Twenty documents are enough for a first look; choose them so that each
-provision is present in some and absent in others.
+Twenty to thirty documents are enough. Choose them so that each category
+is present in some and absent in others.
 
-## 2. Provisions
+## 2. Categories
 
-Use `desta_core` for trade agreements, or define your own. The `label`
-is what the model reads; write it as precisely as your coding rules. The
-`pattern` finds the article to remove.
+Start from `constitution_rights`, or define your own categories. The
+`definition` is what the model reads, so write it as carefully as a
+coding rule. The `heading` pattern finds the article to remove in the
+removal test.
 
 ``` r
 
-my_provisions <- provisions(
-  name    = c("royalties", "capital_gains", "space_mining"),
-  label   = c("rules on the taxation of royalties",
-              "rules on the taxation of capital gains",
-              "rules on the taxation of mining on the Moon"),
-  pattern = c("royalt", "capital gains", NA),
+my_categories <- categories(
+  name = c("free_press", "right_to_strike", "space_travel"),
+  definition = c(
+    "a guarantee of freedom of the press or of the media",
+    "a right of workers to strike",
+    "rules on travel to other planets"
+  ),
+  heading = c("\\bpress\\b|\\bmedia\\b", "strike", NA),
   placebo = c(FALSE, FALSE, TRUE)
 )
 ```
 
 ## 3. Models
 
-Any mix. Keys come from environment variables (put them in
-`~/.Renviron`, never in a script).
+Any mix. Keys come from environment variables: put them in
+`~/.Renviron`, never in a script.
 
 ``` r
 
 models <- list(
   model_ollama("gemma4:26b", num_ctx = 65536, label = "Gemma 4 26B"),
   model_anthropic("claude-sonnet-5-5", label = "Claude Sonnet 5.5"),
-  model_openai("mistralai/mistral-large", label = "Mistral Large",
-               base_url = "https://openrouter.ai/api/v1", api_key = Sys.getenv("OPENROUTER_API_KEY"))
+  model_openai(
+    "mistralai/mistral-large", label = "Mistral Large",
+    base_url = "https://openrouter.ai/api/v1", api_key = Sys.getenv("OPENROUTER_API_KEY")
+  )
 )
 ```
 
-**Confidential documents** must only go to local models.
+**Confidential documents go to local models only.**
 [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
 sends exactly the prompts you give it to exactly the models you list.
 
-## 4. Questions, and their size
+## 4. Questions, and the size of the run
 
 ``` r
 
-ab <- ablate_docs(docs, my_provisions, excerpt = 30000)
-ablation_report(ab, docs)            # read the "removed" column before going on
+test <- make_removal_test(documents, my_categories, excerpt = 30000)
+check_removals(test, documents, my_categories)   # read "removed_headings" before you go on
 
-items <- dplyr::bind_rows(
-  expectation_items(docs, my_provisions),
-  reading_items(ab, my_provisions, doc_type = "a bilateral tax treaty")
+questions <- dplyr::bind_rows(
+  questions_without_text(documents, my_categories),
+  questions_with_text(test, my_categories, document_type = "a national constitution")
 )
-estimate_load(items, models, price_in = 3, price_out = 15)
+estimate_cost(questions, models, price_input = 3, price_output = 15)
 ```
 
 The longest prompt must fit into the context window of every local
 model;
 [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
-warns if it does not.
+warns if it does not. Excerpts (`excerpt = 30000`) keep prompts short
+and runs cheap.
 
 ## 5. Ask, and resume
 
 ``` r
 
-ans <- ask_models(items, models, "answers.jsonl")
+answers <- ask_models(questions, models, "answers.jsonl")
 ```
 
-If the run stops (a closed laptop, a network error), run the same line
-again: answered calls are skipped and failed ones retried. Keep
-`answers.jsonl`; it records every answer with the model’s settings,
-tokens and time.
+If the run stops, run the same line again: answered calls are skipped
+and failed ones are tried again. Keep `answers.jsonl`; it records every
+answer with the model’s settings, tokens and time.
 
-## 6. Measure and show
+## 6. Compare
 
 ``` r
 
-prof <- presumption_profile(ans, ablation_truth(ab), my_provisions)
-dt <- disguise_test(ans, ablation_truth(ab))
-prof
-dt
+expectations <- compare_expectations(answers, removal_truth(test), my_categories)
+removals <- test_removals(answers, removal_truth(test))
+expectations
+removals
 
-plot_presumptions(prof, base_family = "EB Garamond")
-plot_disguise(dt, base_family = "EB Garamond")
+plot_expectations(expectations, base_family = "EB Garamond")
+plot_removals(removals, base_family = "EB Garamond")
 ```
 
-With a deletion test, the true shares for step 0 come from the documents
-themselves (a provision counts as present where an article for it was
-found). With coded documents, pass your coding as `truth`; with a known
-population, pass shares as in `desta_core_shares`.
+With a removal test, the true shares for the expectations come from the
+documents themselves: a category counts as present where an article
+heading for it was found. If you have coded the documents, pass your
+coding as `truth` (columns `doc`, `category`, `present`, as in
+`toy_constitutions_coding`). If your documents are a sample from a
+population with known shares, pass the shares (columns `category`,
+`share`, as in `trade_provision_shares`).
+
+## 7. Decide
+
+Leave out models that report many removed categories, above all if those
+errors follow their expectations (`extra_errors_when_expected` clearly
+above zero, an odds ratio clearly above one). Run your full coding only
+with the models that remain.
 
 ## Answers from another pipeline
 
 If you already have answers, bring them in with
 [`as_answers()`](https://lisalechner.github.io/absentia/reference/as_answers.md)
-and use the same measures:
+and use the same comparisons:
 
 ``` r
 
-ans <- as_answers(my_table)   # model, doc, condition, wording, provision, answer, probability
+answers <- as_answers(my_table)   # model, doc, condition, wording, category, answer, probability
 ```

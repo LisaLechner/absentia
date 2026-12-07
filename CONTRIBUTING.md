@@ -11,9 +11,9 @@ reference truths are especially welcome.
 - **Pull requests:** fork, create a branch, add a test in
   `tests/testthat/` for every change, run `devtools::check()` and
   `lintr::lint_package()`, and add a line to `NEWS.md`.
-- **Style:** tidyverse style, lines up to 120 characters, messages with
+- **Style:** tidyverse style, lines up to 100 characters, messages with
   `cli`.
-- **Reference truths:** a new shares table needs a source and a short
+- **Reference data:** a new table of shares needs a source and a short
   description of the population in `R/data.R` and the script that builds
   it in `data-raw/`.
 

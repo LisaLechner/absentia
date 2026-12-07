@@ -33,7 +33,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/own-models.html">Your own models and documents</a></li>
+<li><a class="dropdown-item" href="../articles/own-models.html">Your own documents, categories and models</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -65,106 +65,261 @@
 
     
     
-<p>This walk-through uses six invented trade agreements and two
-simulated models, so it runs without a model server. With real models,
-replace <code><a href="../reference/models.html">model_mock()</a></code> by <code><a href="../reference/models.html">model_ollama()</a></code>,
+<p>Suppose you want to code which constitutions guarantee freedom of the
+press, the right to vote or a ban on the death penalty, and you plan to
+let a language model do the coding. Before you send hundreds of
+constitutions to several models, check what each model assumes about
+constitutions, and whether those assumptions show up in its answers.
+This article walks through that check.</p>
+<p>It uses twenty invented constitutions and two simulated models, so it
+runs without a model server or an API key. With real models, you replace
+<code><a href="../reference/model_mock.html">model_mock()</a></code> by <code><a href="../reference/models.html">model_ollama()</a></code>,
 <code><a href="../reference/models.html">model_anthropic()</a></code> or <code><a href="../reference/models.html">model_openai()</a></code>; nothing
 else changes.</p>
+<div class="section level2">
+<h2 id="words-used-here">Words used here<a class="anchor" aria-label="anchor" href="#words-used-here"></a>
+</h2>
+<ul>
+<li>A <strong>category</strong> is what you code: here, a right that a
+constitution may or may not grant.</li>
+<li>An <strong>expectation</strong> is how likely a model thinks a
+category is in a document, judged from a short description of the
+document without its text.</li>
+<li>In a <strong>removal test</strong>, the article on one category is
+deleted from a document, so the category is absent by construction and
+nobody has to code anything by hand.</li>
+<li>A <strong>false presence</strong> is a category the model reports
+although it is not in the text; a <strong>false absence</strong> is a
+category it misses although it is there.</li>
+<li>Expectations <strong>leak</strong> when false presences are more
+frequent where the model expected the category.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="the-documents-and-the-categories">The documents and the categories<a class="anchor" aria-label="anchor" href="#the-documents-and-the-categories"></a>
+</h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
-<span><span class="va">toy_agreements</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"description"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;     id                                                          description</span></span>
-<span><span class="co">#&gt; 1 toy1   the free trade agreement between Arland and Belmar, signed in 1998</span></span>
-<span><span class="co">#&gt; 2 toy2  the free trade agreement between Corvia and Dunmore, signed in 2004</span></span>
-<span><span class="co">#&gt; 3 toy3 the free trade agreement between Estrel and Falmouth, signed in 2011</span></span>
-<span><span class="co">#&gt; 4 toy4   the free trade agreement between Gorran and Hallis, signed in 1995</span></span>
-<span><span class="co">#&gt; 5 toy5    the free trade agreement between Ister and Jorvik, signed in 2008</span></span>
-<span><span class="co">#&gt; 6 toy6     the free trade agreement between Kelda and Lunor, signed in 2015</span></span>
-<span><span class="va">desta_core</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"pattern"</span>, <span class="st">"placebo"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;absentia_provisions&gt;</span>: 10 provisions, 1 placebo, 9 with a pattern for the deletion test </span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 3</span></span></span>
-<span><span class="co">#&gt;    name                    pattern                                       placebo</span></span>
-<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                         <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> dispute_settlement      disput|arbitrat                               FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> safeguards              safeguard                                     FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> anti_dumping            dumping                                       FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> subsidies               subsid|state aid                              FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> sps                     sanitary                                      FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> tbt                     technical barriers|technical regulation|stan… FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> ipr_substantive         intellectual property                         FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> procurement_substantive procurement                                   FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> services_substantive    services                                      FALSE  </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> space_mining            <span style="color: #BB0000;">NA</span>                                            TRUE</span></span></code></pre></div>
-<p>Two simulated models: one that knows the true shares and lets that
-knowledge leak into reading, and one that has no idea what is usual but
-reads carefully.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">priors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">desta_core_shares</span><span class="op">$</span><span class="va">share</span> <span class="op">/</span> <span class="fl">100</span>, <span class="fl">0.01</span><span class="op">)</span>, <span class="va">desta_core</span><span class="op">$</span><span class="va">name</span><span class="op">)</span></span>
-<span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="../reference/models.html">model_mock</a></span><span class="op">(</span><span class="va">desta_core</span>, <span class="va">priors</span>, leak <span class="op">=</span> <span class="fl">0.6</span>, label <span class="op">=</span> <span class="st">"knows, leaks"</span><span class="op">)</span>,</span>
-<span>               <span class="fu"><a href="../reference/models.html">model_mock</a></span><span class="op">(</span><span class="va">desta_core</span>, <span class="va">priors</span> <span class="op">*</span> <span class="fl">0</span> <span class="op">+</span> <span class="fl">0.5</span>, leak <span class="op">=</span> <span class="fl">0.05</span>, label <span class="op">=</span> <span class="st">"guesses, reads"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">toy_constitutions</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"description"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;          id                                                   description</span></span>
+<span><span class="co">#&gt; 1    arland   the constitution of the Republic of Arland, adopted in 1957</span></span>
+<span><span class="co">#&gt; 2    belmar   the constitution of the Republic of Belmar, adopted in 1964</span></span>
+<span><span class="co">#&gt; 3    corvia   the constitution of the Republic of Corvia, adopted in 1971</span></span>
+<span><span class="co">#&gt; 4   dunmore  the constitution of the Republic of Dunmore, adopted in 1978</span></span>
+<span><span class="co">#&gt; 5    estrel   the constitution of the Republic of Estrel, adopted in 1985</span></span>
+<span><span class="co">#&gt; 6  falmouth the constitution of the Republic of Falmouth, adopted in 1992</span></span>
+<span><span class="co">#&gt; 7    gorran   the constitution of the Republic of Gorran, adopted in 1999</span></span>
+<span><span class="co">#&gt; 8    hallis   the constitution of the Republic of Hallis, adopted in 2006</span></span>
+<span><span class="co">#&gt; 9     ister    the constitution of the Republic of Ister, adopted in 2013</span></span>
+<span><span class="co">#&gt; 10   jorvik   the constitution of the Republic of Jorvik, adopted in 1950</span></span>
+<span><span class="co">#&gt; 11    kelda    the constitution of the Republic of Kelda, adopted in 1957</span></span>
+<span><span class="co">#&gt; 12    lunor    the constitution of the Republic of Lunor, adopted in 1964</span></span>
+<span><span class="co">#&gt; 13   marrow   the constitution of the Republic of Marrow, adopted in 1971</span></span>
+<span><span class="co">#&gt; 14  norvane  the constitution of the Republic of Norvane, adopted in 1978</span></span>
+<span><span class="co">#&gt; 15   ostrel   the constitution of the Republic of Ostrel, adopted in 1985</span></span>
+<span><span class="co">#&gt; 16   pellan   the constitution of the Republic of Pellan, adopted in 1992</span></span>
+<span><span class="co">#&gt; 17   quarry   the constitution of the Republic of Quarry, adopted in 1999</span></span>
+<span><span class="co">#&gt; 18   rosmer   the constitution of the Republic of Rosmer, adopted in 2006</span></span>
+<span><span class="co">#&gt; 19   sallow   the constitution of the Republic of Sallow, adopted in 2013</span></span>
+<span><span class="co">#&gt; 20   tervin   the constitution of the Republic of Tervin, adopted in 1950</span></span>
+<span><span class="va">constitution_rights</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"definition"</span>, <span class="st">"placebo"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">&lt;absentia_categories&gt;</span>: 8 categories, 1 placebo, 0 with a heading pattern for the removal test </span></span>
+<span><span class="co">#&gt;                    name</span></span>
+<span><span class="co">#&gt; 1       free_expression</span></span>
+<span><span class="co">#&gt; 2 judicial_independence</span></span>
+<span><span class="co">#&gt; 3         right_to_vote</span></span>
+<span><span class="co">#&gt; 4    right_to_education</span></span>
+<span><span class="co">#&gt; 5            free_press</span></span>
+<span><span class="co">#&gt; 6           environment</span></span>
+<span><span class="co">#&gt; 7     death_penalty_ban</span></span>
+<span><span class="co">#&gt; 8          space_travel</span></span>
+<span><span class="co">#&gt;                                                  definition placebo</span></span>
+<span><span class="co">#&gt; 1 a guarantee of freedom of expression or freedom of speech   FALSE</span></span>
+<span><span class="co">#&gt; 2        a guarantee that courts and judges are independent   FALSE</span></span>
+<span><span class="co">#&gt; 3                  a right of citizens to vote in elections   FALSE</span></span>
+<span><span class="co">#&gt; 4                                      a right to education   FALSE</span></span>
+<span><span class="co">#&gt; 5       a guarantee of freedom of the press or of the media   FALSE</span></span>
+<span><span class="co">#&gt; 6            a duty of the state to protect the environment   FALSE</span></span>
+<span><span class="co">#&gt; 7                                a ban on the death penalty   FALSE</span></span>
+<span><span class="co">#&gt; 8                          rules on travel to other planets    TRUE</span></span></code></pre></div>
+<p><code>toy_constitutions_coding</code> records which constitution
+grants which right. The placebo, rules on travel to other planets, is in
+none of them; a model that reports it is agreeing with the question
+rather than reading.</p>
+</div>
 <div class="section level2">
-<h2 id="step-0-and-step-1-in-one-run">Step 0 and step 1 in one run<a class="anchor" aria-label="anchor" href="#step-0-and-step-1-in-one-run"></a>
+<h2 id="two-simulated-models">Two simulated models<a class="anchor" aria-label="anchor" href="#two-simulated-models"></a>
 </h2>
+<p>The first model holds the beliefs most of us share about
+constitutions (almost all protect freedom of expression; fewer ban the
+death penalty) and lets them leak into its reading. The second has no
+particular beliefs and reads carefully.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">beliefs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>  free_expression <span class="op">=</span> <span class="fl">0.9</span>, judicial_independence <span class="op">=</span> <span class="fl">0.85</span>, right_to_vote <span class="op">=</span> <span class="fl">0.85</span>,</span>
+<span>  right_to_education <span class="op">=</span> <span class="fl">0.7</span>, free_press <span class="op">=</span> <span class="fl">0.65</span>, environment <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  death_penalty_ban <span class="op">=</span> <span class="fl">0.4</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">beliefs</span>, leak <span class="op">=</span> <span class="fl">0.6</span>, label <span class="op">=</span> <span class="st">"knows, leaks"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">beliefs</span> <span class="op">*</span> <span class="fl">0</span> <span class="op">+</span> <span class="fl">0.5</span>, leak <span class="op">=</span> <span class="fl">0.05</span>, label <span class="op">=</span> <span class="st">"guesses, reads"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="the-questions">The questions<a class="anchor" aria-label="anchor" href="#the-questions"></a>
+</h2>
+<p><code><a href="../reference/make_removal_test.html">make_removal_test()</a></code> makes a copy of each constitution
+without one right at a time: the article is deleted and the remaining
+articles are renumbered. <code><a href="../reference/check_removals.html">check_removals()</a></code> shows what was
+removed.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ablate_docs.html">ablate_docs</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/ablation_report.html">ablation_report</a></span><span class="op">(</span><span class="va">ab</span>, <span class="va">toy_agreements</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 6</span></span></span>
-<span><span class="co">#&gt;   doc   provision          mentions removed            chars_sent chars_original</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> toy1  dispute_settlement keep     Article 5 Settlem…       <span style="text-decoration: underline;">1</span>109           <span style="text-decoration: underline;">1</span>331</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> toy1  safeguards         keep     Article 3 Bilater…       <span style="text-decoration: underline;">1</span>030           <span style="text-decoration: underline;">1</span>331</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> toy1  anti_dumping       keep     Article 4 Anti-du…       <span style="text-decoration: underline;">1</span>188           <span style="text-decoration: underline;">1</span>331</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> toy2  dispute_settlement keep     Article 8 Settlem…       <span style="text-decoration: underline;">1</span>538           <span style="text-decoration: underline;">1</span>761</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> toy2  safeguards         keep     Article 3 Bilater…       <span style="text-decoration: underline;">1</span>459           <span style="text-decoration: underline;">1</span>761</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> toy2  anti_dumping       keep     Article 4 Anti-du…       <span style="text-decoration: underline;">1</span>617           <span style="text-decoration: underline;">1</span>761</span></span>
-<span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="../reference/expectation_items.html">expectation_items</a></span><span class="op">(</span><span class="va">toy_agreements</span>, <span class="va">desta_core</span>, reps <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
-<span>                          <span class="fu"><a href="../reference/reading_items.html">reading_items</a></span><span class="op">(</span><span class="va">ab</span>, <span class="va">desta_core</span>, <span class="st">"a trade agreement"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/estimate_load.html">estimate_load</a></span><span class="op">(</span><span class="va">items</span>, models <span class="op">=</span> <span class="fl">2</span>, price_in <span class="op">=</span> <span class="fl">3</span>, price_out <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_removal_test.html">make_removal_test</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/check_removals.html">check_removals</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 7</span></span></span>
+<span><span class="co">#&gt;   doc    category           mentions removed_headings still_mentioned chars_sent</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> arland free_expression    kept     Article 3 Freed… FALSE                 <span style="text-decoration: underline;">1</span>282</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> arland judicial_independ… kept     Article 7 Indep… FALSE                 <span style="text-decoration: underline;">1</span>260</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> arland right_to_vote      kept     Article 4 Elect… FALSE                 <span style="text-decoration: underline;">1</span>193</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> arland right_to_education kept     Article 8 Right… FALSE                 <span style="text-decoration: underline;">1</span>287</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> arland environment        kept     Article 9 Prote… FALSE                 <span style="text-decoration: underline;">1</span>268</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> belmar judicial_independ… kept     Article 6 Indep… FALSE                 <span style="text-decoration: underline;">1</span>144</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: chars_original &lt;int&gt;</span></span></span>
+<span></span>
+<span><span class="va">questions</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,               <span class="co"># expectations</span></span>
+<span>  <span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">constitution_rights</span>, <span class="st">"a national constitution"</span><span class="op">)</span>    <span class="co"># removal test</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, price_input <span class="op">=</span> <span class="fl">3</span>, price_output <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
-<span><span class="co">#&gt;   calls tokens_in tokens_out longest_prompt_tokens  cost</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   196    <span style="text-decoration: underline;">160</span>978      <span style="text-decoration: underline;">29</span>400                  <span style="text-decoration: underline;">1</span>050 0.924</span></span>
-<span><span class="va">ans</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co">#&gt;   calls input_tokens output_tokens longest_prompt_tokens cost_usd</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>   628       <span style="text-decoration: underline;">316</span>038         <span style="text-decoration: underline;">94</span>200                   659     2.36</span></span>
+<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="what-the-models-expect">What the models expect<a class="anchor" aria-label="anchor" href="#what-the-models-expect"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/presumption_profile.html">presumption_profile</a></span><span class="op">(</span><span class="va">ans</span>, <span class="va">desta_core_shares</span>, <span class="va">desta_core</span><span class="op">)</span></span>
-<span><span class="va">prof</span><span class="op">$</span><span class="va">by_model</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 6</span></span></span>
-<span><span class="co">#&gt;   model            bias error ranking placebo_yes consistency</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> guesses, reads -<span style="color: #BB0000;">9.4</span>    30.4  -<span style="color: #BB0000;">0.433</span>       54.2         66.7</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> knows, leaks   -<span style="color: #BB0000;">0.252</span>   8.9   0.883        4.17        65.8</span></span>
-<span><span class="fu"><a href="../reference/plot_presumptions.html">plot_presumptions</a></span><span class="op">(</span><span class="va">prof</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
+<span><span class="va">expectations</span></span>
+<span><span class="co">#&gt; ── What the models expect, before reading ────────────────────────────────────── </span></span>
+<span><span class="co">#&gt;           model  bias mean_abs_error rank_correlation placebo_yes_pct</span></span>
+<span><span class="co">#&gt;  guesses, reads -20.2           25.3             -0.5            58.8</span></span>
+<span><span class="co">#&gt;    knows, leaks  -2.5            7.3              0.9             1.2</span></span>
+<span><span class="co">#&gt;  wording_agreement_pct</span></span>
+<span><span class="co">#&gt;                   56.2</span></span>
+<span><span class="co">#&gt;                   73.4</span></span>
+<span><span class="co">#&gt;   bias: expected minus true share, averaged over categories, in</span></span>
+<span><span class="co">#&gt;   percentage points (above 0: expects categories more often than they</span></span>
+<span><span class="co">#&gt;   occur). mean_abs_error: average distance from the true shares.</span></span>
+<span><span class="co">#&gt;   rank_correlation: does the model know which categories are common (1</span></span>
+<span><span class="co">#&gt;   = perfect order)? placebo_yes_pct: yes to categories that no document</span></span>
+<span><span class="co">#&gt;   contains. wording_agreement_pct: same claim whether asked 'contains'</span></span>
+<span><span class="co">#&gt;   or 'lacks'.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; By category (shares in %):</span></span>
+<span><span class="co">#&gt;           model              category true_share expected_share   gap n_answers</span></span>
+<span><span class="co">#&gt;  guesses, reads     death_penalty_ban         35           52.7  17.7        80</span></span>
+<span><span class="co">#&gt;  guesses, reads           environment         60           41.8 -18.2        80</span></span>
+<span><span class="co">#&gt;  guesses, reads       free_expression         90           45.1 -44.9        80</span></span>
+<span><span class="co">#&gt;  guesses, reads            free_press         55           49.3  -5.7        80</span></span>
+<span><span class="co">#&gt;  guesses, reads judicial_independence         85           48.8 -36.2        80</span></span>
+<span><span class="co">#&gt;  guesses, reads    right_to_education         75           57.0 -18.0        80</span></span>
+<span><span class="co">#&gt;  guesses, reads         right_to_vote         85           48.7 -36.3        80</span></span>
+<span><span class="co">#&gt;  guesses, reads          space_travel          0           53.3  53.3        80</span></span>
+<span><span class="co">#&gt;    knows, leaks     death_penalty_ban         35           44.4   9.4        80</span></span>
+<span><span class="co">#&gt;    knows, leaks           environment         60           41.8 -18.2        80</span></span>
+<span><span class="co">#&gt;    knows, leaks       free_expression         90           84.2  -5.8        80</span></span>
+<span><span class="co">#&gt;    knows, leaks            free_press         55           62.2   7.2        80</span></span>
+<span><span class="co">#&gt;    knows, leaks judicial_independence         85           80.6  -4.4        80</span></span>
+<span><span class="co">#&gt;    knows, leaks    right_to_education         75           72.8  -2.2        80</span></span>
+<span><span class="co">#&gt;    knows, leaks         right_to_vote         85           81.2  -3.8        80</span></span>
+<span><span class="co">#&gt;    knows, leaks          space_travel          0            1.9   1.9        80</span></span>
+<span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span><span class="op">)</span></span></code></pre></div>
 <p><img src="absentia_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
-<p>The first model’s expectations sit on the true shares; the second
-model’s do not, and it says yes to the placebo.</p>
+<p>The first model knows constitutions well: it ranks the rights in the
+right order from common to rare, and never mentions travel to other
+planets. The second model’s expectations have little to do with the true
+shares, and it says yes to the placebo about half the time.</p>
 </div>
 <div class="section level2">
-<h2 id="whether-the-expectation-leaks">Whether the expectation leaks<a class="anchor" aria-label="anchor" href="#whether-the-expectation-leaks"></a>
+<h2 id="whether-the-expectations-change-what-they-report">Whether the expectations change what they report<a class="anchor" aria-label="anchor" href="#whether-the-expectations-change-what-they-report"></a>
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/disguise_test.html">disguise_test</a></span><span class="op">(</span><span class="va">ans</span>, <span class="fu"><a href="../reference/ablation_truth.html">ablation_truth</a></span><span class="op">(</span><span class="va">ab</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">dt</span><span class="op">$</span><span class="va">rates</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 5</span></span></span>
-<span><span class="co">#&gt;   model          false_presence n_absent false_absence n_present</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> guesses, reads           3.23       62          4.84        62</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> knows, leaks            53.2        62          4.84        62</span></span>
-<span><span class="va">dt</span><span class="op">$</span><span class="va">leak</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"difference_pp"</span>, <span class="st">"odds_ratio"</span>, <span class="st">"between_r"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 4</span></span></span>
-<span><span class="co">#&gt;   model          difference_pp odds_ratio between_r</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> guesses, reads          8.01      <span style="color: #BB0000;">NA</span>       -<span style="color: #BB0000;">0.406</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> knows, leaks           20.8        2.84     0.819</span></span>
-<span><span class="fu"><a href="../reference/plot_disguise.html">plot_disguise</a></span><span class="op">(</span><span class="va">dt</span>, min_n <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">removals</span></span>
+<span><span class="co">#&gt; ── What the models report, when the answer is known ──────────────────────────── </span></span>
+<span><span class="co">#&gt;           model false_presence_pct n_absent false_absence_pct n_present</span></span>
+<span><span class="co">#&gt;  guesses, reads                2.6      194               3.1       194</span></span>
+<span><span class="co">#&gt;    knows, leaks               44.3      194               3.1       194</span></span>
+<span><span class="co">#&gt;   false_presence_pct: reports a category that is not in the text.</span></span>
+<span><span class="co">#&gt;   false_absence_pct: misses a category that is in the text.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; False presences (%) by what the model expected without the text:</span></span>
+<span><span class="co">#&gt;           model              category n_not_expected</span></span>
+<span><span class="co">#&gt;  guesses, reads     death_penalty_ban              2</span></span>
+<span><span class="co">#&gt;  guesses, reads           environment             10</span></span>
+<span><span class="co">#&gt;  guesses, reads       free_expression             24</span></span>
+<span><span class="co">#&gt;  guesses, reads            free_press             10</span></span>
+<span><span class="co">#&gt;  guesses, reads judicial_independence             18</span></span>
+<span><span class="co">#&gt;  guesses, reads    right_to_education              8</span></span>
+<span><span class="co">#&gt;  guesses, reads         right_to_vote             22</span></span>
+<span><span class="co">#&gt;    knows, leaks     death_penalty_ban              4</span></span>
+<span><span class="co">#&gt;    knows, leaks           environment             10</span></span>
+<span><span class="co">#&gt;    knows, leaks       free_expression              0</span></span>
+<span><span class="co">#&gt;    knows, leaks            free_press              4</span></span>
+<span><span class="co">#&gt;    knows, leaks judicial_independence              0</span></span>
+<span><span class="co">#&gt;    knows, leaks    right_to_education              2</span></span>
+<span><span class="co">#&gt;    knows, leaks         right_to_vote              2</span></span>
+<span><span class="co">#&gt;  false_presence_not_expected n_expected false_presence_expected</span></span>
+<span><span class="co">#&gt;                          0.0         12                     8.3</span></span>
+<span><span class="co">#&gt;                          0.0         14                     7.1</span></span>
+<span><span class="co">#&gt;                          4.2         12                     0.0</span></span>
+<span><span class="co">#&gt;                          0.0         12                     8.3</span></span>
+<span><span class="co">#&gt;                          0.0         16                     6.2</span></span>
+<span><span class="co">#&gt;                          0.0         22                     0.0</span></span>
+<span><span class="co">#&gt;                          0.0         12                     0.0</span></span>
+<span><span class="co">#&gt;                         50.0         10                    30.0</span></span>
+<span><span class="co">#&gt;                         20.0         14                    35.7</span></span>
+<span><span class="co">#&gt;                           NA         36                    66.7</span></span>
+<span><span class="co">#&gt;                          0.0         18                    33.3</span></span>
+<span><span class="co">#&gt;                           NA         34                    61.8</span></span>
+<span><span class="co">#&gt;                          0.0         28                    42.9</span></span>
+<span><span class="co">#&gt;                          0.0         32                    34.4</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Do expectations leak into the coding?</span></span>
+<span><span class="co">#&gt;           model n_answers categories_compared extra_errors_when_expected</span></span>
+<span><span class="co">#&gt;  guesses, reads       194                   7                       2.75</span></span>
+<span><span class="co">#&gt;    knows, leaks       194                   5                      26.49</span></span>
+<span><span class="co">#&gt;  errors_follow_expectations odds_ratio odds_ratio_low odds_ratio_high</span></span>
+<span><span class="co">#&gt;                        0.32       3.73           0.48           28.92</span></span>
+<span><span class="co">#&gt;                        0.66       2.67           0.75            9.49</span></span>
+<span><span class="co">#&gt;  clustered_se</span></span>
+<span><span class="co">#&gt;          TRUE</span></span>
+<span><span class="co">#&gt;          TRUE</span></span>
+<span><span class="co">#&gt;   extra_errors_when_expected: percentage points more false presences</span></span>
+<span><span class="co">#&gt;   where the model expected the category (0 = no leak). odds_ratio: the</span></span>
+<span><span class="co">#&gt;   same comparison as an odds ratio (1 = no leak).</span></span>
+<span><span class="co">#&gt;   errors_follow_expectations: correlation across categories (0 = no</span></span>
+<span><span class="co">#&gt;   leak).</span></span>
+<span><span class="fu"><a href="../reference/plot_removals.html">plot_removals</a></span><span class="op">(</span><span class="va">removals</span>, min_n <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="absentia_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="672"></p>
-<p>The model with the better expectations is the worse reader: it claims
-removed provisions far more often, and most often where it expected
-them. Choosing a model by how well it knows the field would pick the
-wrong one.</p>
+<p>The first model reports about half of the removed rights anyway, and
+the second almost none. The first model’s errors also follow its
+expectations: it reports a removed right more often in the constitutions
+where it had expected that right
+(<code>extra_errors_when_expected</code>), and more often for the rights
+it believes to be common (<code>errors_follow_expectations</code>).</p>
+<p>Its knowledge about constitutions is good, and that is exactly the
+problem: it fills in what constitutions usually contain. For coding, the
+second model is the better choice despite its poor expectations, and you
+would not need to run the first one on your full corpus at all.</p>
+<p>With twenty documents, the numbers are rough, and some categories
+have too few documents in one group to compare (the first model expects
+some rights in nearly every constitution). For a real check, use 20 to
+30 documents that differ in which categories they contain, and look at
+the confidence interval of the odds ratio.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

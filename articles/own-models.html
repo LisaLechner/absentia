@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Your own models and documents • absentia</title>
+<title>Your own documents, categories and models • absentia</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Your own models and documents">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Your own documents, categories and models">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -33,7 +33,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/own-models.html">Your own models and documents</a></li>
+<li><a class="dropdown-item" href="../articles/own-models.html">Your own documents, categories and models</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -56,7 +56,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Your own models and documents</h1>
+      <h1>Your own documents, categories and models</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/LisaLechner/absentia/blob/main/vignettes/own-models.Rmd" class="external-link"><code>vignettes/own-models.Rmd</code></a></small>
@@ -65,8 +65,8 @@
 
     
     
-<p>This article shows a real run. The code is not evaluated here,
-because it needs model servers, API keys and documents.</p>
+<p>This article shows a real run, step by step. The code is not run
+here, because it needs model servers, API keys and documents.</p>
 <div class="section level2">
 <h2 id="documents">1. Documents<a class="anchor" aria-label="anchor" href="#documents"></a>
 </h2>
@@ -75,94 +75,111 @@ because it needs model servers, API keys and documents.</p>
 colleague, and the full <code>text</code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
-<span><span class="va">docs</span> <span class="op">&lt;-</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu">read_csv</span><span class="op">(</span><span class="st">"my_agreements.csv"</span><span class="op">)</span>   <span class="co"># id, description, text</span></span>
-<span><span class="va">docs</span><span class="op">$</span><span class="va">description</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="co">#&gt; "the free trade agreement between Chile and Korea, signed in 2003"</span></span></code></pre></div>
-<p>Twenty documents are enough for a first look; choose them so that
-each provision is present in some and absent in others.</p>
+<span><span class="va">documents</span> <span class="op">&lt;-</span> <span class="fu">readr</span><span class="fu">::</span><span class="fu">read_csv</span><span class="op">(</span><span class="st">"my_constitutions.csv"</span><span class="op">)</span>   <span class="co"># id, description, text</span></span>
+<span><span class="va">documents</span><span class="op">$</span><span class="va">description</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="co">#&gt; "the constitution of Portugal, adopted in 1976"</span></span></code></pre></div>
+<p>Twenty to thirty documents are enough. Choose them so that each
+category is present in some and absent in others.</p>
 </div>
 <div class="section level2">
-<h2 id="provisions">2. Provisions<a class="anchor" aria-label="anchor" href="#provisions"></a>
+<h2 id="categories">2. Categories<a class="anchor" aria-label="anchor" href="#categories"></a>
 </h2>
-<p>Use <code>desta_core</code> for trade agreements, or define your own.
-The <code>label</code> is what the model reads; write it as precisely as
-your coding rules. The <code>pattern</code> finds the article to
-remove.</p>
+<p>Start from <code>constitution_rights</code>, or define your own
+categories. The <code>definition</code> is what the model reads, so
+write it as carefully as a coding rule. The <code>heading</code> pattern
+finds the article to remove in the removal test.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">my_provisions</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/provisions.html">provisions</a></span><span class="op">(</span></span>
-<span>  name    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"royalties"</span>, <span class="st">"capital_gains"</span>, <span class="st">"space_mining"</span><span class="op">)</span>,</span>
-<span>  label   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rules on the taxation of royalties"</span>,</span>
-<span>              <span class="st">"rules on the taxation of capital gains"</span>,</span>
-<span>              <span class="st">"rules on the taxation of mining on the Moon"</span><span class="op">)</span>,</span>
-<span>  pattern <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"royalt"</span>, <span class="st">"capital gains"</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">my_categories</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/categories.html">categories</a></span><span class="op">(</span></span>
+<span>  name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"free_press"</span>, <span class="st">"right_to_strike"</span>, <span class="st">"space_travel"</span><span class="op">)</span>,</span>
+<span>  definition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="st">"a guarantee of freedom of the press or of the media"</span>,</span>
+<span>    <span class="st">"a right of workers to strike"</span>,</span>
+<span>    <span class="st">"rules on travel to other planets"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  heading <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"\\bpress\\b|\\bmedia\\b"</span>, <span class="st">"strike"</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
 <span>  placebo <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="models">3. Models<a class="anchor" aria-label="anchor" href="#models"></a>
 </h2>
-<p>Any mix. Keys come from environment variables (put them in
-<code>~/.Renviron</code>, never in a script).</p>
+<p>Any mix. Keys come from environment variables: put them in
+<code>~/.Renviron</code>, never in a script.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/models.html">model_ollama</a></span><span class="op">(</span><span class="st">"gemma4:26b"</span>, num_ctx <span class="op">=</span> <span class="fl">65536</span>, label <span class="op">=</span> <span class="st">"Gemma 4 26B"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/models.html">model_anthropic</a></span><span class="op">(</span><span class="st">"claude-sonnet-5-5"</span>, label <span class="op">=</span> <span class="st">"Claude Sonnet 5.5"</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/models.html">model_openai</a></span><span class="op">(</span><span class="st">"mistralai/mistral-large"</span>, label <span class="op">=</span> <span class="st">"Mistral Large"</span>,</span>
-<span>               base_url <span class="op">=</span> <span class="st">"https://openrouter.ai/api/v1"</span>, api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENROUTER_API_KEY"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/models.html">model_openai</a></span><span class="op">(</span></span>
+<span>    <span class="st">"mistralai/mistral-large"</span>, label <span class="op">=</span> <span class="st">"Mistral Large"</span>,</span>
+<span>    base_url <span class="op">=</span> <span class="st">"https://openrouter.ai/api/v1"</span>, api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENROUTER_API_KEY"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><strong>Confidential documents</strong> must only go to local models.
+<p><strong>Confidential documents go to local models only.</strong>
 <code><a href="../reference/ask_models.html">ask_models()</a></code> sends exactly the prompts you give it to
 exactly the models you list.</p>
 </div>
 <div class="section level2">
-<h2 id="questions-and-their-size">4. Questions, and their size<a class="anchor" aria-label="anchor" href="#questions-and-their-size"></a>
+<h2 id="questions-and-the-size-of-the-run">4. Questions, and the size of the run<a class="anchor" aria-label="anchor" href="#questions-and-the-size-of-the-run"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ablate_docs.html">ablate_docs</a></span><span class="op">(</span><span class="va">docs</span>, <span class="va">my_provisions</span>, excerpt <span class="op">=</span> <span class="fl">30000</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/ablation_report.html">ablation_report</a></span><span class="op">(</span><span class="va">ab</span>, <span class="va">docs</span><span class="op">)</span>            <span class="co"># read the "removed" column before going on</span></span>
+<code class="sourceCode R"><span><span class="va">test</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_removal_test.html">make_removal_test</a></span><span class="op">(</span><span class="va">documents</span>, <span class="va">my_categories</span>, excerpt <span class="op">=</span> <span class="fl">30000</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/check_removals.html">check_removals</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">documents</span>, <span class="va">my_categories</span><span class="op">)</span>   <span class="co"># read "removed_headings" before you go on</span></span>
 <span></span>
-<span><span class="va">items</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/expectation_items.html">expectation_items</a></span><span class="op">(</span><span class="va">docs</span>, <span class="va">my_provisions</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/reading_items.html">reading_items</a></span><span class="op">(</span><span class="va">ab</span>, <span class="va">my_provisions</span>, doc_type <span class="op">=</span> <span class="st">"a bilateral tax treaty"</span><span class="op">)</span></span>
+<span><span class="va">questions</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">documents</span>, <span class="va">my_categories</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">my_categories</span>, document_type <span class="op">=</span> <span class="st">"a national constitution"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/estimate_load.html">estimate_load</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">models</span>, price_in <span class="op">=</span> <span class="fl">3</span>, price_out <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, price_input <span class="op">=</span> <span class="fl">3</span>, price_output <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
 <p>The longest prompt must fit into the context window of every local
-model; <code><a href="../reference/ask_models.html">ask_models()</a></code> warns if it does not.</p>
+model; <code><a href="../reference/ask_models.html">ask_models()</a></code> warns if it does not. Excerpts
+(<code>excerpt = 30000</code>) keep prompts short and runs cheap.</p>
 </div>
 <div class="section level2">
 <h2 id="ask-and-resume">5. Ask, and resume<a class="anchor" aria-label="anchor" href="#ask-and-resume"></a>
 </h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ans</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">items</span>, <span class="va">models</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span></code></pre></div>
-<p>If the run stops (a closed laptop, a network error), run the same
-line again: answered calls are skipped and failed ones retried. Keep
-<code>answers.jsonl</code>; it records every answer with the model’s
-settings, tokens and time.</p>
+<code class="sourceCode R"><span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span></code></pre></div>
+<p>If the run stops, run the same line again: answered calls are skipped
+and failed ones are tried again. Keep <code>answers.jsonl</code>; it
+records every answer with the model’s settings, tokens and time.</p>
 </div>
 <div class="section level2">
-<h2 id="measure-and-show">6. Measure and show<a class="anchor" aria-label="anchor" href="#measure-and-show"></a>
+<h2 id="compare">6. Compare<a class="anchor" aria-label="anchor" href="#compare"></a>
 </h2>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/presumption_profile.html">presumption_profile</a></span><span class="op">(</span><span class="va">ans</span>, <span class="fu"><a href="../reference/ablation_truth.html">ablation_truth</a></span><span class="op">(</span><span class="va">ab</span><span class="op">)</span>, <span class="va">my_provisions</span><span class="op">)</span></span>
-<span><span class="va">dt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/disguise_test.html">disguise_test</a></span><span class="op">(</span><span class="va">ans</span>, <span class="fu"><a href="../reference/ablation_truth.html">ablation_truth</a></span><span class="op">(</span><span class="va">ab</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">prof</span></span>
-<span><span class="va">dt</span></span>
+<code class="sourceCode R"><span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span>, <span class="va">my_categories</span><span class="op">)</span></span>
+<span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">expectations</span></span>
+<span><span class="va">removals</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/plot_presumptions.html">plot_presumptions</a></span><span class="op">(</span><span class="va">prof</span>, base_family <span class="op">=</span> <span class="st">"EB Garamond"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_disguise.html">plot_disguise</a></span><span class="op">(</span><span class="va">dt</span>, base_family <span class="op">=</span> <span class="st">"EB Garamond"</span><span class="op">)</span></span></code></pre></div>
-<p>With a deletion test, the true shares for step 0 come from the
-documents themselves (a provision counts as present where an article for
-it was found). With coded documents, pass your coding as
-<code>truth</code>; with a known population, pass shares as in
-<code>desta_core_shares</code>.</p>
+<span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span>, base_family <span class="op">=</span> <span class="st">"EB Garamond"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_removals.html">plot_removals</a></span><span class="op">(</span><span class="va">removals</span>, base_family <span class="op">=</span> <span class="st">"EB Garamond"</span><span class="op">)</span></span></code></pre></div>
+<p>With a removal test, the true shares for the expectations come from
+the documents themselves: a category counts as present where an article
+heading for it was found. If you have coded the documents, pass your
+coding as <code>truth</code> (columns <code>doc</code>,
+<code>category</code>, <code>present</code>, as in
+<code>toy_constitutions_coding</code>). If your documents are a sample
+from a population with known shares, pass the shares (columns
+<code>category</code>, <code>share</code>, as in
+<code>trade_provision_shares</code>).</p>
+</div>
+<div class="section level2">
+<h2 id="decide">7. Decide<a class="anchor" aria-label="anchor" href="#decide"></a>
+</h2>
+<p>Leave out models that report many removed categories, above all if
+those errors follow their expectations
+(<code>extra_errors_when_expected</code> clearly above zero, an odds
+ratio clearly above one). Run your full coding only with the models that
+remain.</p>
 </div>
 <div class="section level2">
 <h2 id="answers-from-another-pipeline">Answers from another pipeline<a class="anchor" aria-label="anchor" href="#answers-from-another-pipeline"></a>
 </h2>
 <p>If you already have answers, bring them in with
-<code><a href="../reference/as_answers.html">as_answers()</a></code> and use the same measures:</p>
+<code><a href="../reference/as_answers.html">as_answers()</a></code> and use the same comparisons:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ans</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_answers.html">as_answers</a></span><span class="op">(</span><span class="va">my_table</span><span class="op">)</span>   <span class="co"># model, doc, condition, wording, provision, answer, probability</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_answers.html">as_answers</a></span><span class="op">(</span><span class="va">my_table</span><span class="op">)</span>   <span class="co"># model, doc, condition, wording, category, answer, probability</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

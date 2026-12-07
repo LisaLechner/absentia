@@ -1,10 +1,12 @@
-# Models to ask
+# Choose the models to test
 
-Each function returns a model: a label and a function that sends one
-system prompt and one question and returns the answer text with what the
-call did (why it stopped, tokens). The settings are stored with every
-answer, so a run can be described and repeated. API keys are read from
-the environment and never stored.
+You decide which models to test; any mix works in one run. Each function
+below describes one model: where it runs, under which name and with
+which settings.
+[`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
+then sends the questions to every model you list. The settings are saved
+with every answer, so you can report them and repeat the run. API keys
+are read from the environment and never saved.
 
 ## Usage
 
@@ -44,50 +46,50 @@ model_openai(
 )
 
 model_function(fn, label, settings = list())
-
-model_mock(provisions, priors, leak = 0.5, seed = 1, label = "mock")
 ```
 
 ## Arguments
 
 - name:
 
-  The model as the server knows it, e.g. `"gemma4:26b"` or
+  The model as the provider names it, e.g. `"gemma4:26b"` or
   `"claude-sonnet-5-5"`.
 
 - num_ctx:
 
-  `model_ollama()`: context window in tokens. Ollama's default is small
-  and **silently cuts** longer prompts; set it to cover the longest
-  prompt (see
-  [`estimate_load()`](https://lisalechner.github.io/absentia/reference/estimate_load.md)).
+  `model_ollama()`: the context window in tokens. Ollama's default is
+  small, and Ollama **cuts longer prompts without warning**; set it to
+  cover the longest prompt (see
+  [`estimate_cost()`](https://lisalechner.github.io/absentia/reference/estimate_cost.md)).
+  [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
+  warns if it is too small.
 
 - think:
 
   `model_ollama()`: `FALSE` switches off the thinking phase of reasoning
-  models (otherwise thinking can use up `max_tokens` and leave an empty
-  answer); `NULL` sends nothing, for models without a thinking phase.
+  models, which can otherwise use up `max_tokens` and leave an empty
+  answer; `NULL` sends no setting, for models without a thinking phase.
 
 - temperature:
 
-  Sampling temperature; `NULL` sends none (for models that refuse one).
+  Sampling temperature; `NULL` sends none, for models that refuse one.
 
 - seed:
 
-  Random seed sent with each call where the server supports it (`NULL`:
-  none).
+  Random seed sent with each call, where the provider supports it;
+  `NULL` sends none.
 
 - max_tokens:
 
-  Upper limit on answer tokens.
+  Upper limit on the length of each answer, in tokens.
 
 - base_url:
 
-  Server address.
+  Address of the server.
 
 - timeout:
 
-  Seconds per call.
+  Seconds to wait for each answer.
 
 - label:
 
@@ -95,7 +97,9 @@ model_mock(provisions, priors, leak = 0.5, seed = 1, label = "mock")
 
 - effort:
 
-  `model_anthropic()`: output effort, `"low"`, `"medium"` or `"high"`.
+  `model_anthropic()`: how much effort the model puts into its answer:
+  `"low"`, `"medium"` or `"high"`. Low is enough for yes/no coding and
+  keeps costs down.
 
 - api_key:
 
@@ -104,41 +108,23 @@ model_mock(provisions, priors, leak = 0.5, seed = 1, label = "mock")
 
 - max_tokens_field:
 
-  `model_openai()`: name of the length field. Newer OpenAI reasoning
-  models want `"max_completion_tokens"`.
+  `model_openai()`: the name of the length setting. Newer OpenAI
+  reasoning models expect `"max_completion_tokens"`.
 
 - extra:
 
-  `model_openai()`: further fields for the request body, e.g.
-  `list(reasoning_effort = "low")`. Stored with every answer.
+  `model_openai()`: further settings for the request, e.g.
+  `list(reasoning_effort = "low")`. Saved with every answer.
 
 - fn:
 
-  `model_function()`: a function `f(system, prompt)` returning the
-  answer as a string.
+  `model_function()`: a function `f(system, prompt)` that returns the
+  answer as text.
 
 - settings:
 
-  `model_function()`: a named list describing the model, stored with
+  `model_function()`: a named list describing the model, saved with
   every answer.
-
-- provisions:
-
-  `model_mock()`: the provisions; their `pattern`s let the mock "find" a
-  provision in a text.
-
-- priors:
-
-  `model_mock()`: named vector, the share of documents (0-1) the mock
-  believes contain each provision; unnamed provisions get 0.5.
-
-- leak:
-
-  `model_mock()`: how strongly beliefs leak into reading. The mock holds
-  a belief per document (its prior plus a random document effect); for a
-  text that lacks a provision it says "present" with probability
-  `leak * belief`. Questions without text must come before questions
-  with text in the same session for the beliefs to carry over.
 
 ## Value
 
@@ -146,39 +132,46 @@ An object of class `absentia_model`.
 
 ## Details
 
-- `model_ollama()`: a local model served by
-  [Ollama](https://ollama.com). Nothing leaves the computer, so this is
-  the choice for confidential documents.
+- `model_ollama()`: a model on your own computer, served by
+  [Ollama](https://ollama.com). Nothing leaves the computer, which makes
+  this the choice for confidential documents.
 
-- `model_anthropic()`: Claude through the Messages API (key in
+- `model_anthropic()`: Claude, through Anthropic's API (key in
   `ANTHROPIC_API_KEY`).
 
-- `model_openai()`: any OpenAI-compatible endpoint: OpenAI, Google
-  Gemini (`https://generativelanguage.googleapis.com/v1beta/openai`),
-  Mistral (`https://api.mistral.ai/v1`), OpenRouter
+- `model_openai()`: any service that offers the OpenAI interface: OpenAI
+  itself, Google Gemini
+  (`https://generativelanguage.googleapis.com/v1beta/openai`), Mistral
+  (`https://api.mistral.ai/v1`), OpenRouter
   (`https://openrouter.ai/api/v1`, many models behind one key),
   Together, Groq, or a vLLM or LM Studio server.
 
-- `model_function()`: any R function `f(system, prompt)` that returns
-  the answer text, e.g. a wrapper around an 'ellmer' chat or an
-  institute's own server.
+- `model_function()`: anything else, through an R function
+  `f(system, prompt)` that returns the answer as text, e.g. a wrapper
+  around an 'ellmer' chat or your institute's server.
 
-- `model_mock()`: a simulated model with known presumptions, for testing
-  a pipeline offline.
+- [`model_mock()`](https://lisalechner.github.io/absentia/reference/model_mock.md):
+  a simulated model with known expectations, for trying the package
+  offline.
 
 ## See also
 
 [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
+to send the questions.
 
 ## Examples
 
 ``` r
-m <- model_mock(desta_core, priors = c(dispute_settlement = 0.9, anti_dumping = 0.8))
-m
-#> <absentia_model> mock 
-#>   provider: mock
-#>   leak: 0.5
+model_ollama("gemma4:26b", num_ctx = 65536, label = "Gemma 4 26B")
+#> <absentia_model> Gemma 4 26B 
+#>   provider: ollama
+#>   model: gemma4:26b
+#>   num_ctx: 65536
+#>   think: FALSE
+#>   temperature: 0
 #>   seed: 1
+#>   max_tokens: 2000
+#>   base_url: http://localhost:11434
 if (FALSE) { # \dontrun{
 models <- list(
   model_ollama("gemma4:26b", num_ctx = 65536, label = "Gemma 4 26B"),
