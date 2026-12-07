@@ -15,5 +15,10 @@ toy_constitutions_coding
 
 ## Format
 
-A tibble with 42 rows: `doc`, `category` and `present` (`TRUE` or
+A tibble with 140 rows: `doc`, `category` and `present` (`TRUE` or
 `FALSE`).
+
+## Source
+
+Invented for this package, together with
+[toy_constitutions](https://lisalechner.github.io/absentia/reference/toy_constitutions.md).

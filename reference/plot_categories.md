@@ -1,9 +1,9 @@
 # Plot which model works best for each category
 
 One row per category; one symbol per model. The left panel shows how
-often a model says a category is there when the text lacks it (false
-presence); the right panel how often it says the category is not there
-when the text contains it (false absence). For each category, the model
+often a model says a category is there, but the text lacks it (false
+presence); the right panel how often it says the category is absent, but
+the text contains it (false absence). For each category, the model
 furthest to the left in both panels works best.
 
 ## Usage
@@ -52,12 +52,12 @@ A ggplot object. Requires the 'ggplot2' package.
 
 Categories are ordered from the most common (top) to the rarest. A model
 whose symbols move to the right towards the common categories in the
-left panel fills in what is usual: it reports missing categories where
-it expects them. Both panels use the same scale.
+left panel fills in what is usual: it reports absent categories as
+present where it expects them. Both panels use the same scale.
 
 ## See also
 
 [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
 for the overall comparison,
 [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-for what the models presume.
+for what the models expect.

@@ -28,18 +28,19 @@ compare_models(expectations, removals)
 
 A tibble with one row per model and the columns:
 
-- `says_yes_but_absent_pct`: share of texts lacking a category in which
-  the model reports it (false presence);
+- `false_presence_pct`: share of texts lacking a category in which the
+  model says it is there;
 
-- `says_no_but_there_pct`: share of texts containing a category in which
-  it does not report it (false absence);
+- `false_absence_pct`: share of texts containing a category in which the
+  model says it is absent;
 
 - `placebo_yes_pct`: yes answers to placebo categories, without the
   text;
 
 - `errors_follow_expectations`: correlation across categories between
-  how strongly the model expects a category and how often it reports it
-  when missing (0: no link, 1: its errors follow its expectations);
+  how strongly the model expects a category and how often it says the
+  category is there when it is absent (0: no link, 1: its errors follow
+  its expectations);
 
 - `extra_errors_when_expected`, `odds_ratio`, `odds_ratio_low`,
   `odds_ratio_high`: the same link within categories (see
@@ -50,11 +51,12 @@ A tibble with one row per model and the columns:
 
 ## Details
 
-A good model for coding reports few missing categories, misses few
-categories that are there, does not say yes to placebos, and its few
-wrong reports do not follow its expectations. A model whose wrong
-reports follow its expectations (`errors_follow_expectations` near 1, a
-large `extra_errors_when_expected`) fills in what is usual: on your full
+A good model for coding has few false presences (it rarely says an
+absent category is there) and few false absences (it rarely misses a
+category that is there), does not say yes to placebos, and its few
+errors do not follow its expectations. A model whose errors follow its
+expectations (`errors_follow_expectations` near 1, a large
+`extra_errors_when_expected`) fills in what is usual: on your full
 corpus, it will hide absence exactly where presence is expected.
 
 ## See also

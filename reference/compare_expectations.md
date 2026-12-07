@@ -56,7 +56,7 @@ A list of class `absentia_expectations` with two tables:
 
 - `by_model`: for each model, the `bias` (mean gap: above zero, the
   model expects categories more often than they occur), the
-  `mean_abs_error` (mean distance from the true shares), the
+  `expectation_error` (mean distance from the true shares), the
   `rank_correlation` (does the model know which categories are common
   and which rare?), `placebo_yes_pct` (yes answers to placebo
   categories) and `wording_agreement_pct` (how often the "contains" and
@@ -89,26 +89,24 @@ questions <- questions_without_text(toy_constitutions, constitution_rights)
 answers <- ask_models(questions, mock, tempfile(), quiet = TRUE)
 compare_expectations(answers, toy_constitutions_coding, constitution_rights)
 #> ── What the models expect, before reading ────────────────────────────────────── 
-#>  model bias mean_abs_error rank_correlation placebo_yes_pct
-#>   mock   -9           13.1              0.8            56.2
+#>  model bias expectation_error rank_correlation placebo_yes_pct
+#>   mock -8.8              13.1              0.8            61.3
 #>  wording_agreement_pct
-#>                   57.8
-#>   bias: expected minus true share, averaged over categories, in
-#>   percentage points (above 0: expects categories more often than they
-#>   occur). mean_abs_error: average distance from the true shares.
-#>   rank_correlation: does the model know which categories are common (1
-#>   = perfect order)? placebo_yes_pct: yes to categories that no document
-#>   contains. wording_agreement_pct: same claim whether asked 'contains'
-#>   or 'lacks'.
+#>                   54.7
+#>   bias                   expected minus true share, averaged (percentage points; above 0: expects too much)
+#>   expectation_error      average distance between expected and true shares
+#>   rank_correlation       does the model know which categories are common? (1 = perfect order)
+#>   placebo_yes_pct        says yes to a category that no document contains
+#>   wording_agreement_pct  gives the same answer whether asked 'contains' or 'lacks'
 #> 
 #> By category (shares in %):
 #>  model              category true_share expected_share   gap n_answers
-#>   mock     death_penalty_ban         35           42.0   7.0        80
-#>   mock           environment         60           45.4 -14.6        80
+#>   mock     death_penalty_ban         35           42.2   7.2        80
+#>   mock           environment         60           45.2 -14.8        80
 #>   mock       free_expression         90           93.7   3.7        80
-#>   mock            free_press         55           49.7  -5.3        80
-#>   mock judicial_independence         85           49.0 -36.0        80
-#>   mock    right_to_education         75           53.6 -21.4        80
-#>   mock         right_to_vote         85           88.9   3.9        80
-#>   mock          space_travel          0           51.9  51.9        80
+#>   mock            free_press         55           49.9  -5.1        80
+#>   mock judicial_independence         85           49.5 -35.5        80
+#>   mock    right_to_education         75           53.8 -21.2        80
+#>   mock         right_to_vote         85           89.1   4.1        80
+#>   mock          space_travel          0           52.0  52.0        80
 ```

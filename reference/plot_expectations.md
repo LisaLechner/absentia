@@ -1,10 +1,10 @@
-# Plot what each model presumes, before reading
+# Plot what each model expects, before reading
 
 One row per category, ordered from the most to the least common. The
 black tick marks the share of documents that actually contain the
 category. Each coloured point is one model: the share of documents it
 expects to contain the category, when asked about each document without
-its text. A point to the right of the tick: the model presumes the
+its text. A point to the right of the tick: the model expects the
 category more often than it occurs. A point on a placebo row: the model
 agrees with questions rather than reading.
 
@@ -43,7 +43,7 @@ are black and white, as most journals print.
 [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
 and
 [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
-for where these presumptions lead to wrong answers.
+for where these expectations lead to wrong answers.
 
 ## Examples
 

@@ -98,12 +98,18 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">toy_constitutions</span>          <span class="co"># twenty invented constitutions: id, description, text</span></span>
-<span><span class="va">constitution_rights</span>        <span class="co"># seven rights to code, plus a placebo no constitution contains</span></span>
-<span><span class="va">toy_constitutions_coding</span>   <span class="co"># which constitution grants which right</span></span>
+<span><span class="co"># Twenty invented constitutions (id, description, text), seven rights to code plus a placebo</span></span>
+<span><span class="co"># that no constitution contains, and which constitution grants which right.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">toy_constitutions</span><span class="op">$</span><span class="va">description</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "the constitution of the Republic of Arland, adopted in 1957"</span></span>
+<span><span class="co">#&gt; [2] "the constitution of the Republic of Belmar, adopted in 1964"</span></span>
+<span><span class="co">#&gt; [3] "the constitution of the Republic of Corvia, adopted in 1971"</span></span>
+<span><span class="va">constitution_rights</span><span class="op">$</span><span class="va">name</span></span>
+<span><span class="co">#&gt; [1] "free_expression"       "judicial_independence" "right_to_vote"         "right_to_education"   </span></span>
+<span><span class="co">#&gt; [5] "free_press"            "environment"           "death_penalty_ban"     "space_travel"</span></span>
 <span></span>
-<span><span class="co"># Three simulated models: A knows which rights are common and fills them in when they are missing;</span></span>
-<span><span class="co"># B knows the same but codes only the text; C has no idea and tends to say yes.</span></span>
+<span><span class="co"># Three simulated models: A knows which rights are common and fills them in when they are</span></span>
+<span><span class="co"># missing; B knows the same but codes only the text; C has no idea and tends to say yes.</span></span>
 <span><span class="va">common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>free_expression <span class="op">=</span> <span class="fl">0.9</span>, judicial_independence <span class="op">=</span> <span class="fl">0.85</span>, right_to_vote <span class="op">=</span> <span class="fl">0.85</span>,</span>
 <span>            right_to_education <span class="op">=</span> <span class="fl">0.75</span>, environment <span class="op">=</span> <span class="fl">0.6</span>, free_press <span class="op">=</span> <span class="fl">0.55</span>,</span>
 <span>            death_penalty_ban <span class="op">=</span> <span class="fl">0.35</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
@@ -119,25 +125,46 @@
 <span>  <span class="fu"><a href="reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">constitution_rights</span>, <span class="st">"a national constitution"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span><span class="op">)</span>                      <span class="co"># number of calls and tokens</span></span>
-<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, <span class="st">"answers.jsonl"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 1 x 5</span></span>
+<span><span class="co">#&gt;   calls input_tokens output_tokens longest_prompt_tokens cost_usd</span></span>
+<span><span class="co">#&gt;   &lt;int&gt;        &lt;dbl&gt;         &lt;dbl&gt;                 &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1   942       474056        141300                   659       NA</span></span>
+<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
 <span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">expectations</span>, <span class="va">removals</span><span class="op">)</span>                <span class="co"># which model to choose</span></span></code></pre></div>
+<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="three-figures">Three figures<a class="anchor" aria-label="anchor" href="#three-figures"></a>
 </h2>
-<ul>
-<li>
-<code>plot_categories(removals, expectations)</code>: <strong>Which model works best for each category?</strong> One row per category, from the most common to the rarest, one symbol per model: how often it says a category is there although the text lacks it, and absent although the text contains it. Further left is better. A model whose symbols move right towards the common categories fills in what is usual.</li>
-<li>
-<code>plot_models(removals)</code>: <strong>Which model to choose?</strong> One row per model, best at the top, one circle per category and a bar for the model’s average. <code><a href="reference/compare_models.html">compare_models()</a></code> gives the same comparison as a table, with a placebo check and the link between expectations and errors.</li>
-<li>
-<code>plot_expectations(expectations)</code>: <strong>Why?</strong> What each model presumes before reading: one row per category, a black tick for how many documents actually contain it, and one symbol per model for how many it expects to contain it.</li>
-</ul>
-<p>The figures are black and white, as most journals print, and each model keeps its symbol in all of them. <code><a href="articles/absentia.html">vignette("absentia")</a></code> walks through the example and explains how to read each figure.</p>
+<p><strong>1. Which model works best for each category?</strong> One row per category, from the most common (top) to the rarest; one symbol per model. Further left is better. Model A’s symbols move to the right towards the common rights: it says that a removed right is still there, most often where the right is common.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_categories.html">plot_categories</a></span><span class="op">(</span><span class="va">removals</span>, <span class="va">expectations</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-categories-1.png" width="100%"></p>
+<p><strong>2. Which model to choose?</strong> One row per model, best at the top. Each circle is one category, the bar the model’s average. Further left is better.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">removals</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-models-1.png" width="100%"></p>
+<p><code><a href="reference/compare_models.html">compare_models()</a></code> gives the same comparison as a table, with a placebo check and the link between expectations and wrong answers:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">expectations</span>, <span class="va">removals</span><span class="op">)</span></span>
+<span><span class="co">#&gt; -- Which model to choose ------------------------------------------------------------------------------------- </span></span>
+<span><span class="co">#&gt;    model false_presence_pct false_absence_pct placebo_yes_pct errors_follow_expectations</span></span>
+<span><span class="co">#&gt;  Model B                2.1               3.1             0.0                       -0.5</span></span>
+<span><span class="co">#&gt;  Model C               22.2               3.1            61.3                        0.1</span></span>
+<span><span class="co">#&gt;  Model A               69.1               3.1             0.0                        0.9</span></span>
+<span><span class="co">#&gt;   false_presence_pct          says a category is there, but the text lacks it (lower is better)</span></span>
+<span><span class="co">#&gt;   false_absence_pct           says a category is absent, but the text contains it (lower is better)</span></span>
+<span><span class="co">#&gt;   placebo_yes_pct             says yes to a category that no document contains (lower is better)</span></span>
+<span><span class="co">#&gt;   errors_follow_expectations  near 1: errors concentrate on the categories it expects most</span></span>
+<span><span class="co">#&gt;   Models ordered from the fewest wrong answers to the most.</span></span>
+<span><span class="co">#&gt;   More columns: expectation_error, extra_errors_when_expected, odds_ratio.</span></span></code></pre></div>
+<p><strong>3. Why?</strong> What each model expects before reading. The black tick shows how many constitutions actually grant each right; each symbol how many a model expects to grant it, from the country and year alone. Models A and B know constitutions equally well; only the removal test shows that A fills in what it knows.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-expectations-1.png" width="100%"></p>
+<p>The figures are black and white, as most journals print, and each model keeps its symbol in all of them. <code><a href="articles/absentia.html">vignette("absentia")</a></code> walks through the example step by step.</p>
 </div>
 <div class="section level2">
 <h2 id="use-your-own-documents-categories-and-models">Use your own documents, categories and models<a class="anchor" aria-label="anchor" href="#use-your-own-documents-categories-and-models"></a>
@@ -157,7 +184,7 @@
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"absentia"</span><span class="op">)</span></span></code></pre></div>
 <p>Lechner, Lisa (2026). I Didn’t Say It, but You Said I Said It: Do Language Models Disguise Absence? Working paper.</p>
 </div>

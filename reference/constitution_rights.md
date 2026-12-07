@@ -18,6 +18,10 @@ constitution_rights
 An `absentia_categories` tibble with 8 rows: `name`, `definition`,
 `heading`, `mention`, `placebo`.
 
+## Source
+
+Written for this package.
+
 ## See also
 
 [toy_constitutions](https://lisalechner.github.io/absentia/reference/toy_constitutions.md)

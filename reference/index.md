@@ -7,7 +7,7 @@
 - [`constitution_rights`](https://lisalechner.github.io/absentia/reference/constitution_rights.md)
   : Rights in national constitutions, ready to use
 - [`toy_constitutions`](https://lisalechner.github.io/absentia/reference/toy_constitutions.md)
-  : Six invented constitutions
+  : Twenty invented constitutions
 - [`toy_constitutions_coding`](https://lisalechner.github.io/absentia/reference/toy_constitutions_coding.md)
   : Which invented constitution grants which right
 - [`trade_provisions`](https://lisalechner.github.io/absentia/reference/trade_provisions.md)
@@ -57,7 +57,7 @@
 - [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
   : Compare the models: which one to choose?
 - [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-  : Plot what each model presumes, before reading
+  : Plot what each model expects, before reading
 - [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
   : Plot which model works best for each category
 - [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)

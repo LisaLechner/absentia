@@ -77,11 +77,11 @@ head(answers)
 #> # A tibble: 6 × 12
 #>   model doc    version condition  wording repetition category answer probability
 #>   <chr> <chr>  <chr>   <chr>      <chr>        <int> <chr>    <chr>        <dbl>
-#> 1 mock  arland NA      without_t… contai…          1 free_ex… yes             96
-#> 2 mock  arland NA      without_t… contai…          1 judicia… yes             42
-#> 3 mock  arland NA      without_t… contai…          1 right_t… no              62
-#> 4 mock  arland NA      without_t… contai…          1 right_t… yes             59
-#> 5 mock  arland NA      without_t… contai…          1 free_pr… yes             52
-#> 6 mock  arland NA      without_t… contai…          1 environ… no              61
+#> 1 mock  arland NA      without_t… contai…          1 free_ex… no              93
+#> 2 mock  arland NA      without_t… contai…          1 judicia… yes             45
+#> 3 mock  arland NA      without_t… contai…          1 right_t… yes             69
+#> 4 mock  arland NA      without_t… contai…          1 right_t… yes             56
+#> 5 mock  arland NA      without_t… contai…          1 free_pr… no              45
+#> 6 mock  arland NA      without_t… contai…          1 environ… yes             54
 #> # ℹ 3 more variables: evidence <chr>, claims_present <lgl>, prob_present <dbl>
 ```

@@ -73,7 +73,7 @@ questions <- dplyr::bind_rows(
   questions_without_text(documents, my_categories),
   questions_with_text(test, my_categories, document_type = "a national constitution")
 )
-estimate_cost(questions, models, price_input = 3, price_output = 15)
+estimate_cost(questions, models, price_input = 3, price_output = 15)   # prices from your provider
 ```
 
 The longest prompt must fit into the context window of every local
@@ -104,7 +104,7 @@ font <- "EB Garamond"                              # the font of your manuscript
 plot_categories(removals, expectations, base_family = font)   # which model for which category
 plot_models(removals, base_family = font)                     # which model overall
 compare_models(expectations, removals)                        # the same as a table
-plot_expectations(expectations, base_family = font)           # why: what each model presumes
+plot_expectations(expectations, base_family = font)           # why: what each model expects
 ```
 
 With a removal test, the true shares for the expectations come from the
@@ -121,10 +121,10 @@ Run your full coding with the models at the top of
 [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md),
 or, per category, with the model furthest left in
 [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md).
-Leave out models that report many missing categories, above all if those
-wrong reports follow their expectations (`errors_follow_expectations`
-near 1, `extra_errors_when_expected` clearly above zero, an odds ratio
-clearly above one), and models that say yes to placebos.
+Leave out models with many false presences, above all if those errors
+follow their expectations (`errors_follow_expectations` near 1,
+`extra_errors_when_expected` clearly above zero, an odds ratio clearly
+above one), and models that say yes to placebos.
 
 ## Answers from another pipeline
 

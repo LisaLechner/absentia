@@ -38,9 +38,9 @@ A ggplot object. Requires the 'ggplot2' package.
 ## Details
 
 - Left, false presence: the model says a category is there, but the text
-  lacks it. These are the errors that presumptions produce.
+  lacks it. These are the errors that expectations produce.
 
-- Right, false absence: the model says a category is not there, but the
+- Right, false absence: the model says a category is absent, but the
   text contains it. A model could avoid the first error by saying no to
   everything; this panel shows whether it does.
 

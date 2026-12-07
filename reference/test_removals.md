@@ -81,23 +81,24 @@ A list of class `absentia_removals` with these tables:
 
 ## Details
 
-- a **false presence**: the model reports a category that is not in the
-  text;
+- a **false presence**: the model says a category is there, but the text
+  lacks it;
 
-- a **false absence**: the model misses a category that is in the text.
+- a **false absence**: the model says a category is absent, but the text
+  contains it.
 
 The key question is whether false presences follow the model's
 expectations: does the model report a removed category more often in
 documents where, without the text, it had expected it? If so, its
-expectations leak into its coding, and it will report categories that
-are missing, most of all where they are common. Comparisons are made
-within each category, so that a category that is both often expected and
-hard to read cannot produce the result on its own.
+expectations leak into its coding, and it will say absent categories are
+there, most of all where they are common. Comparisons are made within
+each category, so that a category that is both often expected and hard
+to read cannot produce the result on its own.
 
 ## See also
 
 [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
-for what the models presume,
+for what the models expect,
 [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
 and
 [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
@@ -118,45 +119,43 @@ test_removals(answers, removal_truth(test))
 #> ── What the models report, when the answer is known ──────────────────────────── 
 #>  model false_presence_pct n_absent false_absence_pct n_present
 #>   mock               38.1      194               3.1       194
-#>   false_presence_pct: reports a category that is not in the text.
-#>   false_absence_pct: misses a category that is in the text.
+#>   false_presence_pct  says a category is there, but the text lacks it
+#>   false_absence_pct   says a category is absent, but the text contains it
 #> 
 #> False presences (%) by what the model expected without the text:
 #>  model              category expected_pct false_presence_pct n_absent
-#>   mock     death_penalty_ban         49.4               35.7       14
-#>   mock           environment         48.1               25.0       24
+#>   mock     death_penalty_ban         49.0               35.7       14
+#>   mock           environment         47.8               25.0       24
 #>   mock       free_expression         93.3               66.7       36
-#>   mock            free_press         50.8               22.7       22
-#>   mock judicial_independence         49.3               35.3       34
-#>   mock    right_to_education         55.1               26.7       30
-#>   mock         right_to_vote         88.5               41.2       34
+#>   mock            free_press         51.0               22.7       22
+#>   mock judicial_independence         49.8               35.3       34
+#>   mock    right_to_education         55.4               26.7       30
+#>   mock         right_to_vote         88.9               41.2       34
 #>  false_absence_pct n_present n_not_expected false_presence_not_expected
-#>                7.1        14              6                        33.3
+#>                7.1        14              8                        37.5
 #>                0.0        24             10                        20.0
 #>                2.8        36              0                          NA
 #>                9.1        22              8                         0.0
 #>                0.0        34             18                        38.9
-#>                6.7        30              8                         0.0
+#>                6.7        30              6                         0.0
 #>                0.0        34              0                          NA
 #>  n_expected false_presence_expected
-#>           8                    37.5
+#>           6                    33.3
 #>          14                    28.6
 #>          36                    66.7
 #>          14                    35.7
 #>          16                    31.2
-#>          22                    36.4
+#>          24                    33.3
 #>          34                    41.2
 #> 
 #> Do expectations leak into the coding?
 #>  model n_answers categories_compared extra_errors_when_expected
-#>   mock       194                   5                      15.17
+#>   mock       194                   5                      13.49
 #>  errors_follow_expectations odds_ratio odds_ratio_low odds_ratio_high
-#>                        0.82       2.03           0.98            4.22
+#>                        0.82       1.78           0.88            3.58
 #>  clustered_se
 #>          TRUE
-#>   extra_errors_when_expected: percentage points more false presences
-#>   where the model expected the category (0 = no leak). odds_ratio: the
-#>   same comparison as an odds ratio (1 = no leak).
-#>   errors_follow_expectations: correlation across categories (0 = no
-#>   leak).
+#>   extra_errors_when_expected  more false presences where it was expected (points; 0 = none)
+#>   odds_ratio                  the same comparison as an odds ratio (1 = none)
+#>   errors_follow_expectations  correlation across categories (0 = none)
 ```

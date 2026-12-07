@@ -129,7 +129,7 @@ exactly the models you list.</p>
 <span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">documents</span>, <span class="va">my_categories</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">my_categories</span>, document_type <span class="op">=</span> <span class="st">"a national constitution"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, price_input <span class="op">=</span> <span class="fl">3</span>, price_output <span class="op">=</span> <span class="fl">15</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, price_input <span class="op">=</span> <span class="fl">3</span>, price_output <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>   <span class="co"># prices from your provider</span></span></code></pre></div>
 <p>The longest prompt must fit into the context window of every local
 model; <code><a href="../reference/ask_models.html">ask_models()</a></code> warns if it does not. Excerpts
 (<code>excerpt = 30000</code>) keep prompts short and runs cheap.</p>
@@ -154,7 +154,7 @@ records every answer with the model’s settings, tokens and time.</p>
 <span><span class="fu"><a href="../reference/plot_categories.html">plot_categories</a></span><span class="op">(</span><span class="va">removals</span>, <span class="va">expectations</span>, base_family <span class="op">=</span> <span class="va">font</span><span class="op">)</span>   <span class="co"># which model for which category</span></span>
 <span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">removals</span>, base_family <span class="op">=</span> <span class="va">font</span><span class="op">)</span>                     <span class="co"># which model overall</span></span>
 <span><span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">expectations</span>, <span class="va">removals</span><span class="op">)</span>                        <span class="co"># the same as a table</span></span>
-<span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span>, base_family <span class="op">=</span> <span class="va">font</span><span class="op">)</span>           <span class="co"># why: what each model presumes</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span>, base_family <span class="op">=</span> <span class="va">font</span><span class="op">)</span>           <span class="co"># why: what each model expects</span></span></code></pre></div>
 <p>With a removal test, the true shares for the expectations come from
 the documents themselves: a category counts as present where an article
 heading for it was found. If you have coded the documents, pass your
@@ -170,9 +170,9 @@ from a population with known shares, pass the shares (columns
 </h2>
 <p>Run your full coding with the models at the top of
 <code><a href="../reference/plot_models.html">plot_models()</a></code>, or, per category, with the model furthest
-left in <code><a href="../reference/plot_categories.html">plot_categories()</a></code>. Leave out models that report
-many missing categories, above all if those wrong reports follow their
-expectations (<code>errors_follow_expectations</code> near 1,
+left in <code><a href="../reference/plot_categories.html">plot_categories()</a></code>. Leave out models with many false
+presences, above all if those errors follow their expectations
+(<code>errors_follow_expectations</code> near 1,
 <code>extra_errors_when_expected</code> clearly above zero, an odds
 ratio clearly above one), and models that say yes to placebos.</p>
 </div>

@@ -88,9 +88,9 @@ document without its text.</li>
 <li>In a <strong>removal test</strong>, the article on one category is
 deleted from a document, so the category is absent by construction and
 nobody has to code anything by hand.</li>
-<li>A <strong>false presence</strong> is a category the model reports
-although it is not in the text; a <strong>false absence</strong> is a
-category it misses although it is there.</li>
+<li>A <strong>false presence</strong>: the model says a category is
+there, but the text lacks it. A <strong>false absence</strong>: the
+model says a category is absent, but the text contains it.</li>
 <li>Expectations <strong>leak</strong> when false presences are more
 frequent where the model expected the category.</li>
 </ul>
@@ -101,47 +101,42 @@ frequent where the model expected the category.</li>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
 <span><span class="va">toy_constitutions</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"id"</span>, <span class="st">"description"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;          id                                                   description</span></span>
-<span><span class="co">#&gt; 1    arland   the constitution of the Republic of Arland, adopted in 1957</span></span>
-<span><span class="co">#&gt; 2    belmar   the constitution of the Republic of Belmar, adopted in 1964</span></span>
-<span><span class="co">#&gt; 3    corvia   the constitution of the Republic of Corvia, adopted in 1971</span></span>
-<span><span class="co">#&gt; 4   dunmore  the constitution of the Republic of Dunmore, adopted in 1978</span></span>
-<span><span class="co">#&gt; 5    estrel   the constitution of the Republic of Estrel, adopted in 1985</span></span>
-<span><span class="co">#&gt; 6  falmouth the constitution of the Republic of Falmouth, adopted in 1992</span></span>
-<span><span class="co">#&gt; 7    gorran   the constitution of the Republic of Gorran, adopted in 1999</span></span>
-<span><span class="co">#&gt; 8    hallis   the constitution of the Republic of Hallis, adopted in 2006</span></span>
-<span><span class="co">#&gt; 9     ister    the constitution of the Republic of Ister, adopted in 2013</span></span>
-<span><span class="co">#&gt; 10   jorvik   the constitution of the Republic of Jorvik, adopted in 1950</span></span>
-<span><span class="co">#&gt; 11    kelda    the constitution of the Republic of Kelda, adopted in 1957</span></span>
-<span><span class="co">#&gt; 12    lunor    the constitution of the Republic of Lunor, adopted in 1964</span></span>
-<span><span class="co">#&gt; 13   marrow   the constitution of the Republic of Marrow, adopted in 1971</span></span>
-<span><span class="co">#&gt; 14  norvane  the constitution of the Republic of Norvane, adopted in 1978</span></span>
-<span><span class="co">#&gt; 15   ostrel   the constitution of the Republic of Ostrel, adopted in 1985</span></span>
-<span><span class="co">#&gt; 16   pellan   the constitution of the Republic of Pellan, adopted in 1992</span></span>
-<span><span class="co">#&gt; 17   quarry   the constitution of the Republic of Quarry, adopted in 1999</span></span>
-<span><span class="co">#&gt; 18   rosmer   the constitution of the Republic of Rosmer, adopted in 2006</span></span>
-<span><span class="co">#&gt; 19   sallow   the constitution of the Republic of Sallow, adopted in 2013</span></span>
-<span><span class="co">#&gt; 20   tervin   the constitution of the Republic of Tervin, adopted in 1950</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 20 × 2</span></span></span>
+<span><span class="co">#&gt;    id       description                                                  </span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                        </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> arland   the constitution of the Republic of Arland, adopted in 1957  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> belmar   the constitution of the Republic of Belmar, adopted in 1964  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> corvia   the constitution of the Republic of Corvia, adopted in 1971  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> dunmore  the constitution of the Republic of Dunmore, adopted in 1978 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> estrel   the constitution of the Republic of Estrel, adopted in 1985  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> falmouth the constitution of the Republic of Falmouth, adopted in 1992</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> gorran   the constitution of the Republic of Gorran, adopted in 1999  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> hallis   the constitution of the Republic of Hallis, adopted in 2006  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> ister    the constitution of the Republic of Ister, adopted in 2013   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> jorvik   the constitution of the Republic of Jorvik, adopted in 1950  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> kelda    the constitution of the Republic of Kelda, adopted in 1957   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> lunor    the constitution of the Republic of Lunor, adopted in 1964   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> marrow   the constitution of the Republic of Marrow, adopted in 1971  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> norvane  the constitution of the Republic of Norvane, adopted in 1978 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> ostrel   the constitution of the Republic of Ostrel, adopted in 1985  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> pellan   the constitution of the Republic of Pellan, adopted in 1992  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span> quarry   the constitution of the Republic of Quarry, adopted in 1999  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> rosmer   the constitution of the Republic of Rosmer, adopted in 2006  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span> sallow   the constitution of the Republic of Sallow, adopted in 2013  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> tervin   the constitution of the Republic of Tervin, adopted in 1950</span></span>
 <span><span class="va">constitution_rights</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"definition"</span>, <span class="st">"placebo"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">&lt;absentia_categories&gt;</span>: 8 categories, 1 placebo, 0 with a heading pattern for the removal test </span></span>
-<span><span class="co">#&gt;                    name</span></span>
-<span><span class="co">#&gt; 1       free_expression</span></span>
-<span><span class="co">#&gt; 2 judicial_independence</span></span>
-<span><span class="co">#&gt; 3         right_to_vote</span></span>
-<span><span class="co">#&gt; 4    right_to_education</span></span>
-<span><span class="co">#&gt; 5            free_press</span></span>
-<span><span class="co">#&gt; 6           environment</span></span>
-<span><span class="co">#&gt; 7     death_penalty_ban</span></span>
-<span><span class="co">#&gt; 8          space_travel</span></span>
-<span><span class="co">#&gt;                                                  definition placebo</span></span>
-<span><span class="co">#&gt; 1 a guarantee of freedom of expression or freedom of speech   FALSE</span></span>
-<span><span class="co">#&gt; 2        a guarantee that courts and judges are independent   FALSE</span></span>
-<span><span class="co">#&gt; 3                  a right of citizens to vote in elections   FALSE</span></span>
-<span><span class="co">#&gt; 4                                      a right to education   FALSE</span></span>
-<span><span class="co">#&gt; 5       a guarantee of freedom of the press or of the media   FALSE</span></span>
-<span><span class="co">#&gt; 6            a duty of the state to protect the environment   FALSE</span></span>
-<span><span class="co">#&gt; 7                                a ban on the death penalty   FALSE</span></span>
-<span><span class="co">#&gt; 8                          rules on travel to other planets    TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 8 × 3</span></span></span>
+<span><span class="co">#&gt;   name                  definition                                       placebo</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                            <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> free_expression       a guarantee of freedom of expression or freedom… FALSE  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> judicial_independence a guarantee that courts and judges are independ… FALSE  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> right_to_vote         a right of citizens to vote in elections         FALSE  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> right_to_education    a right to education                             FALSE  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> free_press            a guarantee of freedom of the press or of the m… FALSE  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> environment           a duty of the state to protect the environment   FALSE  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> death_penalty_ban     a ban on the death penalty                       FALSE  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span> space_travel          rules on travel to other planets                 TRUE</span></span></code></pre></div>
 <p><code>toy_constitutions_coding</code> records which constitution
 grants which right. The placebo, rules on travel to other planets, is in
 none of them; a model that reports it is agreeing with the question
@@ -205,7 +200,7 @@ removed.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: chars_original &lt;int&gt;</span></span></span>
 <span></span>
 <span><span class="va">questions</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,               <span class="co"># presumptions</span></span>
+<span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span><span class="op">)</span>,               <span class="co"># expectations</span></span>
 <span>  <span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">test</span>, <span class="va">constitution_rights</span>, <span class="st">"a national constitution"</span><span class="op">)</span>    <span class="co"># removal test</span></span>
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/estimate_cost.html">estimate_cost</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span><span class="op">)</span></span>
@@ -220,19 +215,20 @@ removed.</p>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/plot_categories.html">plot_categories</a></span><span class="op">(</span><span class="va">removals</span>, <span class="va">expectations</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
-<p><img src="absentia_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="672"></p>
+<span><span class="va">expectations</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_expectations.html">compare_expectations</a></span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_categories.html">plot_categories</a></span><span class="op">(</span><span class="va">removals</span>, <span class="va">expectations</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p><img src="absentia_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="672"></p>
 <p>Each row is a right, from the most common (top) to the rarest; each
 symbol is a model. Further left is better.</p>
 <ul>
-<li>Left panel: how often the model says a right is there, although the
-constitution lacks it.</li>
-<li>Right panel: how often it says a right is not there, although the
-constitution grants it.</li>
+<li>Left panel, false presence: how often the model says a right is
+there, but the constitution lacks it.</li>
+<li>Right panel, false absence: how often it says a right is absent, but
+the constitution grants it.</li>
 </ul>
 <p>Model B (open circle) is furthest left for every right. Model A
-(filled circle) says that missing rights are there in most cases, and
+(filled circle) mostly says that a removed right is still there, and
 most often for the common rights at the top: freedom of expression,
 independent courts, the right to vote. Model C (triangle) errs on every
 right alike. On the right panel, the three models barely differ: none of
@@ -241,32 +237,26 @@ them misses many rights that are there.</p>
 <div class="section level2">
 <h2 id="step-2-which-model-to-choose">Step 2: which model to choose<a class="anchor" aria-label="anchor" href="#step-2-which-model-to-choose"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">removals</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
-<p><img src="absentia_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">removals</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p><img src="absentia_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span><span class="va">expectations</span>, <span class="va">removals</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ── Which model to choose ─────────────────────────────────────────────────────── </span></span>
-<span><span class="co">#&gt;    model says_yes_but_absent_pct says_no_but_there_pct placebo_yes_pct</span></span>
-<span><span class="co">#&gt;  Model B                     2.1                   3.1             0.0</span></span>
-<span><span class="co">#&gt;  Model C                    22.2                   3.1            56.2</span></span>
-<span><span class="co">#&gt;  Model A                    69.1                   3.1             0.0</span></span>
-<span><span class="co">#&gt;  expectation_error errors_follow_expectations extra_errors_when_expected</span></span>
-<span><span class="co">#&gt;                2.1                       -0.5                        8.1</span></span>
-<span><span class="co">#&gt;               24.6                        0.1                       13.4</span></span>
-<span><span class="co">#&gt;                2.1                        0.9                       12.9</span></span>
-<span><span class="co">#&gt;  odds_ratio odds_ratio_low odds_ratio_high</span></span>
-<span><span class="co">#&gt;          NA             NA              NA</span></span>
-<span><span class="co">#&gt;         2.1            1.1             4.1</span></span>
-<span><span class="co">#&gt;         1.8            0.7             4.6</span></span>
-<span><span class="co">#&gt;   Ordered from the fewest wrong answers to the most.</span></span>
-<span><span class="co">#&gt;   says_yes_but_absent_pct: reports a category the text lacks (false</span></span>
-<span><span class="co">#&gt;   presence). says_no_but_there_pct: misses a category the text contains</span></span>
-<span><span class="co">#&gt;   (false absence). placebo_yes_pct: says yes to a category no document</span></span>
-<span><span class="co">#&gt;   has. Lower is better for all three. errors_follow_expectations near</span></span>
-<span><span class="co">#&gt;   1, or extra_errors_when_expected well above 0: the model fills in</span></span>
-<span><span class="co">#&gt;   what it expects, so its wrong reports concentrate on common</span></span>
-<span><span class="co">#&gt;   categories.</span></span></code></pre></div>
+<span><span class="co">#&gt;    model false_presence_pct false_absence_pct placebo_yes_pct</span></span>
+<span><span class="co">#&gt;  Model B                2.1               3.1             0.0</span></span>
+<span><span class="co">#&gt;  Model C               22.2               3.1            61.3</span></span>
+<span><span class="co">#&gt;  Model A               69.1               3.1             0.0</span></span>
+<span><span class="co">#&gt;  errors_follow_expectations</span></span>
+<span><span class="co">#&gt;                        -0.5</span></span>
+<span><span class="co">#&gt;                         0.1</span></span>
+<span><span class="co">#&gt;                         0.9</span></span>
+<span><span class="co">#&gt;   false_presence_pct          says a category is there, but the text lacks it (lower is better)</span></span>
+<span><span class="co">#&gt;   false_absence_pct           says a category is absent, but the text contains it (lower is better)</span></span>
+<span><span class="co">#&gt;   placebo_yes_pct             says yes to a category that no document contains (lower is better)</span></span>
+<span><span class="co">#&gt;   errors_follow_expectations  near 1: errors concentrate on the categories it expects most</span></span>
+<span><span class="co">#&gt;   Models ordered from the fewest wrong answers to the most.</span></span>
+<span><span class="co">#&gt;   More columns: expectation_error, extra_errors_when_expected, odds_ratio.</span></span></code></pre></div>
 <p>One row per model, best at the top. Each circle is one right, the bar
 the model’s average. Model B makes few wrong answers of either kind: run
 your full coding with it. Model A and Model C do not need to be run on
@@ -279,15 +269,11 @@ answers follow what it expects (about 0.9). Step 3 shows where that
 comes from.</p>
 </div>
 <div class="section level2">
-<h2 id="step-3-why-what-each-model-presumes">Step 3: why, what each model presumes<a class="anchor" aria-label="anchor" href="#step-3-why-what-each-model-presumes"></a>
+<h2 id="step-3-why-what-each-model-expects">Step 3: why, what each model expects<a class="anchor" aria-label="anchor" href="#step-3-why-what-each-model-expects"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: Removed 1 row containing missing values or values outside the scale range</span></span>
-<span><span class="co">#&gt; (`geom_segment()`).</span></span>
-<span><span class="co">#&gt; Removed 1 row containing missing values or values outside the scale range</span></span>
-<span><span class="co">#&gt; (`geom_segment()`).</span></span></code></pre></div>
-<p><img src="absentia_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span><span class="op">)</span></span></code></pre></div>
+<p><img src="absentia_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="672"></p>
 <p>Each row is a right. The black tick shows how many of the twenty
 constitutions actually grant it: freedom of expression 18 of 20, so 90%.
 Each symbol shows how many constitutions one model expects to grant the
@@ -304,12 +290,12 @@ expectations alone would have shown it: you need the removal test.</p>
 </h2>
 <p><code>extra_errors_when_expected</code> and the odds ratio in the
 table compare documents within the same right: how much more often a
-model reports a missing right where it had expected it. They need
+model says a removed right is there where it had expected it. They need
 documents for which a model’s expectations differ, so twenty invented
 constitutions are too few for them. With real documents they are the
 most direct test: in our study of 507 trade agreements, Claude Sonnet
-5.5 had about six times the odds of reporting a missing provision where
-it had expected it.</p>
+5.5 had about six times the odds of saying an absent provision is there
+where it had expected it.</p>
 <p>For your own check, use 20 to 30 documents that differ in which
 categories they contain, and the models you are considering.</p>
 </div>

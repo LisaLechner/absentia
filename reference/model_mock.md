@@ -30,8 +30,9 @@ model_mock(categories, beliefs, leak = 0.5, seed = 1, label = "mock")
 
 - seed:
 
-  Random seed. The mock leaves the random seed of your session
-  unchanged.
+  Random seed. The mock draws its random numbers with
+  [`withr::with_seed()`](https://withr.r-lib.org/reference/with_seed.html),
+  so the random seed of your session stays unchanged.
 
 - label:
 

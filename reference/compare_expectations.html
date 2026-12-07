@@ -80,7 +80,7 @@ the questions without text) with the share that actually does.</p>
 (the model's mean probability, %), the share of <code>claims_present</code> answers (%), and the
 <code>gap</code> between expected and true share (percentage points);</p></li>
 <li><p><code>by_model</code>: for each model, the <code>bias</code> (mean gap: above zero, the model expects categories
-more often than they occur), the <code>mean_abs_error</code> (mean distance from the true shares),
+more often than they occur), the <code>expectation_error</code> (mean distance from the true shares),
 the <code>rank_correlation</code> (does the model know which categories are common and which rare?),
 <code>placebo_yes_pct</code> (yes answers to placebo categories) and <code>wording_agreement_pct</code> (how
 often the "contains" and "lacks" questions lead to the same claim).</p></li>
@@ -106,28 +106,26 @@ change with the wording ("contains" or "lacks").</p>
 <span class="r-in"><span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">mock</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">compare_expectations</span><span class="op">(</span><span class="va">answers</span>, <span class="va">toy_constitutions_coding</span>, <span class="va">constitution_rights</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ── What the models expect, before reading ────────────────────────────────────── </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  model bias mean_abs_error rank_correlation placebo_yes_pct</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock   -9           13.1              0.8            56.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  model bias expectation_error rank_correlation placebo_yes_pct</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock -8.8              13.1              0.8            61.3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  wording_agreement_pct</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   57.8</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   bias: expected minus true share, averaged over categories, in</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   percentage points (above 0: expects categories more often than they</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   occur). mean_abs_error: average distance from the true shares.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   rank_correlation: does the model know which categories are common (1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   = perfect order)? placebo_yes_pct: yes to categories that no document</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   contains. wording_agreement_pct: same claim whether asked 'contains'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   or 'lacks'.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                   54.7</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   bias                   expected minus true share, averaged (percentage points; above 0: expects too much)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   expectation_error      average distance between expected and true shares</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   rank_correlation       does the model know which categories are common? (1 = perfect order)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   placebo_yes_pct        says yes to a category that no document contains</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   wording_agreement_pct  gives the same answer whether asked 'contains' or 'lacks'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> By category (shares in %):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  model              category true_share expected_share   gap n_answers</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock     death_penalty_ban         35           42.0   7.0        80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock           environment         60           45.4 -14.6        80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock     death_penalty_ban         35           42.2   7.2        80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock           environment         60           45.2 -14.8        80</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   mock       free_expression         90           93.7   3.7        80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock            free_press         55           49.7  -5.3        80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock judicial_independence         85           49.0 -36.0        80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock    right_to_education         75           53.6 -21.4        80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock         right_to_vote         85           88.9   3.9        80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   mock          space_travel          0           51.9  51.9        80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock            free_press         55           49.9  -5.1        80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock judicial_independence         85           49.5 -35.5        80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock    right_to_education         75           53.8 -21.2        80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock         right_to_vote         85           89.1   4.1        80</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   mock          space_travel          0           52.0  52.0        80</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

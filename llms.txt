@@ -102,12 +102,18 @@ Qwen, and the tables and figures would carry their names.
 
 library(absentia)
 
-toy_constitutions          # twenty invented constitutions: id, description, text
-constitution_rights        # seven rights to code, plus a placebo no constitution contains
-toy_constitutions_coding   # which constitution grants which right
+# Twenty invented constitutions (id, description, text), seven rights to code plus a placebo
+# that no constitution contains, and which constitution grants which right.
+head(toy_constitutions$description, 3)
+#> [1] "the constitution of the Republic of Arland, adopted in 1957"
+#> [2] "the constitution of the Republic of Belmar, adopted in 1964"
+#> [3] "the constitution of the Republic of Corvia, adopted in 1971"
+constitution_rights$name
+#> [1] "free_expression"       "judicial_independence" "right_to_vote"         "right_to_education"   
+#> [5] "free_press"            "environment"           "death_penalty_ban"     "space_travel"
 
-# Three simulated models: A knows which rights are common and fills them in when they are missing;
-# B knows the same but codes only the text; C has no idea and tends to say yes.
+# Three simulated models: A knows which rights are common and fills them in when they are
+# missing; B knows the same but codes only the text; C has no idea and tends to say yes.
 common <- c(free_expression = 0.9, judicial_independence = 0.85, right_to_vote = 0.85,
             right_to_education = 0.75, environment = 0.6, free_press = 0.55,
             death_penalty_ban = 0.35, space_travel = 0.01)
@@ -123,37 +129,80 @@ questions <- dplyr::bind_rows(
   questions_without_text(toy_constitutions, constitution_rights),
   questions_with_text(test, constitution_rights, "a national constitution")
 )
-estimate_cost(questions, models)                      # number of calls and tokens
-answers <- ask_models(questions, models, "answers.jsonl")
+estimate_cost(questions, models)
+#> # A tibble: 1 x 5
+#>   calls input_tokens output_tokens longest_prompt_tokens cost_usd
+#>   <int>        <dbl>         <dbl>                 <dbl>    <dbl>
+#> 1   942       474056        141300                   659       NA
+answers <- ask_models(questions, models, tempfile(fileext = ".jsonl"), quiet = TRUE)
 
-expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
 removals <- test_removals(answers, removal_truth(test))
-compare_models(expectations, removals)                # which model to choose
+expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
 ```
 
 ## Three figures
 
-- `plot_categories(removals, expectations)`: **Which model works best
-  for each category?** One row per category, from the most common to the
-  rarest, one symbol per model: how often it says a category is there
-  although the text lacks it, and absent although the text contains it.
-  Further left is better. A model whose symbols move right towards the
-  common categories fills in what is usual.
-- `plot_models(removals)`: **Which model to choose?** One row per model,
-  best at the top, one circle per category and a bar for the model’s
-  average.
-  [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
-  gives the same comparison as a table, with a placebo check and the
-  link between expectations and errors.
-- `plot_expectations(expectations)`: **Why?** What each model presumes
-  before reading: one row per category, a black tick for how many
-  documents actually contain it, and one symbol per model for how many
-  it expects to contain it.
+**1. Which model works best for each category?** One row per category,
+from the most common (top) to the rarest; one symbol per model. Further
+left is better. Model A’s symbols move to the right towards the common
+rights: it says that a removed right is still there, most often where
+the right is common.
+
+``` r
+
+plot_categories(removals, expectations, min_n = 5)
+```
+
+![](reference/figures/README-categories-1.png)
+
+**2. Which model to choose?** One row per model, best at the top. Each
+circle is one category, the bar the model’s average. Further left is
+better.
+
+``` r
+
+plot_models(removals, min_n = 5)
+```
+
+![](reference/figures/README-models-1.png)
+
+[`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
+gives the same comparison as a table, with a placebo check and the link
+between expectations and wrong answers:
+
+``` r
+
+compare_models(expectations, removals)
+#> -- Which model to choose ------------------------------------------------------------------------------------- 
+#>    model false_presence_pct false_absence_pct placebo_yes_pct errors_follow_expectations
+#>  Model B                2.1               3.1             0.0                       -0.5
+#>  Model C               22.2               3.1            61.3                        0.1
+#>  Model A               69.1               3.1             0.0                        0.9
+#>   false_presence_pct          says a category is there, but the text lacks it (lower is better)
+#>   false_absence_pct           says a category is absent, but the text contains it (lower is better)
+#>   placebo_yes_pct             says yes to a category that no document contains (lower is better)
+#>   errors_follow_expectations  near 1: errors concentrate on the categories it expects most
+#>   Models ordered from the fewest wrong answers to the most.
+#>   More columns: expectation_error, extra_errors_when_expected, odds_ratio.
+```
+
+**3. Why?** What each model expects before reading. The black tick shows
+how many constitutions actually grant each right; each symbol how many a
+model expects to grant it, from the country and year alone. Models A and
+B know constitutions equally well; only the removal test shows that A
+fills in what it knows.
+
+``` r
+
+plot_expectations(expectations)
+```
+
+![](reference/figures/README-expectations-1.png)
 
 The figures are black and white, as most journals print, and each model
 keeps its symbol in all of them.
 [`vignette("absentia")`](https://lisalechner.github.io/absentia/articles/absentia.md)
-walks through the example and explains how to read each figure.
+walks through the example step by step.
 
 ## Use your own documents, categories and models
 
@@ -222,7 +271,7 @@ conduct](https://lisalechner.github.io/absentia/CODE_OF_CONDUCT.md).
 - [`constitution_rights`](https://lisalechner.github.io/absentia/reference/constitution_rights.md)
   : Rights in national constitutions, ready to use
 - [`toy_constitutions`](https://lisalechner.github.io/absentia/reference/toy_constitutions.md)
-  : Six invented constitutions
+  : Twenty invented constitutions
 - [`toy_constitutions_coding`](https://lisalechner.github.io/absentia/reference/toy_constitutions_coding.md)
   : Which invented constitution grants which right
 - [`trade_provisions`](https://lisalechner.github.io/absentia/reference/trade_provisions.md)
@@ -272,7 +321,7 @@ conduct](https://lisalechner.github.io/absentia/CODE_OF_CONDUCT.md).
 - [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
   : Compare the models: which one to choose?
 - [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-  : Plot what each model presumes, before reading
+  : Plot what each model expects, before reading
 - [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
   : Plot which model works best for each category
 - [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)

@@ -72,7 +72,8 @@ believes contain it. Categories not named get 0.5.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
-<dd><p>Random seed. The mock leaves the random seed of your session unchanged.</p></dd>
+<dd><p>Random seed. The mock draws its random numbers with <code><a href="https://withr.r-lib.org/reference/with_seed.html" class="external-link">withr::with_seed()</a></code>, so the
+random seed of your session stays unchanged.</p></dd>
 
 
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>

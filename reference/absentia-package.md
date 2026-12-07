@@ -16,19 +16,20 @@ evidence and leave out those whose expectations leak into their coding.
 
 - **Expectation**: how likely a model thinks a category is in a
   document, judged from a short description of the document, without its
-  text.
+  text. When expectations rather than the text decide a model's answer,
+  the model presumes what documents of this kind usually contain.
 
 - **Removal test**: documents in which the article on one category has
   been deleted, so the category is absent by construction and no hand
   coding is needed.
 
-- **False presence**: the model reports a category that is not in the
-  text. **False absence**: the model misses a category that is in the
-  text.
+- **False presence**: the model says a category is there, but the text
+  lacks it. **False absence**: the model says a category is absent, but
+  the text contains it.
 
 - **Leak**: false presences are more frequent where the model expected
-  the category. A model whose expectations leak reports missing
-  categories most often where they are common.
+  the category. A model whose expectations leak says absent categories
+  are there, most often where they are common.
 
 ## Workflow
 
@@ -69,7 +70,7 @@ evidence and leave out those whose expectations leak into their coding.
     [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
     and
     [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-    show what each model presumes, which is where its wrong answers come
+    show what each model expects, which is where its wrong answers come
     from.
 
 ## See also
