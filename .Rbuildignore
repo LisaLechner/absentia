@@ -13,4 +13,3 @@
 ^codecov\.yml$
 ^cran-comments\.md$
 ^CRAN-SUBMISSION$
-^\.DS_Store$

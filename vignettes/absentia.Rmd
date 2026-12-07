@@ -163,4 +163,5 @@ agreements, Claude Sonnet 5.5 had about six times the odds of saying an absent p
 it had expected it.
 
 For your own check, use 20 to 30 documents that differ in which categories they contain, and the
-models you are considering.
+models you are considering. `vignette("setup")` shows how to set up the models, and
+`vignette("own-models")` walks through a full run.

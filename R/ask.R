@@ -5,6 +5,10 @@
 #' system prompt, the tokens used, the time and the package version: the file is the full record
 #' of your run.
 #'
+#' Each model first gets a single call. If that call fails, because of a missing API key, a
+#' wrong model name or a server that is not running, `ask_models()` stops with the error before
+#' any further calls are made.
+#'
 #' If a run stops, because a laptop went to sleep or a server did not answer, call
 #' `ask_models()` again with the same file. Calls that already have an answer are skipped, and
 #' calls that failed are tried again.
@@ -51,11 +55,32 @@ ask_models <- function(questions, models, file, workers = 1, quiet = FALSE) {
     return(invisible(read_answers(file)))
   }
 
+  # One call per model first: a missing key, a wrong model name or a server that is not running
+  # shows up after one call, not after hundreds.
+  first <- which(!duplicated(pending$model_row))
+  first_lines <- vapply(first, function(row) {
+    answer_line(questions[pending$question_row[row], ], models[[pending$model_row[row]]])
+  }, "")
+  first_responses <- vapply(first_lines, function(line) {
+    jsonlite::fromJSON(line, simplifyVector = FALSE)$response
+  }, "", USE.NAMES = FALSE)
+  failed <- is_error(first_responses)
+  if (any(failed)) {
+    labels <- vapply(models[pending$model_row[first[failed]]], function(model) model$label, "")
+    cli::cli_abort(c(
+      "The first call to {.val {labels}} failed, so no further calls were made.",
+      problem_bullets(labels, error_text(first_responses[failed])),
+      i = "Fix this, or leave the model out, and run {.fn ask_models} again."
+    ))
+  }
+  cat(first_lines, file = file, sep = "\n", append = TRUE)
+  pending <- pending[-first, ]
+
   one_call <- function(row) {
     answer_line(questions[pending$question_row[row], ], models[[pending$model_row[row]]])
   }
   batches <- split(seq_len(nrow(pending)), ceiling(seq_len(nrow(pending)) / (workers * 4)))
-  if (!quiet) cli::cli_progress_bar("Asking", total = nrow(pending))
+  if (!quiet && nrow(pending)) cli::cli_progress_bar("Asking", total = nrow(pending))
   for (batch in batches) {
     lines <- if (workers > 1) {
       unlist(parallel::mclapply(batch, one_call, mc.cores = workers))
@@ -199,12 +224,7 @@ pending_calls <- function(questions, models, file) {
 answer_line <- function(question, model) {
   system <- system_prompt(question$prompt)
   started <- Sys.time()
-  reply <- tryCatch(
-    model$call(system, question$prompt),
-    error = function(e) {
-      model_reply(text = paste("__ERROR__", conditionMessage(e)), finish = "error")
-    }
-  )
+  reply <- call_model(model, system, question$prompt)
   if (!nzchar(reply$text)) reply$text <- "__ERROR__ empty answer"
   record <- list(
     key = paste(model$label, question$question_id, sep = "|"),
@@ -228,6 +248,28 @@ answer_line <- function(question, model) {
   as.character(jsonlite::toJSON(record, auto_unbox = TRUE, null = "null", na = "null"))
 }
 
+# One problem per model as cli bullets: "x" for the first line of the error, its further lines
+# (hints such as "Start the Ollama app") indented below it.
+problem_bullets <- function(labels, problems) {
+  bullets <- unlist(lapply(seq_along(labels), function(i) {
+    lines <- strsplit(problems[i], "\n", fixed = TRUE)[[1]]
+    hints <- sub("^(\u2139|\u2022|\u2716|[ix*!]) ", "", trimws(lines[-1]))
+    c(x = paste0(labels[i], ": ", lines[1]), stats::setNames(hints, rep(" ", length(hints))))
+  }))
+  stats::setNames(cli_escape(bullets), names(bullets))
+}
+
+# Call a model; an error becomes an answer that starts with "__ERROR__".
+call_model <- function(model, system, prompt) {
+  tryCatch(
+    model$call(system, prompt),
+    error = function(e) {
+      message <- cli::ansi_strip(conditionMessage(e))
+      model_reply(text = paste("__ERROR__", message), finish = "error")
+    }
+  )
+}
+
 # After a run: say how many calls failed or were cut off, and what to do about it.
 report_problems <- function(file, quiet) {
   records <- read_records(file)
@@ -237,9 +279,12 @@ report_problems <- function(file, quiet) {
     (r$finish %||% "") %in% c("length", "max_tokens")
   }, TRUE)
   if (any(failed)) {
+    by_model <- split(records$response[failed], records$model[failed])
+    counts <- vapply(by_model, length, 1L)
+    first_problems <- vapply(by_model, function(responses) error_text(responses[1]), "")
     cli::cli_warn(c(
       "{sum(failed)} call{?s} failed or came back empty. Run {.fn ask_models} again to retry.",
-      i = "First problem: {.val {substr(records$response[failed][1], 11, 200)}}"
+      problem_bullets(paste0(names(by_model), " (", counts, " failed)"), first_problems)
     ))
   }
   if (any(cut_off)) {
@@ -259,12 +304,13 @@ read_records <- function(file) {
   lines <- readLines(file, warn = FALSE)
   lines <- lines[nzchar(lines)]
   if (!length(lines)) {
-    return(tibble::tibble(key = character(), time = character(), response = character(),
-                          record = list()))
+    return(tibble::tibble(key = character(), model = character(), time = character(),
+                          response = character(), record = list()))
   }
   records <- lapply(lines, jsonlite::fromJSON, simplifyVector = FALSE)
   tibble::tibble(
     key = vapply(records, function(r) r$key %||% "", ""),
+    model = vapply(records, function(r) r$model %||% "", ""),
     time = vapply(records, function(r) r$time %||% "", ""),
     response = vapply(records, function(r) r$response %||% "", ""),
     record = records
@@ -272,6 +318,12 @@ read_records <- function(file) {
 }
 
 is_error <- function(response) startsWith(response, "__ERROR__")
+
+# The error message without the marker, cut if very long (some providers send whole pages).
+error_text <- function(response) {
+  text <- trimws(sub("^__ERROR__", "", response))
+  ifelse(nchar(text) > 500, paste0(substr(text, 1, 497), "..."), text)
+}
 
 # One answer record -> one row per category (NULL if the answer is not readable JSON).
 answer_rows <- function(record) {

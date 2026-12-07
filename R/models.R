@@ -5,6 +5,9 @@
 #' questions to every model you list. The settings are saved with every answer, so you can report
 #' them and repeat the run. API keys are read from the environment and never saved.
 #'
+#' The models themselves are not part of the package. `vignette("setup")` shows how to install a
+#' model on your own computer or get an API key, and [check_models()] whether each model answers.
+#'
 #' * `model_ollama()`: a model on your own computer, served by [Ollama](https://ollama.com).
 #'   Nothing leaves the computer, which makes this the choice for confidential documents.
 #' * `model_anthropic()`: Claude, through Anthropic's API (key in `ANTHROPIC_API_KEY`).
@@ -31,7 +34,8 @@
 #' @param api_key API key. Read from the environment by default; never write a key into a script.
 #' @param timeout Seconds to wait for each answer.
 #' @return An object of class `absentia_model`.
-#' @seealso [ask_models()] to send the questions.
+#' @seealso [check_models()] to see whether each model answers, [ask_models()] to send the
+#'   questions.
 #' @examples
 #' model_ollama("gemma4:26b", num_ctx = 65536, label = "Gemma 4 26B")
 #' \dontrun{
@@ -70,7 +74,24 @@ model_ollama <- function(name, num_ctx = 32768, think = FALSE, temperature = 0, 
       if (!is.null(think)) list(think = think)
     )
     url <- paste0(sub("/$", "", base_url), "/api/chat")
-    reply <- post_json(url, body, timeout = timeout, tries = 3)
+    reply <- tryCatch(
+      post_json(url, body, timeout = timeout, tries = 3),
+      httr2_failure = function(e) {
+        cli::cli_abort(c(
+          "Ollama does not answer at {.url {base_url}}.",
+          i = "Start the Ollama app, or check {.arg base_url}.",
+          i = "No Ollama yet? See {.code vignette(\"setup\", package = \"absentia\")}."
+        ), call = NULL)
+      },
+      httr2_http_404 = function(e) {
+        installed <- ollama_installed(base_url)
+        cli::cli_abort(c(
+          "Ollama has no model called {.val {name}}.",
+          i = "Download it in the Terminal with {.code ollama pull {name}}.",
+          i = if (length(installed)) "Installed models: {.val {installed}}."
+        ), call = NULL)
+      }
+    )
     model_reply(
       text = reply$message$content, finish = reply$done_reason,
       input_tokens = reply$prompt_eval_count, output_tokens = reply$eval_count
@@ -92,7 +113,12 @@ model_anthropic <- function(name = "claude-sonnet-5-5", effort = "low", max_toke
   )
   new_model(label, settings, function(system, prompt) {
     if (!nzchar(api_key)) {
-      cli::cli_abort("No API key: set {.envvar ANTHROPIC_API_KEY} or pass {.arg api_key}.")
+      cli::cli_abort(c(
+        "No API key for Anthropic: {.envvar ANTHROPIC_API_KEY} is empty.",
+        i = "Create a key at {.url https://platform.claude.com} (Settings, API keys).",
+        i = "Save it as {.code ANTHROPIC_API_KEY=sk-ant-...} in {.file .Renviron} and restart R.",
+        i = "Step by step: {.code vignette(\"setup\", package = \"absentia\")}."
+      ), call = NULL)
     }
     body <- list(
       model = name, max_tokens = max_tokens, system = system,
@@ -194,7 +220,8 @@ post_json <- function(url, body, timeout, tries, headers = list(), redact = char
     httr2::req_user_agent("absentia (https://github.com/LisaLechner/absentia)") |>
     httr2::req_body_json(body, auto_unbox = TRUE) |>
     httr2::req_timeout(timeout) |>
-    httr2::req_retry(max_tries = tries)
+    httr2::req_retry(max_tries = tries) |>
+    httr2::req_error(body = error_message)
   if (length(headers)) {
     request <- httr2::req_headers(request, !!!headers, .redact = redact)
   }
@@ -202,4 +229,25 @@ post_json <- function(url, body, timeout, tries, headers = list(), redact = char
     request <- httr2::req_auth_bearer_token(request, bearer)
   }
   httr2::resp_body_json(httr2::req_perform(request))
+}
+
+# The names of the models Ollama has downloaded, or nothing if it cannot be asked.
+ollama_installed <- function(base_url) {
+  tags <- tryCatch(
+    httr2::request(paste0(sub("/$", "", base_url), "/api/tags")) |>
+      httr2::req_timeout(10) |>
+      httr2::req_perform() |>
+      httr2::resp_body_json(),
+    error = function(e) NULL
+  )
+  vapply(tags$models %||% list(), function(model) model$name %||% "", "")
+}
+
+# The provider's own explanation of a failed request ("invalid x-api-key", "model not found"),
+# added to the error message.
+error_message <- function(response) {
+  body <- tryCatch(httr2::resp_body_json(response), error = function(e) NULL)
+  error <- body$error
+  message <- if (is.list(error)) error$message else error
+  if (is.character(message) && length(message)) message[1] else NULL
 }

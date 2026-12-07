@@ -24,6 +24,7 @@ reference:
     contents:
       - models
       - model_mock
+      - check_models
       - ask_models
       - read_answers
       - as_answers
@@ -42,4 +43,5 @@ articles:
     navbar: ~
     contents:
       - absentia
+      - setup
       - own-models

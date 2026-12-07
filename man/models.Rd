@@ -93,6 +93,8 @@ questions to every model you list. The settings are saved with every answer, so 
 them and repeat the run. API keys are read from the environment and never saved.
 }
 \details{
+The models themselves are not part of the package. \code{vignette("setup")} shows how to install a
+model on your own computer or get an API key, and \code{\link[=check_models]{check_models()}} whether each model answers.
 \itemize{
 \item \code{model_ollama()}: a model on your own computer, served by \href{https://ollama.com}{Ollama}.
 Nothing leaves the computer, which makes this the choice for confidential documents.
@@ -121,5 +123,6 @@ models <- list(
 }
 }
 \seealso{
-\code{\link[=ask_models]{ask_models()}} to send the questions.
+\code{\link[=check_models]{check_models()}} to see whether each model answers, \code{\link[=ask_models]{ask_models()}} to send the
+questions.
 }

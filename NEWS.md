@@ -10,6 +10,9 @@ First version.
   `removal_truth()`, `questions_with_text()`, `test_removals()`, `plot_categories()`.
 * Decide: `compare_models()` and `plot_models()` bring both tests together, one row per model.
 * Models: `model_ollama()`, `model_anthropic()`, `model_openai()`, `model_function()` and the
-  simulated `model_mock()`; resumable runs with `ask_models()`; `read_answers()`,
-  `as_answers()` and `estimate_cost()`.
+  simulated `model_mock()`; `check_models()` tells whether each model answers, and if not, why;
+  `vignette("setup")` explains how to install a local model or get an API key.
+* Runs: `ask_models()` saves every answer as it arrives, resumes where a run stopped, and stops
+  after one call if a model cannot be reached; `read_answers()`, `as_answers()` and
+  `estimate_cost()`.
 * Example data: `toy_constitutions` and `toy_constitutions_coding`.

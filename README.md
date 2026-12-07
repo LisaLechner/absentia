@@ -97,10 +97,26 @@ Install the development version from GitHub. You need R 4.1 or later.
 pak::pak("LisaLechner/absentia")
 ```
 
-For the figures, also install `ggplot2`. To run models on your own
-computer, install [Ollama](https://ollama.com). For hosted models, put
-the provider’s API key in `~/.Renviron` (for example
-`ANTHROPIC_API_KEY=...`) and restart R.
+For the figures, also install `ggplot2`.
+
+### The models
+
+absentia does not include language models: it tests the models you can
+already reach. You need at least one, and for a comparison two or more:
+
+- **On your own computer**, with [Ollama](https://ollama.com): free, and
+  nothing leaves your computer. Install Ollama, then download a model,
+  e.g. `ollama pull gemma4:26b` in the Terminal.
+- **Through a provider’s API**, such as Anthropic, OpenAI, Google or
+  Mistral: nothing to install, but you need an account and an API key,
+  you pay per use, and your texts go to the provider. Save the key in
+  `.Renviron` (`usethis::edit_r_environ()`),
+  e.g. `ANTHROPIC_API_KEY=sk-ant-...`, and restart R.
+
+`vignette("setup")` explains both step by step, and `check_models()`
+tells you whether each model answers, and if not, why. To try the
+package first, no model is needed: the example below uses simulated
+ones.
 
 ## Try it with the included data
 
@@ -210,6 +226,7 @@ the example step by step.
 
 ## Use your own documents, categories and models
 
+`vignette("setup")` shows how to set up the models, and
 `vignette("own-models")` walks through a full run. In short, you need:
 
 - **Documents:** a table with an id, a short description and the text of

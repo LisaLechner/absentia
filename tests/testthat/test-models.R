@@ -65,3 +65,41 @@ test_that("the simulated model checks its input and leaves the session's random 
   model_mock(constitution_rights, common_beliefs())$call("s", "Consider X. You are not given it")
   expect_equal(stats::runif(1), first)
 })
+
+test_that("failed requests explain themselves", {
+  sonnet <- model_anthropic(api_key = "wrong")
+  httr2::local_mocked_responses(function(req) {
+    httr2::response_json(status_code = 401, body = list(
+      type = "error", error = list(type = "authentication_error", message = "invalid x-api-key")
+    ))
+  })
+  expect_error(sonnet$call("system", "prompt"), "invalid x-api-key")
+
+  gemma <- model_ollama("gemma4:26b")
+  httr2::local_mocked_responses(function(req) {
+    if (grepl("api/tags", req$url)) {
+      return(httr2::response_json(body = list(models = list(list(name = "qwen3.8:27b")))))
+    }
+    httr2::response_json(status_code = 404, body = list(error = "model 'gemma4:26b' not found"))
+  })
+  expect_error(gemma$call("system", "prompt"), "ollama pull gemma4:26b")
+  expect_error(gemma$call("system", "prompt"), "qwen3.8:27b")
+
+  httr2::local_mocked_responses(function(req) {
+    rlang::abort("Couldn't connect to server", class = "httr2_failure")
+  })
+  expect_error(gemma$call("system", "prompt"), "Ollama does not answer")
+})
+
+test_that("check_models reports, per model, whether it answers and why not", {
+  mock <- model_mock(constitution_rights, c(free_expression = 0.9), label = "Mock")
+  silent <- model_function(function(system, prompt) "", label = "Silent")
+  no_key <- model_anthropic(api_key = "", label = "Sonnet")
+  expect_message(check_models(mock), "Mock answers")
+  checks <- suppressMessages(check_models(list(mock, silent, no_key)))
+  expect_equal(checks$model, c("Mock", "Silent", "Sonnet"))
+  expect_equal(checks$answers, c(TRUE, FALSE, FALSE))
+  expect_true(is.na(checks$problem[1]))
+  expect_match(checks$problem[2], "empty")
+  expect_match(checks$problem[3], "No API key")
+})

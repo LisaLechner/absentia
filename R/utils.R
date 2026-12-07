@@ -59,3 +59,6 @@ recycle_to <- function(x, n, arg) {
   }
   x
 }
+
+# Text shown inside cli messages as it is: braces are not read as code.
+cli_escape <- function(x) gsub("}", "}}", gsub("{", "{{", x, fixed = TRUE), fixed = TRUE)

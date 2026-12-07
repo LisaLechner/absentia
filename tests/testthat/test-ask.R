@@ -8,20 +8,39 @@ test_that("ask_models writes one line per call and resumes without asking twice"
   expect_true(all(expected_fields %in% names(record)))
 })
 
-test_that("failed calls are recorded, reported and tried again", {
+test_that("a model whose first call fails stops the run after that call", {
+  withr::local_options(cli.num_colors = 256)
+  calls <- 0
+  no_key <- model_function(function(system, prompt) {
+    calls <<- calls + 1
+    cli::cli_abort("No API key: set {.envvar SOME_KEY}.")
+  }, label = "no key")
+  q <- questions_without_text(toy_constitutions[1:3, ], constitution_rights)
+  file <- withr::local_tempfile(fileext = ".jsonl")
+  expect_error(ask_models(q, no_key, file, quiet = TRUE), "No API key")
+  expect_equal(calls, 1)
+  expect_false(file.exists(file) && length(readLines(file)) > 0)
+})
+
+test_that("failed calls are recorded without colour codes, reported and tried again", {
+  withr::local_options(cli.num_colors = 256)
   attempts <- 0
   flaky <- model_function(function(system, prompt) {
     attempts <<- attempts + 1
-    if (attempts == 1) stop("server down")
+    if (attempts == 2) cli::cli_abort("{.strong Server} down {{busy}}")
     "{\"x\": {\"answer\": \"no\", \"probability\": 20}}"
   }, label = "flaky")
   q <- questions_without_text(toy_constitutions[1, ], categories("x", "something"),
-                              wordings = "contains", repetitions = 1)
+                              repetitions = 1)
   file <- withr::local_tempfile(fileext = ".jsonl")
-  expect_warning(ask_models(q, flaky, file, quiet = TRUE), "failed")
+  expect_warning(ask_models(q, flaky, file, quiet = TRUE), "flaky (1 failed)", fixed = TRUE)
+  failed <- absentia:::read_records(file)$response[2]
+  expect_false(grepl("\033", failed, fixed = TRUE))
+  expect_match(failed, "Server down {busy}", fixed = TRUE)
+
   answers <- ask_models(q, flaky, file, quiet = TRUE)
-  expect_equal(nrow(answers), 1)
-  expect_equal(answers$prob_present, 20)
+  expect_equal(nrow(answers), 2)
+  expect_equal(answers$prob_present, c(20, 80))
 })
 
 test_that("ask_models guards against common mistakes", {
