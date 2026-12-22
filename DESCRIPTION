@@ -1,18 +1,21 @@
 Package: absentia
-Title: Test What Language Models Expect Before They Code Your Texts
-Version: 0.1.0
+Title: Check the False Presences and False Absences of Language Models Before They Code Texts
+Version: 0.2.0
 Authors@R: 
     person("Lisa", "Lechner", , "lisa.lechner@uibk.ac.at", role = c("aut", "cre", "cph"))
 Description: Social scientists increasingly use large language models to code
-    texts. Models, however, bring expectations about what documents of a
-    kind contain, and may report a category that a text lacks because
-    documents like it usually have it. 'absentia' tests for this before the
-    main coding run, with little data and little compute. It asks each model
-    what it expects from short descriptions of the documents, and deletes
-    one category at a time from a few real documents, so that its absence
-    is known without hand coding, to see whether the model still reports it
-    where it expected it. Works with local models served by 'Ollama', the
-    'Claude' API, any 'OpenAI'-compatible service, or any R function.
+    whether texts contain a category, and validate them with one agreement score
+    that pools two errors: reporting a category that a text lacks (a false
+    presence) and missing one that it contains (a false absence). The two errors
+    have different causes and need different checks. 'absentia' measures both
+    separately, with discrimination and threshold from signal detection theory;
+    plants passages that name a category without containing it, so that false
+    presences can be measured without hand coding; deletes one category at a
+    time from real documents to see whether a model reports it where it expects
+    it; and corrects estimated shares with both error rates (Rogan and Gladen
+    1978) <doi:10.1093/oxfordjournals.aje.a112510>. Works with local models
+    served by 'Ollama', the 'Claude' API, any 'OpenAI'-compatible service, or
+    any R function.
 License: MIT + file LICENSE
 URL: https://github.com/LisaLechner/absentia
 BugReports: https://github.com/LisaLechner/absentia/issues

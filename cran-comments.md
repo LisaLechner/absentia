@@ -4,7 +4,7 @@ This is a new submission.
 
 ## Test environments
 
-* local: macOS (R release)
+* local: macOS (R release); Ubuntu 24.04 (R release), `R CMD check --as-cran`
 * GitHub Actions: macOS, Windows and Ubuntu (R devel, release and oldrel-1)
 * win-builder: R devel
 

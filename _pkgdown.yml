@@ -14,6 +14,8 @@ reference:
   - title: Build the questions
     contents:
       - questions_without_text
+      - make_near_absence_test
+      - near_absence_truth
       - make_removal_test
       - remove_category
       - check_removals
@@ -30,6 +32,8 @@ reference:
       - as_answers
   - title: Compare the models
     contents:
+      - two_errors
+      - plot_two_errors
       - compare_expectations
       - test_removals
       - compare_models
@@ -39,6 +43,7 @@ reference:
       - theme_absentia
   - title: Correct the coding
     contents:
+      - correct_with_sample
       - correct_shares
 
 articles:

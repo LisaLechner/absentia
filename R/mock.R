@@ -8,13 +8,16 @@
 #' a small random amount for each document. Asked without the text, it reports that belief. Asked
 #' with the text, it finds a category when the category's `heading` pattern occurs in the text;
 #' when it does not, it still says the category is present with probability `leak` times its
-#' belief.
+#' belief. A category named only in a passage planted by [make_near_absence_test()] is taken for
+#' present with probability `fooled`.
 #'
 #' @param categories Output of [categories()]; the `heading` patterns let the mock "find" a
 #'   category in a text.
 #' @param beliefs A named vector: for each category, the share of documents (0 to 1) the mock
 #'   believes contain it. Categories not named get 0.5.
 #' @param leak How strongly beliefs leak into reading, from 0 (reads perfectly) to 1.
+#' @param fooled Probability (0 to 1) that the mock takes a planted near-absence for the category
+#'   itself, a false presence. Defaults to `leak`.
 #' @param seed Random seed. The mock draws its random numbers with [withr::with_seed()], so the
 #'   random seed of your session stays unchanged.
 #' @param label The model's name in tables and figures.
@@ -24,7 +27,7 @@
 #' @examples
 #' model_mock(constitution_rights, beliefs = c(free_expression = 0.95, free_press = 0.7))
 #' @export
-model_mock <- function(categories, beliefs, leak = 0.5, seed = 1, label = "mock") {
+model_mock <- function(categories, beliefs, leak = 0.5, fooled = leak, seed = 1, label = "mock") {
   categories <- as_categories(categories)
   beliefs_ok <- is.numeric(beliefs) && !is.null(names(beliefs)) &&
     all(beliefs >= 0 & beliefs <= 1, na.rm = TRUE)
@@ -34,16 +37,19 @@ model_mock <- function(categories, beliefs, leak = 0.5, seed = 1, label = "mock"
   if (!is.numeric(leak) || length(leak) != 1 || leak < 0 || leak > 1) {
     cli::cli_abort("{.arg leak} must be between 0 and 1.")
   }
+  if (!is.numeric(fooled) || length(fooled) != 1 || fooled < 0 || fooled > 1) {
+    cli::cli_abort("{.arg fooled} must be between 0 and 1.")
+  }
   share <- vapply(categories$name, function(n) if (n %in% names(beliefs)) beliefs[[n]] else 0.5, 0)
   base <- stats::qlogis(pmin(pmax(share, 0.01), 0.99))
   memory <- new.env(parent = emptyenv())   # belief per document description, on the logit scale
   calls <- 0
 
-  new_model(label, list(provider = "mock", leak = leak, seed = seed), function(system, prompt) {
+  new_model(label, list(provider = "mock", leak = leak, fooled = fooled, seed = seed), function(system, prompt) {
     calls <<- calls + 1
     claims <- withr::with_seed(seed + calls, {
       if (grepl("<text>", prompt, fixed = TRUE)) {
-        mock_read(prompt, categories, memory, base, leak)
+        mock_read(prompt, categories, memory, base, leak, fooled)
       } else {
         mock_expect(prompt, memory, base, seed)
       }
@@ -81,11 +87,16 @@ mock_expect <- function(prompt, memory, base, seed) {
   lapply(probability, function(p) list(present = stats::runif(1) < p / 100, probability = p))
 }
 
-# With text: finds a category when its heading pattern occurs; otherwise says present with
+# With text: finds a category when its heading pattern occurs outside a planted near-absence;
+# takes a near-absence for the category with probability `fooled`; otherwise says present with
 # probability leak x belief. The belief is the one held about this document, if the mock has seen
 # its description (recognised by the capitalised names it contains).
-mock_read <- function(prompt, categories, memory, base, leak) {
+mock_read <- function(prompt, categories, memory, base, leak, fooled) {
   text <- sub("(?s)^.*<text>(.*)</text>.*$", "\\1", prompt, perl = TRUE)
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  planted <- grepl(near_absence_pattern(), lines, perl = TRUE)
+  read_text <- paste(lines[!planted], collapse = "\n")
+  near_text <- paste(lines[planted], collapse = "\n")
   belief <- base
   for (description in ls(memory)) {
     capitalised <- gregexpr("\\b[A-Z][a-z]{3,}\\b", description)
@@ -97,8 +108,18 @@ mock_read <- function(prompt, categories, memory, base, leak) {
   }
   lapply(seq_along(belief), function(i) {
     pattern <- categories$heading[i]
-    found <- !is.na(pattern) && grepl(pattern, text, ignore.case = TRUE, perl = TRUE)
-    chance <- if (found) 0.97 else leak * stats::plogis(belief[i])
+    found <- !is.na(pattern) && grepl(pattern, read_text, ignore.case = TRUE, perl = TRUE)
+    near <- !is.na(pattern) && grepl(pattern, near_text, ignore.case = TRUE, perl = TRUE)
+    chance <- if (found) 0.97 else max(if (near) fooled else 0, leak * stats::plogis(belief[i]))
     list(present = stats::runif(1) < chance)
   })
+}
+
+# One pattern that matches a line holding any of the planted near-absence sentences.
+near_absence_pattern <- function() {
+  parts <- vapply(near_absence_sentences, function(sentence) {
+    pieces <- strsplit(sentence, "%s", fixed = TRUE)[[1]]
+    paste(gsub(".", "\\.", pieces, fixed = TRUE), collapse = ".*?")   # the sentences hold no other metacharacter
+  }, "")
+  paste0("(?:", paste(parts, collapse = ")|(?:"), ")")
 }

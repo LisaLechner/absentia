@@ -4,47 +4,53 @@
 \name{absentia-package}
 \alias{absentia}
 \alias{absentia-package}
-\title{absentia: check what a language model assumes before it codes your texts}
+\title{absentia: check the false presences and false absences of language models}
 \description{
-When we code texts with a language model, we rarely ask what the model already believes about
-documents of this kind. Models trained on many constitutions "know" that nearly all guarantee
-freedom of expression, and may report that guarantee in a constitution that lacks it. absentia
-tests for this before your main coding run, so you can choose models on evidence and leave out
-those whose expectations leak into their coding.
+A language model that codes whether a text contains a category can err in two ways: it can
+report a category that the text lacks (a false presence) or miss one that the text contains (a
+false absence). One agreement score, such as accuracy, kappa or F1, pools the two and hides
+which way the bias goes. The two errors also come from different features of a text: false
+presences from passages that name a category without containing it (near-absences, such as
+exceptions or promises to negotiate later), false absences from short obligations buried in
+articles on other matters. absentia measures them separately and tests for each where it
+arises.
 }
 \section{Words used in this package}{
 
 \itemize{
 \item \strong{Category}: anything a document may or may not contain and that you want to code, such as a
 right, a provision or a policy pledge. Defined with \code{\link[=categories]{categories()}}.
+\item \strong{False presence} (false positive): the model says a category is there, but the text lacks
+it. \strong{False absence} (false negative): the model says it is absent, but the text contains it.
+\item \strong{Discrimination} and \strong{threshold}: from signal detection theory. Discrimination says how
+well a model tells present from absent; the threshold says which way it leans. A change of
+the prompt that trades one error for the other moves the threshold, not discrimination.
+\item \strong{Near-absence}: a passage that names a category without containing it. Planted by
+\code{\link[=make_near_absence_test]{make_near_absence_test()}}, it gives a test of false presences that needs no hand coding.
+\item \strong{Removal test}: documents from which the article on one category has been deleted, so the
+category is absent by construction.
 \item \strong{Expectation}: how likely a model thinks a category is in a document, judged from a short
-description of the document, without its text. When expectations rather than the text decide
-a model's answer, the model presumes what documents of this kind usually contain.
-\item \strong{Removal test}: documents in which the article on one category has been deleted, so the
-category is absent by construction and no hand coding is needed.
-\item \strong{False presence}: the model says a category is there, but the text lacks it.
-\strong{False absence}: the model says a category is absent, but the text contains it.
-\item \strong{Leak}: false presences are more frequent where the model expected the category. A model
-whose expectations leak says absent categories are there, most often where they are common.
+description without the text. Where expectations leak into the coding, false presences are
+most frequent where the category is common.
 }
 }
 
 \section{Workflow}{
 
 \enumerate{
-\item Describe what you want to code: \code{\link[=categories]{categories()}}, or start from \link{constitution_rights}.
-\item Build the questions: \code{\link[=questions_without_text]{questions_without_text()}} for the expectations;
-\code{\link[=make_removal_test]{make_removal_test()}} and \code{\link[=questions_with_text]{questions_with_text()}} for the removal test. Check the edits
-with \code{\link[=check_removals]{check_removals()}} and the size of the run with \code{\link[=estimate_cost]{estimate_cost()}}.
+\item Describe what you want to code: \code{\link[=categories]{categories()}}, or start from \link{constitution_rights} or
+\link{trade_provisions}.
 \item Choose models (\code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}},
-\code{\link[=model_function]{model_function()}}; \code{vignette("setup")} shows how to set them up), check that each answers
-with \code{\link[=check_models]{check_models()}}, and send the questions with \code{\link[=ask_models]{ask_models()}}.
-\item Compare: \code{\link[=test_removals]{test_removals()}} counts each model's wrong answers, shown per category by
-\code{\link[=plot_categories]{plot_categories()}} and per model by \code{\link[=plot_models]{plot_models()}}; \code{\link[=compare_models]{compare_models()}} gives the table.
-\item Explain: \code{\link[=compare_expectations]{compare_expectations()}} and \code{\link[=plot_expectations]{plot_expectations()}} show what each model expects,
-which is where its wrong answers come from.
-\item Correct: after coding all your documents with the chosen model, \code{\link[=correct_shares]{correct_shares()}} and
-\code{\link[=correct_coding]{correct_coding()}} correct its coding with the error rates from the test.
+\code{\link[=model_function]{model_function()}}; \code{vignette("setup")} shows how), check that each answers with
+\code{\link[=check_models]{check_models()}}, and send questions with \code{\link[=ask_models]{ask_models()}}.
+\item Measure both errors: \code{\link[=two_errors]{two_errors()}} and \code{\link[=plot_two_errors]{plot_two_errors()}}, against a hand-coded sample
+(both errors) or a near-absence test (false presences, no hand coding).
+\item Test where errors come from: \code{\link[=make_removal_test]{make_removal_test()}}, \code{\link[=test_removals]{test_removals()}} and
+\code{\link[=compare_expectations]{compare_expectations()}}; choose with \code{\link[=compare_models]{compare_models()}}, \code{\link[=plot_models]{plot_models()}} and
+\code{\link[=plot_categories]{plot_categories()}}.
+\item Correct: after coding all documents with the chosen model, \code{\link[=correct_with_sample]{correct_with_sample()}}
+corrects the shares with a hand-coded random sample; \code{\link[=correct_shares]{correct_shares()}} and
+\code{\link[=correct_coding]{correct_coding()}} correct them with the error rates of a removal test.
 }
 }
 

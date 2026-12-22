@@ -1,6 +1,6 @@
 bibentry(
   bibtype = "Manual",
-  title = "{absentia}: Test What Language Models Expect Before They Code Your Texts",
+  title = "{absentia}: Check the False Presences and False Absences of Language Models Before They Code Texts",
   author = person("Lisa", "Lechner"),
   year = "2026",
   note = paste("R package version", meta$Version),
@@ -9,7 +9,7 @@ bibentry(
 
 bibentry(
   bibtype = "Unpublished",
-  title = "I Didn't Say It, but You Said I Said It: Do Language Models Disguise Absence?",
+  title = "Coming from Different Places: Why It Is Worthwhile to Treat the False Presences and False Absences of Language Models Separately",
   author = person("Lisa", "Lechner"),
   year = "2026",
   note = "Working paper"

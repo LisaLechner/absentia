@@ -79,7 +79,7 @@ questions_with_text <- function(documents, categories, document_type,
   check_table(documents, c("id", "text"), "documents")
   check_string(document_type, "document_type")
   wordings <- check_wordings(wordings)
-  version <- as.character(documents$version %||% rep("original", nrow(documents)))
+  version <- if ("version" %in% names(documents)) as.character(documents$version) else rep("original", nrow(documents))
   if (anyDuplicated(paste(documents$id, version))) {
     cli::cli_abort("Each document ({.field id} and {.field version}) may appear only once.")
   }

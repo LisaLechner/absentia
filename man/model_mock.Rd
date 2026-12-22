@@ -4,7 +4,14 @@
 \alias{model_mock}
 \title{A simulated model with known expectations}
 \usage{
-model_mock(categories, beliefs, leak = 0.5, seed = 1, label = "mock")
+model_mock(
+  categories,
+  beliefs,
+  leak = 0.5,
+  fooled = leak,
+  seed = 1,
+  label = "mock"
+)
 }
 \arguments{
 \item{categories}{Output of \code{\link[=categories]{categories()}}; the \code{heading} patterns let the mock "find" a
@@ -14,6 +21,9 @@ category in a text.}
 believes contain it. Categories not named get 0.5.}
 
 \item{leak}{How strongly beliefs leak into reading, from 0 (reads perfectly) to 1.}
+
+\item{fooled}{Probability (0 to 1) that the mock takes a planted near-absence for the category
+itself, a false presence. Defaults to \code{leak}.}
 
 \item{seed}{Random seed. The mock draws its random numbers with \code{\link[withr:with_seed]{withr::with_seed()}}, so the
 random seed of your session stays unchanged.}
@@ -33,7 +43,8 @@ The simulated model holds a belief for every document and category: your \code{b
 a small random amount for each document. Asked without the text, it reports that belief. Asked
 with the text, it finds a category when the category's \code{heading} pattern occurs in the text;
 when it does not, it still says the category is present with probability \code{leak} times its
-belief.
+belief. A category named only in a passage planted by \code{\link[=make_near_absence_test]{make_near_absence_test()}} is taken for
+present with probability \code{fooled}.
 }
 \section{Note}{
  Ask the questions without text before the questions with text, in the same
