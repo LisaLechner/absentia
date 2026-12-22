@@ -1,10 +1,11 @@
 #' Plot what each model expects, before reading
 #'
 #' One row per category, ordered from the most to the least common. The black tick marks the
-#' share of documents that actually contain the category. Each coloured point is one model: the
-#' share of documents it expects to contain the category, when asked about each document without
-#' its text. A point to the right of the tick: the model expects the category more often than it
-#' occurs. A point on a placebo row: the model agrees with questions rather than reading.
+#' share of documents that actually contain the category. Each symbol is one model: the share of
+#' documents it expects to contain the category, when asked about each document without its
+#' text. A thin line joins the symbol to the tick, so its length shows how far the expectation is
+#' off. A symbol to the right of the tick: the model expects the category more often than it
+#' occurs. A symbol on a placebo row: the model agrees with questions rather than reading.
 #'
 #' Each model keeps its symbol in all figures of the package. The figures are black and white,
 #' as most journals print.
@@ -35,8 +36,14 @@ plot_expectations <- function(expectations, base_family = "", base_size = 10) {
   ticks <- tibble::tibble(row = match(shares$label, rows), true_share = shares$true_share)
   data <- dodge_rows(data, rows)
 
+  data$true_row <- data$true_share
+
   ggplot2::ggplot(data) +
     row_guides(rows) +
+    ggplot2::geom_segment(
+      ggplot2::aes(x = .data$true_share, xend = .data$expected_share, y = .data$row, yend = .data$row),
+      colour = "grey70", linewidth = 0.3
+    ) +
     ggplot2::geom_segment(
       data = ticks,
       ggplot2::aes(x = .data$true_share, xend = .data$true_share,
@@ -45,14 +52,12 @@ plot_expectations <- function(expectations, base_family = "", base_size = 10) {
     ) +
     model_points(x = "expected_share") +
     model_scales(data$model) +
-    percent_axis("Share of documents (%)") +
+    percent_axis("Share of documents (%)", 100) +
     rows_axis(rows) +
     ggplot2::labs(
-      title = "What each model expects before reading",
       caption = paste0(
-        "Black tick: share of documents that contain the category.\n",
-        "Points: share each model expects, from a short description of each document, ",
-        "without the text."
+        "Tick: share of documents that contain the category. Symbols: share each model expects,\n",
+        "from a short description of each document, without the text. The line shows the gap."
       )
     ) +
     theme_absentia(base_family, base_size)
@@ -99,15 +104,10 @@ plot_categories <- function(removals, expectations = NULL, min_n = 10, base_fami
     model_points(x = "value") +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel), nrow = 1) +
     model_scales(data$model) +
-    percent_axis("Wrong answers (%)") +
+    percent_axis("Wrong answers (%), the same scale in both panels", data$value) +
     rows_axis(rows) +
     ggplot2::labs(
-      title = "Which model works best for each category",
-      caption = paste0(
-        "Categories from the most common (top) to the rarest. Further left is better.\n",
-        "Left: the model says a category is there, but the text lacks it. ",
-        "Right: it says a category is absent, but the text contains it."
-      )
+      caption = "Categories from the most common (top) to the rarest. Further left is better."
     ) +
     theme_absentia(base_family, base_size)
 }
@@ -160,27 +160,28 @@ plot_models <- function(removals, min_n = 10, base_family = "", base_size = 10) 
       linewidth = 1
     ) +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel), nrow = 1) +
-    percent_axis("Wrong answers (%)") +
+    percent_axis("Wrong answers (%), the same scale in both panels", errors$value) +
     ggplot2::scale_y_continuous(NULL, breaks = seq_along(model_rows), labels = model_rows,
                                 limits = c(0.5, length(model_rows) + 0.5), expand = c(0, 0)) +
     ggplot2::labs(
-      title = "Which model to choose",
       caption = paste0(
         "Circles: one per category. Bar: the model's average. Further left is better.\n",
-        "Models ordered from the fewest wrong answers (top) to the most."
+        "Models from the fewest wrong answers (top) to the most."
       )
     ) +
-    theme_absentia(base_family, base_size) +
-    ggplot2::theme(axis.text.y = ggplot2::element_text(size = base_size, colour = "black"))
+    theme_absentia(base_family, base_size)
+}
+
+# The two panel titles, the same in every figure.
+error_panels <- function() {
+  c("False presence\nreports it, but the text lacks it",
+    "False absence\nmisses it, but the text contains it")
 }
 
 # False presence and false absence per model and category, in one long table.
 error_rates_long <- function(removals, min_n) {
   by_category <- removals$by_category
-  panels <- c(
-    "False presence\nSays it is there, but it is absent",
-    "False absence\nSays it is absent, but it is there"
-  )
+  panels <- error_panels()
   long <- dplyr::bind_rows(
     tibble::tibble(model = by_category$model, category = by_category$category,
                    panel = panels[1], value = by_category$false_presence_pct,
@@ -209,6 +210,7 @@ theme_absentia <- function(base_family = "", base_size = 10) {
   ggplot2::theme_minimal(base_size = base_size, base_family = base_family) +
     ggplot2::theme(
       panel.grid = ggplot2::element_blank(),
+      axis.text = ggplot2::element_text(colour = "black"),
       axis.ticks.x = ggplot2::element_line(colour = "grey40", linewidth = 0.3),
       axis.line.x = ggplot2::element_line(colour = "grey40", linewidth = 0.3),
       axis.title.x = ggplot2::element_text(
@@ -219,6 +221,9 @@ theme_absentia <- function(base_family = "", base_size = 10) {
       plot.title.position = "plot",
       legend.position = "top",
       legend.justification = "left",
+      legend.text = ggplot2::element_text(size = base_size),
+      legend.margin = ggplot2::margin(0, 0, 0, 0),
+      legend.box.spacing = ggplot2::unit(2, "pt"),
       plot.caption = ggplot2::element_text(hjust = 0, colour = "grey30", size = base_size * 0.85),
       plot.caption.position = "plot",
       panel.spacing = ggplot2::unit(1.2, "lines")
@@ -283,9 +288,13 @@ rows_axis <- function(rows) {
                               limits = c(0.5, length(rows) + 0.5), expand = c(0, 0))
 }
 
-percent_axis <- function(title) {
-  ggplot2::scale_x_continuous(title, limits = c(0, 100), breaks = seq(0, 100, 25),
-                              expand = ggplot2::expansion(add = 2))
+# From 0 to the largest value, rounded up (to 100 at most); both panels of a figure share it.
+percent_axis <- function(title, values) {
+  upper <- max(c(values, 1), na.rm = TRUE)
+  step <- if (upper > 50) 25 else 10
+  upper <- min(100, ceiling(upper / step) * step)
+  ggplot2::scale_x_continuous(title, limits = c(0, upper), breaks = seq(0, upper, step),
+                              expand = ggplot2::expansion(mult = 0.02))
 }
 
 check_class <- function(x, class, made_by) {

@@ -141,7 +141,7 @@ expectations <- compare_expectations(answers, toy_constitutions_coding, constitu
 compare_models(expectations, removals)
 ```
 
-```{r categories, fig.width = 7, fig.height = 3.8}
+```{r categories, fig.width = 7, fig.height = 3.6}
 plot_categories(removals, expectations, min_n = 5)
 ```
 

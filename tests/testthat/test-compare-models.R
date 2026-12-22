@@ -41,7 +41,9 @@ test_that("the figures give every model the same symbol, in black and white", {
     built$plot$scales$get_scales("shape")$map(c("Model A", "Model B", "Model C"))
   })
   expect_equal(symbols[[1]], symbols[[2]])
-  colours <- ggplot2::ggplot_build(by_category[[1]])$data[[3]]$colour
+  built <- ggplot2::ggplot_build(by_category[[1]])
+  points <- which(vapply(by_category[[1]]$layers, function(l) inherits(l$geom, "GeomPoint"), logical(1)))
+  colours <- built$data[[points[1]]]$colour
   expect_true(all(colours == "black"))
   expect_s3_class(plot_models(run$removals, min_n = 2), "ggplot")
   expect_error(plot_models(run$removals, min_n = 1000), "min_n")
