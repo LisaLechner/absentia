@@ -1,9 +1,9 @@
-#' absentia: check the false positives and false negatives of language models
+#' absentia: false positives and false negatives in language model coding
 #'
-#' absentia is for researchers who use large language models to code whether documents contain
-#' something, such as a provision in a treaty, a right in a constitution or a pledge in a
-#' manifesto. It checks how a model errs on your documents and categories before you rely on its
-#' coding, and corrects estimates for the errors that remain.
+#' Tools to check how large language models err when they code whether documents contain a
+#' category, such as a provision in a treaty, a right in a constitution or a pledge in a party
+#' manifesto. The package reports false positives and false negatives separately, tests for false
+#' positives without hand coding, and corrects estimated shares for the errors that remain.
 #'
 #' A language model that codes whether a text contains a category can err in two ways: it can
 #' report a category that the text lacks (a false presence) or miss one that the text contains (a

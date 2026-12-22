@@ -4,12 +4,12 @@
 \name{absentia-package}
 \alias{absentia}
 \alias{absentia-package}
-\title{absentia: check the false positives and false negatives of language models}
+\title{absentia: false positives and false negatives in language model coding}
 \description{
-absentia is for researchers who use large language models to code whether documents contain
-something, such as a provision in a treaty, a right in a constitution or a pledge in a
-manifesto. It checks how a model errs on your documents and categories before you rely on its
-coding, and corrects estimates for the errors that remain.
+Tools to check how large language models err when they code whether documents contain a
+category, such as a provision in a treaty, a right in a constitution or a pledge in a party
+manifesto. The package reports false positives and false negatives separately, tests for false
+positives without hand coding, and corrects estimated shares for the errors that remain.
 }
 \details{
 A language model that codes whether a text contains a category can err in two ways: it can

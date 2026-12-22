@@ -1,25 +1,21 @@
 Package: absentia
-Title: Check the False Positives and False Negatives of Language Models
+Title: False Positives and False Negatives in Language Model Coding
 Version: 0.2.0
 Authors@R: 
     person("Lisa", "Lechner", , "lisa.lechner@uibk.ac.at", role = c("aut", "cre", "cph"))
-Description: Tools for researchers who use large language models to code
-    documents, for example whether a treaty, law, constitution or party
-    manifesto contains a given provision. Such coding is usually validated
-    with one agreement score, such as accuracy, Cohen's kappa or F1. One score
-    pools two errors that bias results in opposite directions: reporting a
-    provision that a document lacks (a false positive) and missing one that it
-    contains (a false negative). The package reports both errors with
-    confidence intervals, and discrimination and threshold from signal
-    detection theory; measures false positives without hand coding, by
-    planting passages that name a provision without containing it; tests
-    whether a model reports provisions where it expects them rather than where
-    they are, by deleting one provision at a time; and corrects the share of
-    documents with each provision, with a hand-coded random sample or with
-    measured error rates (Rogan and Gladen 1978)
-    <doi:10.1093/oxfordjournals.aje.a112510>. Works with local models served by
-    'Ollama', the 'Claude' API, any 'OpenAI'-compatible service, or any R
-    function.
+Description: Tools to check how large language models err when they code
+    whether documents contain a category, such as a provision in a treaty, a
+    right in a constitution, or a pledge in a party manifesto. Instead of a
+    single agreement score, false positives and false negatives are reported
+    separately, with bootstrap confidence intervals and with the discrimination
+    and threshold of signal detection theory. Further functions insert passages
+    that name a category without containing it, which measures false positives
+    without hand coding; delete one category at a time from documents, which
+    tests whether a model reports categories where it expects them; and correct
+    estimated shares with a hand-coded random sample or with measured error
+    rates, see Rogan and Gladen (1978) <doi:10.1093/oxfordjournals.aje.a112510>.
+    Models can be run locally through 'Ollama', through the 'Claude' API or any
+    'OpenAI'-compatible service, or supplied as an R function.
 License: MIT + file LICENSE
 URL: https://github.com/LisaLechner/absentia
 BugReports: https://github.com/LisaLechner/absentia/issues
