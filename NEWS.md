@@ -1,5 +1,7 @@
 # absentia 0.2.0
 
+* `two_errors()` and `make_near_absence_test()` no longer change the random seed of the session.
+
 * The figures were redrawn: `plot_two_errors()` shows each model's two errors on one scale,
   joined by a bar whose length shows how far the model leans to one side; `plot_expectations()`
   draws a line from the true share to each model's expectation; all figures share the same panel

@@ -54,3 +54,9 @@ test_that("the mock is fooled by planted near-absences only as often as asked", 
   expect_equal(out$false_presence_pct[out$model == "always"], 100)
   expect_error(model_mock(constitution_rights, c(free_press = 0.5), fooled = 2))
 })
+
+test_that("the functions leave the random seed of the session unchanged", {
+  set.seed(42); before <- .Random.seed
+  test <- make_near_absence_test(toy_constitutions[1:3, ], constitution_rights)
+  expect_identical(.Random.seed, before)
+})

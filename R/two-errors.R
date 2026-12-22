@@ -22,7 +22,7 @@
 #'   answers concern edited copies).
 #' @param by `NULL` for one row per model, or `"category"` for one row per model and category.
 #' @param draws Number of bootstrap draws of documents for the 95% intervals.
-#' @param seed Random seed for the draws.
+#' @param seed Random seed for the draws. The random seed of your session stays unchanged.
 #' @return A tibble with one row per model (and category): `n_docs`, `n_absent`, `n_present`,
 #'   `false_presence_pct`, `false_absence_pct`, `discrimination`, `threshold`, each with `_low` and
 #'   `_high` for the 95% interval. With a truth that has no present categories (a near-absence
@@ -49,7 +49,7 @@ two_errors <- function(answers, truth, by = NULL, draws = 1000, seed = 1) {
   scored <- dplyr::inner_join(with_text, truth[, unique(c(keys, "present"))], by = keys)
   if (!nrow(scored)) cli::cli_abort("No answers with text match {.arg truth}: check {.field doc}, {.field version} and {.field category}.")
   groups <- c("model", by)
-  set.seed(seed)
+  withr::local_seed(seed)  # restores the random seed of the session on exit
   scored |>
     dplyr::group_by(dplyr::across(dplyr::all_of(groups))) |>
     dplyr::group_modify(function(d, k) error_row(d$claims_present, d$present, d$doc, draws)) |>

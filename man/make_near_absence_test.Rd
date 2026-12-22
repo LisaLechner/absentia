@@ -26,7 +26,8 @@ that regulates nothing). Several kinds give one edited text each.}
 \item{topic}{Short names of the categories as they would appear in a sentence, e.g.
 \code{c(free_press = "the freedom of the press")}. Defaults to the \code{definition}.}
 
-\item{seed}{Random seed for where the passage is put (in the middle half of the document).}
+\item{seed}{Random seed for where the passage is put (in the middle half of the document). The
+random seed of your session stays unchanged.}
 }
 \value{
 A tibble with one row per text to send (\code{id}, \code{version}, \code{category}, \code{edited},

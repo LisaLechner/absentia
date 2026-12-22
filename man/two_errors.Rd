@@ -18,7 +18,7 @@ answers concern edited copies).}
 
 \item{draws}{Number of bootstrap draws of documents for the 95\% intervals.}
 
-\item{seed}{Random seed for the draws.}
+\item{seed}{Random seed for the draws. The random seed of your session stays unchanged.}
 }
 \value{
 A tibble with one row per model (and category): \code{n_docs}, \code{n_absent}, \code{n_present},

@@ -19,7 +19,8 @@
 #'   that regulates nothing). Several kinds give one edited text each.
 #' @param topic Short names of the categories as they would appear in a sentence, e.g.
 #'   `c(free_press = "the freedom of the press")`. Defaults to the `definition`.
-#' @param seed Random seed for where the passage is put (in the middle half of the document).
+#' @param seed Random seed for where the passage is put (in the middle half of the document). The
+#'   random seed of your session stays unchanged.
 #' @return A tibble with one row per text to send (`id`, `version`, `category`, `edited`,
 #'   `mentions`, `removed_headings`, `text`), as from [make_removal_test()]. The answer key is
 #'   attached; get it with [near_absence_truth()].
@@ -46,7 +47,7 @@ make_near_absence_test <- function(documents, categories, kind = "importance", t
   if (length(missing_topics)) {
     cli::cli_abort("{.arg topic} has no entry for {.val {missing_topics}}.")
   }
-  set.seed(seed)
+  withr::local_seed(seed)  # restores the random seed of the session on exit
   texts <- list()
   key <- list()
   for (i in seq_len(nrow(documents))) {
