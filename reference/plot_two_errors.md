@@ -1,11 +1,12 @@
 # Plot the two errors of each model
 
-One row per model (or per category, with one symbol per model), two
-panels on the same scale: false presences on the left, false absences on
-the right, each with its 95% interval. A model far to the left in both
-panels works best. A model that is far to the left in one panel and far
-to the right in the other leans in one direction: choose it only if the
-error it avoids is the one that would hurt your research question more.
+One row per model: false presences (filled) and false absences (open) on
+one scale, each with its 95% interval, joined by a grey bar whose length
+shows how far the model leans to one side. With `by = "category"`, one
+row per category and one symbol per model, in two panels on the same
+scale. A model far to the left on both errors works best. A model with a
+long grey bar leans in one direction: choose it only if the error it
+avoids is the one that would hurt your research question more.
 
 ## Usage
 

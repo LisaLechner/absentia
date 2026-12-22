@@ -2,20 +2,33 @@
 
 ## absentia 0.2.0
 
+- The figures were redrawn:
+  [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md)
+  shows each model’s two errors on one scale, joined by a bar whose
+  length shows how far the model leans to one side;
+  [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
+  draws a line from the true share to each model’s expectation; all
+  figures share the same panel titles, drop the built-in title, scale
+  both panels to the data (from zero, the same in both), and keep the
+  legend close to the panels.
+
 - New
   [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md):
   false presences and false absences, discrimination (d’) and threshold,
   each with a 95% interval from bootstrap draws of documents, per model
   or per model and category.
+
 - New
   [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md):
   corrects the share of documents with each category with a hand-coded
   random sample, using both errors (difference estimator, unbiased under
   random sampling), with intervals for the corrected share and for the
   sample alone.
+
 - New
   [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md):
   both errors per model or per category, on one scale, with intervals.
+
 - New
   [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
   and
@@ -23,8 +36,10 @@
   plant passages that name a category without containing it (a statement
   of importance, a promise for later, an exception), so that false
   presences can be measured without any hand coding.
+
 - The README and the package description follow the five steps of the
   accompanying paper.
+
 - README figures are drawn at 300 dpi.
 
 ## absentia 0.1.0

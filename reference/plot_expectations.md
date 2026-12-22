@@ -2,11 +2,12 @@
 
 One row per category, ordered from the most to the least common. The
 black tick marks the share of documents that actually contain the
-category. Each coloured point is one model: the share of documents it
-expects to contain the category, when asked about each document without
-its text. A point to the right of the tick: the model expects the
-category more often than it occurs. A point on a placebo row: the model
-agrees with questions rather than reading.
+category. Each symbol is one model: the share of documents it expects to
+contain the category, when asked about each document without its text. A
+thin line joins the symbol to the tick, so its length shows how far the
+expectation is off. A symbol to the right of the tick: the model expects
+the category more often than it occurs. A symbol on a placebo row: the
+model agrees with questions rather than reading.
 
 ## Usage
 
