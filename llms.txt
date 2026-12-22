@@ -1,14 +1,16 @@
 # absentia
 
-absentia checks a language model before you let it code your documents.
-It is for researchers who use large language models (LLMs) to code
-whether texts contain something: whether a trade agreement has
-procurement obligations, a constitution guarantees free speech, or a
-manifesto pledges a tax cut. It tells you which errors a model makes,
-where in your texts it makes them, and how much they change your
-estimates.
+`absentia` is an R package that makes it easy to check how a large
+language model codes your documents before you rely on it. It is written
+for researchers who use language models to code whether texts contain
+something: whether a trade agreement has procurement obligations, a
+constitution guarantees free speech, or a manifesto pledges a tax cut.
+Users can compute both error rates of each model with confidence
+intervals, test for false positives without any hand coding, check
+whether a model reports categories where it expects them, and correct
+estimated shares with a small hand-coded sample.
 
-## The problem: one score hides two errors
+## Why two error rates
 
 A model that codes whether a document contains a category can err in two
 ways. It can report a category that the document lacks, a **false
@@ -40,7 +42,7 @@ A clearer definition in the prompt lowers false presences, but it raises
 false absences: it shifts the model’s threshold without making it
 discriminate better.
 
-## What absentia does
+## What the package does
 
 | Step | Why | Functions |
 |----|----|----|
