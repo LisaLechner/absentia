@@ -1,37 +1,42 @@
 
 <!-- README.md is generated from README.Rmd. Edit README.Rmd, then run devtools::build_readme(). -->
 
-# absentia
+# absentia <img src="man/figures/logo.png" align="right" height="139" alt="absentia logo" />
 
 <!-- badges: start -->
 
 [![R-CMD-check](https://github.com/LisaLechner/absentia/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/LisaLechner/absentia/actions/workflows/R-CMD-check.yaml)
-[![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
 MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/LisaLechner/absentia/blob/main/LICENSE.md)
 <!-- badges: end -->
 
-`absentia` is for social scientists who use large language models (LLMs)
-to code whether texts, such as treaties, constitutions, laws or
-manifestos, contain a category. It checks the two errors a model can
-make separately, before the model codes your whole corpus.
+absentia checks a language model before you let it code your documents.
+It is for researchers who use large language models (LLMs) to code
+whether texts contain something: whether a trade agreement has
+procurement obligations, a constitution guarantees free speech, or a
+manifesto pledges a tax cut. It tells you which errors a model makes,
+where in your texts it makes them, and how much they change your
+estimates.
 
 ## The problem: one score hides two errors
 
-A model that codes whether a text contains a category can err in two
-ways. It can report a category that the text lacks, a **false presence**
-(false positive), or miss one that the text contains, a **false
-absence** (false negative). Validations usually pool both in one score,
-such as accuracy, Cohen’s kappa or F1. That score hides the direction of
-the error. In 272 trade agreements, two models agreed with the expert
-coding of sanitary and phytosanitary measures equally well, with the
-same accuracy and kappa, yet one overstated the share of agreements with
-such provisions by 8 percentage points and the other understated it by 8
-(Lechner 2026).
+A model that codes whether a document contains a category can err in two
+ways. It can report a category that the document lacks, a **false
+positive**, or miss one that the document contains, a **false
+negative**. absentia calls them **false presences** and **false
+absences**, because what is wrong is the presence or absence of the
+category.
 
-The two errors also come from different places in a text, so they need
-different checks:
+Validations usually pool both errors in one score: accuracy, Cohen’s
+kappa or F1. That score hides which way the model is wrong, and the
+direction is what biases your results. In 272 trade agreements, two
+models agreed with the expert coding of sanitary and phytosanitary
+measures equally well, with the same kappa. Yet one overstated the share
+of agreements with such provisions by 8 percentage points and the other
+understated it by 8 (Lechner 2026).
+
+The two errors also come from different places in a text, so each needs
+its own check:
 
 - **False presences come from near-absences**: passages that name a
   category without containing it, such as general exceptions, promises
@@ -55,13 +60,22 @@ discriminate better.
 | 4\. Choose a model                                 | The error that hurts your question more decides         | `compare_models()`, `plot_models()`, `plot_categories()`           |
 | 5\. Correct the estimates with a hand-coded sample | Errors cancel or follow the text                        | `correct_with_sample()`, `correct_shares()`                        |
 
-False absences need a hand-coded sample: pass it as `truth` to
-`two_errors()`. Every run is saved by `ask_models()` with the model’s
-settings, so it can be resumed and traced.
+Steps 2 and 3 need no hand coding at all. False absences need a small
+hand-coded sample, which also serves the correction in step 5. Every
+answer is saved by `ask_models()` with the model’s settings, so a run
+can be resumed, traced and reported.
+
+absentia does not code your corpus for you, and it does not tell you
+which model is best in general. It tells you how a model errs on your
+documents and your categories, before you rely on it.
 
 ## Installation
 
 ``` r
+# from CRAN
+install.packages("absentia")
+
+# development version from GitHub
 # install.packages("pak")
 pak::pak("LisaLechner/absentia")
 ```

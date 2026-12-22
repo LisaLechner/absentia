@@ -13,6 +13,8 @@ This is a new submission.
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
+* Possibly misspelled words in DESCRIPTION: "Rogan" and "Gladen" are the authors of the cited
+  method (Rogan and Gladen 1978, <doi:10.1093/oxfordjournals.aje.a112510>), not misspellings.
 
 ## Notes for the reviewer
 
