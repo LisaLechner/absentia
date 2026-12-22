@@ -19,6 +19,10 @@
 
 - [`questions_without_text()`](https://lisalechner.github.io/absentia/reference/questions_without_text.md)
   : Questions without the text: what does the model expect?
+- [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
+  : Plant near-absences: a test that needs no hand coding
+- [`near_absence_truth()`](https://lisalechner.github.io/absentia/reference/near_absence_truth.md)
+  : The answer key of a near-absence test
 - [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md)
   : Build a removal test from your documents
 - [`remove_category()`](https://lisalechner.github.io/absentia/reference/remove_category.md)
@@ -52,6 +56,10 @@
 
 ## Compare the models
 
+- [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
+  : The two errors of a model, with intervals
+- [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md)
+  : Plot the two errors of each model
 - [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
   : Compare what the models expect with what the documents contain
 - [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
@@ -69,6 +77,8 @@
 
 ## Correct the coding
 
+- [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md)
+  : Correct a model's shares with a hand-coded random sample
 - [`correct_shares()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
   [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
   : Correct a model's coding for its known errors

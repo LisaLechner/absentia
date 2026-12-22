@@ -1,5 +1,32 @@
 # Changelog
 
+## absentia 0.2.0
+
+- New
+  [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md):
+  false presences and false absences, discrimination (d’) and threshold,
+  each with a 95% interval from bootstrap draws of documents, per model
+  or per model and category.
+- New
+  [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md):
+  corrects the share of documents with each category with a hand-coded
+  random sample, using both errors (difference estimator, unbiased under
+  random sampling), with intervals for the corrected share and for the
+  sample alone.
+- New
+  [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md):
+  both errors per model or per category, on one scale, with intervals.
+- New
+  [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
+  and
+  [`near_absence_truth()`](https://lisalechner.github.io/absentia/reference/near_absence_truth.md):
+  plant passages that name a category without containing it (a statement
+  of importance, a promise for later, an exception), so that false
+  presences can be measured without any hand coding.
+- The README and the package description follow the five steps of the
+  accompanying paper.
+- README figures are drawn at 300 dpi.
+
 ## absentia 0.1.0
 
 First version.

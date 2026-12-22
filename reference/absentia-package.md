@@ -1,11 +1,15 @@
-# absentia: check what a language model assumes before it codes your texts
+# absentia: check the false presences and false absences of language models
 
-When we code texts with a language model, we rarely ask what the model
-already believes about documents of this kind. Models trained on many
-constitutions "know" that nearly all guarantee freedom of expression,
-and may report that guarantee in a constitution that lacks it. absentia
-tests for this before your main coding run, so you can choose models on
-evidence and leave out those whose expectations leak into their coding.
+A language model that codes whether a text contains a category can err
+in two ways: it can report a category that the text lacks (a false
+presence) or miss one that the text contains (a false absence). One
+agreement score, such as accuracy, kappa or F1, pools the two and hides
+which way the bias goes. The two errors also come from different
+features of a text: false presences from passages that name a category
+without containing it (near-absences, such as exceptions or promises to
+negotiate later), false absences from short obligations buried in
+articles on other matters. absentia measures them separately and tests
+for each where it arises.
 
 ## Words used in this package
 
@@ -14,73 +18,73 @@ evidence and leave out those whose expectations leak into their coding.
   with
   [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md).
 
+- **False presence** (false positive): the model says a category is
+  there, but the text lacks it. **False absence** (false negative): the
+  model says it is absent, but the text contains it.
+
+- **Discrimination** and **threshold**: from signal detection theory.
+  Discrimination says how well a model tells present from absent; the
+  threshold says which way it leans. A change of the prompt that trades
+  one error for the other moves the threshold, not discrimination.
+
+- **Near-absence**: a passage that names a category without containing
+  it. Planted by
+  [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md),
+  it gives a test of false presences that needs no hand coding.
+
+- **Removal test**: documents from which the article on one category has
+  been deleted, so the category is absent by construction.
+
 - **Expectation**: how likely a model thinks a category is in a
-  document, judged from a short description of the document, without its
-  text. When expectations rather than the text decide a model's answer,
-  the model presumes what documents of this kind usually contain.
-
-- **Removal test**: documents in which the article on one category has
-  been deleted, so the category is absent by construction and no hand
-  coding is needed.
-
-- **False presence**: the model says a category is there, but the text
-  lacks it. **False absence**: the model says a category is absent, but
-  the text contains it.
-
-- **Leak**: false presences are more frequent where the model expected
-  the category. A model whose expectations leak says absent categories
-  are there, most often where they are common.
+  document, judged from a short description without the text. Where
+  expectations leak into the coding, false presences are most frequent
+  where the category is common.
 
 ## Workflow
 
 1.  Describe what you want to code:
     [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md),
     or start from
-    [constitution_rights](https://lisalechner.github.io/absentia/reference/constitution_rights.md).
+    [constitution_rights](https://lisalechner.github.io/absentia/reference/constitution_rights.md)
+    or
+    [trade_provisions](https://lisalechner.github.io/absentia/reference/trade_provisions.md).
 
-2.  Build the questions:
-    [`questions_without_text()`](https://lisalechner.github.io/absentia/reference/questions_without_text.md)
-    for the expectations;
-    [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md)
-    and
-    [`questions_with_text()`](https://lisalechner.github.io/absentia/reference/questions_with_text.md)
-    for the removal test. Check the edits with
-    [`check_removals()`](https://lisalechner.github.io/absentia/reference/check_removals.md)
-    and the size of the run with
-    [`estimate_cost()`](https://lisalechner.github.io/absentia/reference/estimate_cost.md).
-
-3.  Choose models
+2.  Choose models
     ([`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
     [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md),
     [`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md),
     [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md);
     [`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
-    shows how to set them up), check that each answers with
+    shows how), check that each answers with
     [`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md),
-    and send the questions with
+    and send questions with
     [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md).
 
-4.  Compare:
-    [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
-    counts each model's wrong answers, shown per category by
-    [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md)
-    and per model by
-    [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md);
-    [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md)
-    gives the table.
-
-5.  Explain:
-    [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md)
+3.  Measure both errors:
+    [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
     and
-    [`plot_expectations()`](https://lisalechner.github.io/absentia/reference/plot_expectations.md)
-    show what each model expects, which is where its wrong answers come
-    from.
+    [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md),
+    against a hand-coded sample (both errors) or a near-absence test
+    (false presences, no hand coding).
 
-6.  Correct: after coding all your documents with the chosen model,
+4.  Test where errors come from:
+    [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md),
+    [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md)
+    and
+    [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md);
+    choose with
+    [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md),
+    [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
+    and
+    [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md).
+
+5.  Correct: after coding all documents with the chosen model,
+    [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md)
+    corrects the shares with a hand-coded random sample;
     [`correct_shares()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
     and
     [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_shares.md)
-    correct its coding with the error rates from the test.
+    correct them with the error rates of a removal test.
 
 ## See also
 

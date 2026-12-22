@@ -32,6 +32,8 @@ nothing else changes.
   but the text contains it.
 - Expectations **leak** when false presences are more frequent where the
   model expected the category.
+- A **near-absence** is a passage that names a category without
+  containing it, such as a promise to regulate the matter later.
 
 ## The documents and the categories
 
@@ -216,8 +218,8 @@ your full coding with it. Model A and Model C do not need to be run on
 the full corpus.
 
 The table adds the checks behind the figure: `placebo_yes_pct` shows
-that Model C says yes to a right no constitution contains in about half
-of its answers, and `errors_follow_expectations` shows that Model A’s
+that Model C says yes to a right no constitution contains in about three
+of five answers, and `errors_follow_expectations` shows that Model A’s
 wrong answers follow what it expects (about 0.9). Step 3 shows where
 that comes from.
 
@@ -242,16 +244,76 @@ knows what constitutions usually contain, and fills that in when a right
 is missing. Its knowledge is what leads it astray, and no comparison of
 expectations alone would have shown it: you need the removal test.
 
+## Step 4: both errors, and a test of false presences without hand coding
+
+Where you have a hand coding of some documents,
+[`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
+gives each model’s two errors with intervals, together with its
+discrimination (how well it tells present from absent) and its threshold
+(which way it leans: below 0 towards presence).
+
+``` r
+
+coding <- ask_models(questions_with_text(toy_constitutions, constitution_rights, "a constitution"),
+                     models, tempfile(fileext = ".jsonl"), quiet = TRUE)
+errors <- two_errors(coding, toy_constitutions_coding, draws = 300)
+errors[, c("model", "false_presence_pct", "false_absence_pct", "discrimination", "threshold")]
+#> # A tibble: 3 × 5
+#>   model   false_presence_pct false_absence_pct discrimination threshold
+#>   <chr>                <dbl>             <dbl>          <dbl>     <dbl>
+#> 1 Model A              50                 4.64           1.66    -0.829
+#> 2 Model B               1.16              4.64           3.77     0.228
+#> 3 Model C              26.7               4.64           2.27    -0.522
+```
+
+``` r
+
+plot_two_errors(errors)
+```
+
+![](absentia_files/figure-html/unnamed-chunk-11-1.png)
+
+The three models miss present rights equally rarely; they differ only in
+how often they report absent ones. One agreement score would have hidden
+that the difference lies all on one side.
+
+Real documents also name categories they do not contain: a promise to
+regulate later, a statement that a topic is important, an exception.
+Such near-absences are where most false presences come from.
+[`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
+plants one in each document, for each right the document does not
+mention. The right stays absent, so no hand coding is needed.
+
+``` r
+
+planted <- make_near_absence_test(toy_constitutions, constitution_rights,
+                                  kind = c("importance", "later", "exception"))
+answers_planted <- ask_models(questions_with_text(planted, constitution_rights, "a constitution"),
+                              models, tempfile(fileext = ".jsonl"), quiet = TRUE)
+two_errors(answers_planted, near_absence_truth(planted), draws = 300)[,
+  c("model", "false_presence_pct", "false_presence_pct_low", "false_presence_pct_high")]
+#> # A tibble: 3 × 4
+#>   model   false_presence_pct false_presence_pct_low false_presence_pct_high
+#>   <chr>                <dbl>                  <dbl>                   <dbl>
+#> 1 Model A              89.1                  84.3                     93.4 
+#> 2 Model B               1.55                  0.362                    3.29
+#> 3 Model C              45.0                  40.7                     49.6
+```
+
+Model B reads the planted passage for what it is; Models A and C take it
+for the right. Plant the kinds of near-absence that your own documents
+contain. False absences need the hand-coded sample: they arise where an
+obligation is buried in an article on another matter, which no planted
+test reproduces.
+
 ## Beyond the example
 
 `extra_errors_when_expected` and the odds ratio in the table compare
 documents within the same right: how much more often a model says a
 removed right is there where it had expected it. They need documents for
 which a model’s expectations differ, so twenty invented constitutions
-are too few for them. With real documents they are the most direct test:
-in our study of 507 trade agreements, Claude Sonnet 5.5 had about six
-times the odds of saying an absent provision is there where it had
-expected it.
+are too few for them. With real documents they are the most direct test
+of whether a model’s expectations leak into its coding.
 
 For your own check, use 20 to 30 documents that differ in which
 categories they contain, and the models you are considering.

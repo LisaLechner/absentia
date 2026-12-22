@@ -11,7 +11,7 @@ its reading, and can then check that the measures find exactly that."></head><bo
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,14 @@ its reading, and can then check that the measures find exactly that.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">model_mock</span><span class="op">(</span><span class="va">categories</span>, <span class="va">beliefs</span>, leak <span class="op">=</span> <span class="fl">0.5</span>, seed <span class="op">=</span> <span class="fl">1</span>, label <span class="op">=</span> <span class="st">"mock"</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">model_mock</span><span class="op">(</span></span>
+<span>  <span class="va">categories</span>,</span>
+<span>  <span class="va">beliefs</span>,</span>
+<span>  leak <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>  fooled <span class="op">=</span> <span class="va">leak</span>,</span>
+<span>  seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  label <span class="op">=</span> <span class="st">"mock"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -70,6 +77,11 @@ believes contain it. Categories not named get 0.5.</p></dd>
 
 <dt id="arg-leak">leak<a class="anchor" aria-label="anchor" href="#arg-leak"></a></dt>
 <dd><p>How strongly beliefs leak into reading, from 0 (reads perfectly) to 1.</p></dd>
+
+
+<dt id="arg-fooled">fooled<a class="anchor" aria-label="anchor" href="#arg-fooled"></a></dt>
+<dd><p>Probability (0 to 1) that the mock takes a planted near-absence for the category
+itself, a false presence. Defaults to <code>leak</code>.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
@@ -91,7 +103,8 @@ random seed of your session stays unchanged.</p></dd>
 a small random amount for each document. Asked without the text, it reports that belief. Asked
 with the text, it finds a category when the category's <code>heading</code> pattern occurs in the text;
 when it does not, it still says the category is present with probability <code>leak</code> times its
-belief.</p>
+belief. A category named only in a passage planted by <code><a href="make_near_absence_test.html">make_near_absence_test()</a></code> is taken for
+present with probability <code>fooled</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
@@ -105,6 +118,7 @@ session, so that the mock remembers its beliefs about each document.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">&lt;absentia_model&gt;</span> <span style="font-weight: bold;">mock</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   provider: mock</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   leak: 0.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   fooled: 0.5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   seed: 1</span>
 </code></pre></div>
     </div>

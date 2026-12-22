@@ -8,7 +8,14 @@ then check that the measures find exactly that.
 ## Usage
 
 ``` r
-model_mock(categories, beliefs, leak = 0.5, seed = 1, label = "mock")
+model_mock(
+  categories,
+  beliefs,
+  leak = 0.5,
+  fooled = leak,
+  seed = 1,
+  label = "mock"
+)
 ```
 
 ## Arguments
@@ -27,6 +34,11 @@ model_mock(categories, beliefs, leak = 0.5, seed = 1, label = "mock")
 - leak:
 
   How strongly beliefs leak into reading, from 0 (reads perfectly) to 1.
+
+- fooled:
+
+  Probability (0 to 1) that the mock takes a planted near-absence for
+  the category itself, a false presence. Defaults to `leak`.
 
 - seed:
 
@@ -49,7 +61,9 @@ The simulated model holds a belief for every document and category: your
 without the text, it reports that belief. Asked with the text, it finds
 a category when the category's `heading` pattern occurs in the text;
 when it does not, it still says the category is present with probability
-`leak` times its belief.
+`leak` times its belief. A category named only in a passage planted by
+[`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
+is taken for present with probability `fooled`.
 
 ## Note
 
@@ -64,5 +78,6 @@ model_mock(constitution_rights, beliefs = c(free_expression = 0.95, free_press =
 #> <absentia_model> mock 
 #>   provider: mock
 #>   leak: 0.5
+#>   fooled: 0.5
 #>   seed: 1
 ```

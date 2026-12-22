@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,6 +94,9 @@ there, but the text lacks it. A <strong>false absence</strong>: the
 model says a category is absent, but the text contains it.</li>
 <li>Expectations <strong>leak</strong> when false presences are more
 frequent where the model expected the category.</li>
+<li>A <strong>near-absence</strong> is a passage that names a category
+without containing it, such as a promise to regulate the matter
+later.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -264,7 +267,7 @@ your full coding with it. Model A and Model C do not need to be run on
 the full corpus.</p>
 <p>The table adds the checks behind the figure:
 <code>placebo_yes_pct</code> shows that Model C says yes to a right no
-constitution contains in about half of its answers, and
+constitution contains in about three of five answers, and
 <code>errors_follow_expectations</code> shows that Model A’s wrong
 answers follow what it expects (about 0.9). Step 3 shows where that
 comes from.</p>
@@ -287,6 +290,56 @@ is missing. Its knowledge is what leads it astray, and no comparison of
 expectations alone would have shown it: you need the removal test.</p>
 </div>
 <div class="section level2">
+<h2 id="step-4-both-errors-and-a-test-of-false-presences-without-hand-coding">Step 4: both errors, and a test of false presences without hand
+coding<a class="anchor" aria-label="anchor" href="#step-4-both-errors-and-a-test-of-false-presences-without-hand-coding"></a>
+</h2>
+<p>Where you have a hand coding of some documents,
+<code><a href="../reference/two_errors.html">two_errors()</a></code> gives each model’s two errors with intervals,
+together with its discrimination (how well it tells present from absent)
+and its threshold (which way it leans: below 0 towards presence).</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">coding</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span>, <span class="st">"a constitution"</span><span class="op">)</span>,</span>
+<span>                     <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/two_errors.html">two_errors</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">toy_constitutions_coding</span>, draws <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="va">errors</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"false_presence_pct"</span>, <span class="st">"false_absence_pct"</span>, <span class="st">"discrimination"</span>, <span class="st">"threshold"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
+<span><span class="co">#&gt;   model   false_presence_pct false_absence_pct discrimination threshold</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Model A              50                 4.64           1.66    -<span style="color: #BB0000;">0.829</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Model B               1.16              4.64           3.77     0.228</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Model C              26.7               4.64           2.27    -<span style="color: #BB0000;">0.522</span></span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_two_errors.html">plot_two_errors</a></span><span class="op">(</span><span class="va">errors</span><span class="op">)</span></span></code></pre></div>
+<p><img src="absentia_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="672"></p>
+<p>The three models miss present rights equally rarely; they differ only
+in how often they report absent ones. One agreement score would have
+hidden that the difference lies all on one side.</p>
+<p>Real documents also name categories they do not contain: a promise to
+regulate later, a statement that a topic is important, an exception.
+Such near-absences are where most false presences come from.
+<code><a href="../reference/make_near_absence_test.html">make_near_absence_test()</a></code> plants one in each document, for
+each right the document does not mention. The right stays absent, so no
+hand coding is needed.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">planted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_near_absence_test.html">make_near_absence_test</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span>,</span>
+<span>                                  kind <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"importance"</span>, <span class="st">"later"</span>, <span class="st">"exception"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">answers_planted</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">planted</span>, <span class="va">constitution_rights</span>, <span class="st">"a constitution"</span><span class="op">)</span>,</span>
+<span>                              <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/two_errors.html">two_errors</a></span><span class="op">(</span><span class="va">answers_planted</span>, <span class="fu"><a href="../reference/near_absence_truth.html">near_absence_truth</a></span><span class="op">(</span><span class="va">planted</span><span class="op">)</span>, draws <span class="op">=</span> <span class="fl">300</span><span class="op">)</span><span class="op">[</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"false_presence_pct"</span>, <span class="st">"false_presence_pct_low"</span>, <span class="st">"false_presence_pct_high"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
+<span><span class="co">#&gt;   model   false_presence_pct false_presence_pct_low false_presence_pct_high</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Model A              89.1                  84.3                     93.4 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Model B               1.55                  0.362                    3.29</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Model C              45.0                  40.7                     49.6</span></span></code></pre></div>
+<p>Model B reads the planted passage for what it is; Models A and C take
+it for the right. Plant the kinds of near-absence that your own
+documents contain. False absences need the hand-coded sample: they arise
+where an obligation is buried in an article on another matter, which no
+planted test reproduces.</p>
+</div>
+<div class="section level2">
 <h2 id="beyond-the-example">Beyond the example<a class="anchor" aria-label="anchor" href="#beyond-the-example"></a>
 </h2>
 <p><code>extra_errors_when_expected</code> and the odds ratio in the
@@ -294,9 +347,8 @@ table compare documents within the same right: how much more often a
 model says a removed right is there where it had expected it. They need
 documents for which a model’s expectations differ, so twenty invented
 constitutions are too few for them. With real documents they are the
-most direct test: in our study of 507 trade agreements, Claude Sonnet
-5.5 had about six times the odds of saying an absent provision is there
-where it had expected it.</p>
+most direct test of whether a model’s expectations leak into its
+coding.</p>
 <p>For your own check, use 20 to 30 documents that differ in which
 categories they contain, and the models you are considering.
 <code><a href="../articles/setup.html">vignette("setup")</a></code> shows how to set up the models, and
