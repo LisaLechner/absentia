@@ -1,4 +1,12 @@
-# absentia: check the false presences and false absences of language models
+# absentia: check the false positives and false negatives of language models
+
+absentia is for researchers who use large language models to code
+whether documents contain something, such as a provision in a treaty, a
+right in a constitution or a pledge in a manifesto. It checks how a
+model errs on your documents and categories before you rely on its
+coding, and corrects estimates for the errors that remain.
+
+## Details
 
 A language model that codes whether a text contains a category can err
 in two ways: it can report a category that the text lacks (a false
@@ -18,9 +26,9 @@ for each where it arises.
   with
   [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md).
 
-- **False presence** (false positive): the model says a category is
-  there, but the text lacks it. **False absence** (false negative): the
-  model says it is absent, but the text contains it.
+- **False presence** (a false positive): the model says a category is
+  there, but the text lacks it. **False absence** (a false negative):
+  the model says it is absent, but the text contains it.
 
 - **Discrimination** and **threshold**: from signal detection theory.
   Discrimination says how well a model tells present from absent; the

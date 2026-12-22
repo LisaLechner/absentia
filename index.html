@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Check the False Presences and False Absences of Language Models Before They Code Texts • absentia</title>
+<title>Check the False Positives and False Negatives of Language Models • absentia</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Check the False Presences and False Absences of Language Models Before They Code Texts">
-<meta name="description" content="Social scientists increasingly use large language models to code whether texts contain a category, and validate them with one agreement score that pools two errors: reporting a category that a text lacks (a false presence) and missing one that it contains (a false absence). The two errors have different causes and need different checks. absentia measures both separately, with discrimination and threshold from signal detection theory; plants passages that name a category without containing it, so that false presences can be measured without hand coding; deletes one category at a time from real documents to see whether a model reports it where it expects it; and corrects estimated shares with both error rates (Rogan and Gladen 1978) &lt;doi:10.1093/oxfordjournals.aje.a112510&gt;. Works with local models served by Ollama, the Claude API, any OpenAI-compatible service, or any R function.">
-<meta property="og:description" content="Social scientists increasingly use large language models to code whether texts contain a category, and validate them with one agreement score that pools two errors: reporting a category that a text lacks (a false presence) and missing one that it contains (a false absence). The two errors have different causes and need different checks. absentia measures both separately, with discrimination and threshold from signal detection theory; plants passages that name a category without containing it, so that false presences can be measured without hand coding; deletes one category at a time from real documents to see whether a model reports it where it expects it; and corrects estimated shares with both error rates (Rogan and Gladen 1978) &lt;doi:10.1093/oxfordjournals.aje.a112510&gt;. Works with local models served by Ollama, the Claude API, any OpenAI-compatible service, or any R function.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Check the False Positives and False Negatives of Language Models">
+<meta name="description" content="Tools for researchers who use large language models to code documents, for example whether a treaty, law, constitution or party manifesto contains a given provision. Such coding is usually validated with one agreement score, such as accuracy, Cohens kappa or F1. One score pools two errors that bias results in opposite directions: reporting a provision that a document lacks (a false positive) and missing one that it contains (a false negative). The package reports both errors with confidence intervals, and discrimination and threshold from signal detection theory; measures false positives without hand coding, by planting passages that name a provision without containing it; tests whether a model reports provisions where it expects them rather than where they are, by deleting one provision at a time; and corrects the share of documents with each provision, with a hand-coded random sample or with measured error rates (Rogan and Gladen 1978) &lt;doi:10.1093/oxfordjournals.aje.a112510&gt;. Works with local models served by Ollama, the Claude API, any OpenAI'-compatible service, or any R function.">
+<meta property="og:description" content="Tools for researchers who use large language models to code documents, for example whether a treaty, law, constitution or party manifesto contains a given provision. Such coding is usually validated with one agreement score, such as accuracy, Cohens kappa or F1. One score pools two errors that bias results in opposite directions: reporting a provision that a document lacks (a false positive) and missing one that it contains (a false negative). The package reports both errors with confidence intervals, and discrimination and threshold from signal detection theory; measures false positives without hand coding, by planting passages that name a provision without containing it; tests whether a model reports provisions where it expects them rather than where they are, by deleting one provision at a time; and corrects the share of documents with each provision, with a hand-coded random sample or with measured error rates (Rogan and Gladen 1978) &lt;doi:10.1093/oxfordjournals.aje.a112510&gt;. Works with local models served by Ollama, the Claude API, any OpenAI'-compatible service, or any R function.">
+<meta property="og:image" content="https://lisalechner.github.io/absentia/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -54,16 +55,19 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="absentia">absentia<a class="anchor" aria-label="anchor" href="#absentia"></a>
-</h1></div>
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="absentia-">absentia <a class="anchor" aria-label="anchor" href="#absentia-"></a>
+</h1>
+</div>
 <!-- badges: start -->
 
-<p><code>absentia</code> is for social scientists who use large language models (LLMs) to code whether texts, such as treaties, constitutions, laws or manifestos, contain a category. It checks the two errors a model can make separately, before the model codes your whole corpus.</p>
+<p>absentia checks a language model before you let it code your documents. It is for researchers who use large language models (LLMs) to code whether texts contain something: whether a trade agreement has procurement obligations, a constitution guarantees free speech, or a manifesto pledges a tax cut. It tells you which errors a model makes, where in your texts it makes them, and how much they change your estimates.</p>
 <div class="section level2">
 <h2 id="the-problem-one-score-hides-two-errors">The problem: one score hides two errors<a class="anchor" aria-label="anchor" href="#the-problem-one-score-hides-two-errors"></a>
 </h2>
-<p>A model that codes whether a text contains a category can err in two ways. It can report a category that the text lacks, a <strong>false presence</strong> (false positive), or miss one that the text contains, a <strong>false absence</strong> (false negative). Validations usually pool both in one score, such as accuracy, Cohen’s kappa or F1. That score hides the direction of the error. In 272 trade agreements, two models agreed with the expert coding of sanitary and phytosanitary measures equally well, with the same accuracy and kappa, yet one overstated the share of agreements with such provisions by 8 percentage points and the other understated it by 8 (Lechner 2026).</p>
-<p>The two errors also come from different places in a text, so they need different checks:</p>
+<p>A model that codes whether a document contains a category can err in two ways. It can report a category that the document lacks, a <strong>false positive</strong>, or miss one that the document contains, a <strong>false negative</strong>. absentia calls them <strong>false presences</strong> and <strong>false absences</strong>, because what is wrong is the presence or absence of the category.</p>
+<p>Validations usually pool both errors in one score: accuracy, Cohen’s kappa or F1. That score hides which way the model is wrong, and the direction is what biases your results. In 272 trade agreements, two models agreed with the expert coding of sanitary and phytosanitary measures equally well, with the same kappa. Yet one overstated the share of agreements with such provisions by 8 percentage points and the other understated it by 8 (Lechner 2026).</p>
+<p>The two errors also come from different places in a text, so each needs its own check:</p>
 <ul>
 <li>
 <strong>False presences come from near-absences</strong>: passages that name a category without containing it, such as general exceptions, promises to negotiate later or references to other treaties. They leave a trace, because the model quotes the passage it relied on.</li>
@@ -124,13 +128,18 @@
 </tr>
 </tbody>
 </table>
-<p>False absences need a hand-coded sample: pass it as <code>truth</code> to <code><a href="reference/two_errors.html">two_errors()</a></code>. Every run is saved by <code><a href="reference/ask_models.html">ask_models()</a></code> with the model’s settings, so it can be resumed and traced.</p>
+<p>Steps 2 and 3 need no hand coding at all. False absences need a small hand-coded sample, which also serves the correction in step 5. Every answer is saved by <code><a href="reference/ask_models.html">ask_models()</a></code> with the model’s settings, so a run can be resumed, traced and reported.</p>
+<p>absentia does not code your corpus for you, and it does not tell you which model is best in general. It tells you how a model errs on your documents and your categories, before you rely on it.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
+<code class="sourceCode R"><span><span class="co"># from CRAN</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"absentia"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># development version from GitHub</span></span>
+<span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"LisaLechner/absentia"</span><span class="op">)</span></span></code></pre></div>
 <p>You need R 4.1 or later, and <code>ggplot2</code> for the figures. absentia does not include language models: it tests the models you can reach, locally through <a href="https://ollama.com" class="external-link">Ollama</a> (free, nothing leaves your computer) or through an API such as Anthropic’s or OpenAI’s (you need a key and pay per use). <code><a href="articles/setup.html">vignette("setup")</a></code> explains both, and <code><a href="reference/check_models.html">check_models()</a></code> tells you whether each model answers.</p>
 </div>
@@ -275,7 +284,6 @@
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
 <li><a href="https://github.com/LisaLechner/absentia/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/LisaLechner/absentia/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://github.com/LisaLechner/absentia/blob/main/LICENSE.md" class="external-link"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></li>
 </ul>
 </div>

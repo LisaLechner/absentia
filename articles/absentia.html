@@ -56,8 +56,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Get started</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Get started</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/LisaLechner/absentia/blob/main/vignettes/absentia.Rmd" class="external-link"><code>vignettes/absentia.Rmd</code></a></small>
@@ -69,9 +68,10 @@
 <p>Suppose you want to code which constitutions guarantee freedom of the
 press, the right to vote or a ban on the death penalty, and you plan to
 let a language model do the coding. Before you send hundreds of
-constitutions to several models, check what each model assumes about
-constitutions, and whether those assumptions show up in its answers.
-This article walks through that check.</p>
+constitutions to several models, check how each model errs: whether it
+reports rights that a constitution lacks, misses rights that it grants,
+and whether what it assumes about constitutions shows up in its answers.
+This article walks through these checks.</p>
 <p>It uses twenty invented constitutions and two simulated models, so it
 runs without a model server or an API key. With real models, you replace
 <code><a href="../reference/model_mock.html">model_mock()</a></code> by <code><a href="../reference/models.html">model_ollama()</a></code>,
