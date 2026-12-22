@@ -41,7 +41,8 @@ two_errors(answers, truth, by = NULL, draws = 1000, seed = 1)
 
 - seed:
 
-  Random seed for the draws.
+  Random seed for the draws. The random seed of your session stays
+  unchanged.
 
 ## Value
 

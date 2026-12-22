@@ -2,6 +2,11 @@
 
 ## absentia 0.2.0
 
+- [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
+  and
+  [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
+  no longer change the random seed of the session.
+
 - The figures were redrawn:
   [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md)
   shows each model’s two errors on one scale, joined by a bar whose

@@ -51,7 +51,7 @@ make_near_absence_test(
 - seed:
 
   Random seed for where the passage is put (in the middle half of the
-  document).
+  document). The random seed of your session stays unchanged.
 
 ## Value
 
