@@ -27,8 +27,8 @@ then marked by a vertical bar.}
 A ggplot object.
 }
 \description{
-One row per category. An open circle marks the share the model reports, a filled circle the
-share corrected with the hand-coded sample, with its interval. The thin line between them is the
+One row per category, with a key above the panel. An open circle marks the share the model
+reports, a filled circle the share corrected with the hand-coded sample, with its interval. The thin line between them is the
 model's bias in this corpus. With \code{by} in \code{\link[=correct_with_sample]{correct_with_sample()}} and two groups, \code{show = "difference"} draws the difference between the groups instead, against a line at zero: the
 place where a model can report a trend that the texts do not contain.
 }

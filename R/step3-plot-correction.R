@@ -1,7 +1,7 @@
 #' Draw the model's shares next to the corrected ones
 #'
-#' One row per category. An open circle marks the share the model reports, a filled circle the
-#' share corrected with the hand-coded sample, with its interval. The thin line between them is the
+#' One row per category, with a key above the panel. An open circle marks the share the model
+#' reports, a filled circle the share corrected with the hand-coded sample, with its interval. The thin line between them is the
 #' model's bias in this corpus. With `by` in [correct_with_sample()] and two groups, `show =
 #' "difference"` draws the difference between the groups instead, against a line at zero: the
 #' place where a model can report a trend that the texts do not contain.
@@ -58,6 +58,13 @@ plot_correction <- function(corrections, show = c("shares", "difference"), base_
   d$above <- d$row + 0.22
   moved <- d[abs(d$corrected_pct - d$model_pct) >= 0.5, ]
   truth <- if ("true_pct" %in% names(d)) d[!is.na(d$true_pct), ] else d[0, ]
+  # one point layer, so that the key shows each mark once
+  keys <- c(paste("reported by", d$model[1]), "corrected, with confidence interval", paste("true", what))
+  marks <- dplyr::bind_rows(
+    tibble::tibble(x = d$model_pct, row = d$row, panel = d$panel, mark = keys[1]),
+    tibble::tibble(x = d$corrected_pct, row = d$row, panel = d$panel, mark = keys[2]),
+    tibble::tibble(x = truth$true_pct, row = truth$row, panel = truth$panel, mark = rep(keys[3], nrow(truth))))
+  marks$mark <- factor(marks$mark, levels = keys)
   ggplot2::ggplot(d, ggplot2::aes(y = .data$row)) +
     row_guides(rows) +
     zero +
@@ -66,15 +73,20 @@ plot_correction <- function(corrections, show = c("shares", "difference"), base_
                           arrow = ggplot2::arrow(length = ggplot2::unit(1.6, "mm"), type = "open")) +
     ggplot2::geom_segment(ggplot2::aes(x = .data$corrected_low, xend = .data$corrected_high, yend = .data$row),
                           linewidth = 0.4, na.rm = TRUE) +
-    ggplot2::geom_point(ggplot2::aes(x = .data$model_pct), shape = 21, fill = "white", size = 2.4, stroke = 0.6) +
-    ggplot2::geom_point(ggplot2::aes(x = .data$corrected_pct), shape = 16, size = 2.4) +
-    (if (nrow(truth)) ggplot2::geom_point(data = truth, ggplot2::aes(x = .data$true_pct), shape = 124, size = 4.5, colour = "grey35")) +
+    ggplot2::geom_point(data = marks, ggplot2::aes(x = .data$x, shape = .data$mark, size = .data$mark, colour = .data$mark),
+                        fill = "white", stroke = 0.6) +
+    ggplot2::scale_shape_manual(NULL, values = stats::setNames(c(21, 16, 124), keys), breaks = keys[keys %in% marks$mark]) +
+    ggplot2::scale_size_manual(NULL, values = stats::setNames(c(2.4, 2.4, 4.5), keys), breaks = keys[keys %in% marks$mark],
+                               guide = ggplot2::guide_legend(override.aes = list(size = c(2.4, 2.4, 3.2)[keys %in% marks$mark]))) +
+    ggplot2::scale_colour_manual(NULL, values = stats::setNames(c("black", "black", "grey35"), keys), breaks = keys[keys %in% marks$mark]) +
     (if (length(levels(d$panel)) > 1) ggplot2::facet_wrap(ggplot2::vars(.data$panel), nrow = 1)) +
     x_axis +
     rows_axis(rows) +
     ggplot2::labs(caption = paste0(
-      "Open: the ", what, " that ", d$model[1], " reports. Filled: the ", what, " corrected with the hand-coded sample,\n",
-      "with its confidence interval. The grey arrow shows how far the correction moves the model's ", what, ".",
-      if (nrow(truth)) paste0("\nVertical bar: the true ", what, ", known here because the data are simulated.") else "")) +
-    theme_absentia(base_family, base_size)
+      "The grey arrow shows how far the hand-coded sample moves the model's ", what, ".",
+      if (nrow(truth)) paste0("\nThe true ", what, " is known here only because the data are simulated.") else "")) +
+    theme_absentia(base_family, base_size) +
+    ggplot2::theme(legend.text = ggplot2::element_text(size = base_size * 0.9),
+                   legend.box.spacing = ggplot2::unit(10, "pt"),
+                   legend.key.width = ggplot2::unit(10, "pt"))
 }
