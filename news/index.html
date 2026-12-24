@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,46 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.3.0" id="absentia-030">absentia 0.3.0<a class="anchor" aria-label="anchor" href="#absentia-030"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-3-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-3-0"></a></h3>
+<ul><li>
+<code>correct_shares()</code> is removed. It corrected with the Rogan-Gladen formula and error rates from a planted test, which need not hold in real texts: a model can fail a planted test far more or less often than it errs in your documents. All corrections now use a hand-coded random sample of your own documents.</li>
+<li>
+<code>correct_coding(coding, truth)</code> now takes a hand-coded sample and gives, for each document, the share of sampled documents with the same answer of the model that contain the category; sampled documents keep their hand coding. Its output columns are <code>claims_present</code>, <code>prob_present</code> and <code>hand_coded</code>.</li>
+<li>
+<code><a href="../reference/correct_with_sample.html">correct_with_sample()</a></code>: the argument <code>sample_truth</code> is now <code>truth</code>, as in <code><a href="../reference/two_errors.html">two_errors()</a></code>.</li>
+<li>
+<code><a href="../reference/compare_errors.html">compare_errors()</a></code> (new in 0.3.0 development versions): the interval columns are <code>difference_low</code> and <code>difference_high</code>, and <code>clear</code> is now <code>excludes_zero</code>.</li>
+<li>The corrections refuse codings that contain edited test copies of a document (<code>version</code>), which were silently averaged with the original.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/correct_with_sample.html">correct_with_sample()</a></code> corrects within groups (<code>by</code>, a data frame of <code>doc</code> and <code>group</code>) and, with two groups, gives their difference with its interval. A model’s errors can differ between groups and then create or hide a difference; corrections within groups remove this.</li>
+<li>
+<code>correct_with_sample(split = "answer")</code>: post-stratification on the model’s answer (Tenenbein 1970), often more precise than the difference estimator.</li>
+<li>New <code><a href="../reference/compare_errors.html">compare_errors()</a></code>: differences between models in both errors, discrimination and threshold, on the documents both answered, with paired bootstrap intervals; <code>against</code> compares every model with one reference model.</li>
+<li>
+<code><a href="../reference/make_near_absence_test.html">make_near_absence_test()</a></code> now also works on documents without numbered articles, such as party manifestos: the passage becomes a paragraph of its own.</li>
+<li>
+<code><a href="../reference/two_errors.html">two_errors()</a></code> gains <code>level</code>, and says when pooled rates mix categories whose shares differ widely.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="better-intervals-0-3-0">Better intervals<a class="anchor" aria-label="anchor" href="#better-intervals-0-3-0"></a></h3>
+<ul><li>
+<code><a href="../reference/correct_with_sample.html">correct_with_sample()</a></code>: the interval of the corrected share uses the t distribution and is never narrower than one based on an Agresti-Coull estimate of the share of disagreements; the interval of the sample alone is a Wilson interval. The intervals of 0.2.0 had width zero when the sample contained no disagreement. In simulations (<code>data-raw/coverage.R</code>), coverage is now at least 93 per cent in every setting (n = 20 to 100), against as little as 33 per cent before.</li>
+<li>
+<code><a href="../reference/two_errors.html">two_errors()</a></code>: the intervals of the two errors are never narrower than a Wilson interval on the number of document-category pairs; <code>n_absent</code> and <code>n_present</code> now count these pairs, not answers.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="figures-0-3-0">Figures<a class="anchor" aria-label="anchor" href="#figures-0-3-0"></a></h3>
+<ul><li>Models keep triangles, squares and diamonds in every figure; circles are reserved for the two errors in <code><a href="../reference/plot_two_errors.html">plot_two_errors()</a></code>, and <code><a href="../reference/plot_models.html">plot_models()</a></code> shows categories as grey dots.</li>
+<li>
+<code>plot_two_errors(by = "category")</code> orders categories from the most common to the rarest and gives the number of cases behind each rate.</li>
+</ul></div>
+</div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="absentia-020">absentia 0.2.0<a class="anchor" aria-label="anchor" href="#absentia-020"></a></h2>
 <ul><li><p><code><a href="../reference/two_errors.html">two_errors()</a></code> and <code><a href="../reference/make_near_absence_test.html">make_near_absence_test()</a></code> no longer change the random seed of the session.</p></li>
 <li><p>The figures were redrawn: <code><a href="../reference/plot_two_errors.html">plot_two_errors()</a></code> shows each model’s two errors on one scale, joined by a bar whose length shows how far the model leans to one side; <code><a href="../reference/plot_expectations.html">plot_expectations()</a></code> draws a line from the true share to each model’s expectation; all figures share the same panel titles, drop the built-in title, scale both panels to the data (from zero, the same in both), and keep the legend close to the panels.</p></li>
@@ -55,7 +95,7 @@
 <li>First test, what the models expect: <code><a href="../reference/questions_without_text.html">questions_without_text()</a></code>, <code><a href="../reference/compare_expectations.html">compare_expectations()</a></code>, <code><a href="../reference/plot_expectations.html">plot_expectations()</a></code>.</li>
 <li>Second test, the removal test: <code><a href="../reference/make_removal_test.html">make_removal_test()</a></code>, <code><a href="../reference/remove_category.html">remove_category()</a></code>, <code><a href="../reference/check_removals.html">check_removals()</a></code>, <code><a href="../reference/removal_truth.html">removal_truth()</a></code>, <code><a href="../reference/questions_with_text.html">questions_with_text()</a></code>, <code><a href="../reference/test_removals.html">test_removals()</a></code>, <code><a href="../reference/plot_categories.html">plot_categories()</a></code>.</li>
 <li>Decide: <code><a href="../reference/compare_models.html">compare_models()</a></code> and <code><a href="../reference/plot_models.html">plot_models()</a></code> bring both tests together, one row per model.</li>
-<li>Correct: <code><a href="../reference/correct_shares.html">correct_shares()</a></code> and <code><a href="../reference/correct_shares.html">correct_coding()</a></code> use the test’s error rates to correct a model’s coding of all documents, by category and by what the model expected.</li>
+<li>Correct: <code>correct_shares()</code> and <code><a href="../reference/correct_coding.html">correct_coding()</a></code> use the test’s error rates to correct a model’s coding of all documents, by category and by what the model expected.</li>
 <li>Models: <code><a href="../reference/models.html">model_ollama()</a></code>, <code><a href="../reference/models.html">model_anthropic()</a></code>, <code><a href="../reference/models.html">model_openai()</a></code>, <code><a href="../reference/models.html">model_function()</a></code> and the simulated <code><a href="../reference/model_mock.html">model_mock()</a></code>; <code><a href="../reference/check_models.html">check_models()</a></code> tells whether each model answers, and if not, why; <code><a href="../articles/setup.html">vignette("setup")</a></code> explains how to install a local model or get an API key.</li>
 <li>Runs: <code><a href="../reference/ask_models.html">ask_models()</a></code> saves every answer as it arrives, resumes where a run stopped, and stops after one call if a model cannot be reached; <code><a href="../reference/read_answers.html">read_answers()</a></code>, <code><a href="../reference/as_answers.html">as_answers()</a></code> and <code><a href="../reference/estimate_cost.html">estimate_cost()</a></code>.</li>
 <li>Example data: <code>toy_constitutions</code> and <code>toy_constitutions_coding</code>.</li>

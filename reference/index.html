@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,78 +88,6 @@
         </dt>
         <dd>How common the core provisions are in trade agreements</dd>
       </dl></div><div class="section level2">
-      <h2 id="build-the-questions">Build the questions<a class="anchor" aria-label="anchor" href="#build-the-questions"></a></h2>
-
-
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="questions_without_text.html">questions_without_text()</a></code>
-
-        </dt>
-        <dd>Questions without the text: what does the model expect?</dd>
-
-        <dt>
-
-          <code><a href="make_near_absence_test.html">make_near_absence_test()</a></code>
-
-        </dt>
-        <dd>Plant near-absences: a test that needs no hand coding</dd>
-
-        <dt>
-
-          <code><a href="near_absence_truth.html">near_absence_truth()</a></code>
-
-        </dt>
-        <dd>The answer key of a near-absence test</dd>
-
-        <dt>
-
-          <code><a href="make_removal_test.html">make_removal_test()</a></code>
-
-        </dt>
-        <dd>Build a removal test from your documents</dd>
-
-        <dt>
-
-          <code><a href="remove_category.html">remove_category()</a></code>
-
-        </dt>
-        <dd>Remove one category from a text</dd>
-
-        <dt>
-
-          <code><a href="check_removals.html">check_removals()</a></code>
-
-        </dt>
-        <dd>Check the edits before you use them</dd>
-
-        <dt>
-
-          <code><a href="removal_truth.html">removal_truth()</a></code>
-
-        </dt>
-        <dd>The answer key of a removal test</dd>
-
-        <dt>
-
-          <code><a href="questions_with_text.html">questions_with_text()</a></code>
-
-        </dt>
-        <dd>Questions with the text: what does the model report?</dd>
-
-        <dt>
-
-          <code><a href="estimate_cost.html">estimate_cost()</a></code>
-
-        </dt>
-        <dd>How big is a run? Calls, tokens and cost before you start</dd>
-      </dl></div><div class="section level2">
       <h2 id="ask-the-models">Ask the models<a class="anchor" aria-label="anchor" href="#ask-the-models"></a></h2>
 
 
@@ -192,6 +120,27 @@
 
         <dt>
 
+          <code><a href="questions_with_text.html">questions_with_text()</a></code>
+
+        </dt>
+        <dd>Questions with the text: what does the model report?</dd>
+
+        <dt>
+
+          <code><a href="questions_without_text.html">questions_without_text()</a></code>
+
+        </dt>
+        <dd>Questions without the text: what does the model expect?</dd>
+
+        <dt>
+
+          <code><a href="estimate_cost.html">estimate_cost()</a></code>
+
+        </dt>
+        <dd>How big is a run? Calls, tokens and cost before you start</dd>
+
+        <dt>
+
           <code><a href="ask_models.html">ask_models()</a></code>
 
         </dt>
@@ -211,7 +160,30 @@
         </dt>
         <dd>Use answers collected with other tools</dd>
       </dl></div><div class="section level2">
-      <h2 id="compare-the-models">Compare the models<a class="anchor" aria-label="anchor" href="#compare-the-models"></a></h2>
+      <h2 id="step-screen-models-without-hand-coding">Step 1: screen models without hand coding<a class="anchor" aria-label="anchor" href="#step-screen-models-without-hand-coding"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="make_near_absence_test.html">make_near_absence_test()</a></code>
+
+        </dt>
+        <dd>Plant near-absences: a test that needs no hand coding</dd>
+
+        <dt>
+
+          <code><a href="near_absence_truth.html">near_absence_truth()</a></code>
+
+        </dt>
+        <dd>The answer key of a near-absence test</dd>
+      </dl></div><div class="section level2">
+      <h2 id="step-both-errors-on-a-hand-coded-sample">Step 2: both errors on a hand-coded sample<a class="anchor" aria-label="anchor" href="#step-both-errors-on-a-hand-coded-sample"></a></h2>
 
 
 
@@ -229,17 +201,54 @@
 
         <dt>
 
+          <code><a href="compare_errors.html">compare_errors()</a></code>
+
+        </dt>
+        <dd>Compare the errors of models on the same documents</dd>
+
+        <dt>
+
           <code><a href="plot_two_errors.html">plot_two_errors()</a></code>
 
         </dt>
         <dd>Plot the two errors of each model</dd>
+      </dl></div><div class="section level2">
+      <h2 id="step-optional-do-expectations-leak-into-the-coding-">Step 3 (optional): do expectations leak into the coding?<a class="anchor" aria-label="anchor" href="#step-optional-do-expectations-leak-into-the-coding-"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="make_removal_test.html">make_removal_test()</a></code>
+
+        </dt>
+        <dd>Build a removal test from your documents</dd>
 
         <dt>
 
-          <code><a href="compare_expectations.html">compare_expectations()</a></code>
+          <code><a href="remove_category.html">remove_category()</a></code>
 
         </dt>
-        <dd>Compare what the models expect with what the documents contain</dd>
+        <dd>Remove one category from a text</dd>
+
+        <dt>
+
+          <code><a href="check_removals.html">check_removals()</a></code>
+
+        </dt>
+        <dd>Check the edits before you use them</dd>
+
+        <dt>
+
+          <code><a href="removal_truth.html">removal_truth()</a></code>
+
+        </dt>
+        <dd>The answer key of a removal test</dd>
 
         <dt>
 
@@ -247,6 +256,13 @@
 
         </dt>
         <dd>Test whether expectations change what the models report</dd>
+
+        <dt>
+
+          <code><a href="compare_expectations.html">compare_expectations()</a></code>
+
+        </dt>
+        <dd>Compare what the models expect with what the documents contain</dd>
 
         <dt>
 
@@ -283,7 +299,7 @@
         </dt>
         <dd>A quiet theme for the figures</dd>
       </dl></div><div class="section level2">
-      <h2 id="correct-the-coding">Correct the coding<a class="anchor" aria-label="anchor" href="#correct-the-coding"></a></h2>
+      <h2 id="step-correct-the-shares">Step 4: correct the shares<a class="anchor" aria-label="anchor" href="#step-correct-the-shares"></a></h2>
 
 
 
@@ -301,10 +317,10 @@
 
         <dt>
 
-          <code><a href="correct_shares.html">correct_shares()</a></code> <code><a href="correct_shares.html">correct_coding()</a></code>
+          <code><a href="correct_coding.html">correct_coding()</a></code>
 
         </dt>
-        <dd>Correct a model's coding for its known errors</dd>
+        <dd>The probability that each document contains a category, from a hand-coded sample</dd>
       </dl></div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

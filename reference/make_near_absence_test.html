@@ -17,7 +17,7 @@ so the right answer is known by construction and nobody has to code anything by 
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,8 +73,10 @@ so the right answer is known by construction and nobody has to code anything by 
 
 
 <dl><dt id="arg-documents">documents<a class="anchor" aria-label="anchor" href="#arg-documents"></a></dt>
-<dd><p>A data frame with a unique <code>id</code> and the <code>text</code> of each document. Articles must
-start on their own line, e.g. <code>"Article 12"</code>.</p></dd>
+<dd><p>A data frame with a unique <code>id</code> and the <code>text</code> of each document. Where a document
+has at least four articles starting on their own line (e.g. <code>"Article 12"</code>), the passage
+becomes a new article ("Article 11 bis"); otherwise, as in party manifestos or speeches, it
+becomes a paragraph of its own between two paragraphs (separated by a blank line).</p></dd>
 
 
 <dt id="arg-categories">categories<a class="anchor" aria-label="anchor" href="#arg-categories"></a></dt>

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,8 +72,11 @@ constitutions to several models, check how each model errs: whether it
 reports rights that a constitution lacks, misses rights that it grants,
 and whether what it assumes about constitutions shows up in its answers.
 This article walks through these checks.</p>
-<p>It uses twenty invented constitutions and two simulated models, so it
-runs without a model server or an API key. With real models, you replace
+<p>It starts with the optional removal test (step 3 in the README),
+because that test shows why models err, and ends with the two errors and
+the near-absence test (steps 1 and 2). It uses twenty invented
+constitutions and three simulated models, so it runs without a model
+server or an API key. With real models, you replace
 <code><a href="../reference/model_mock.html">model_mock()</a></code> by <code><a href="../reference/models.html">model_ollama()</a></code>,
 <code><a href="../reference/models.html">model_anthropic()</a></code> or <code><a href="../reference/models.html">model_openai()</a></code>; nothing
 else changes.</p>
@@ -215,7 +218,7 @@ removed.</p>
 <span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">questions</span>, <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="step-1-which-model-works-best-for-each-category">Step 1: which model works best for each category<a class="anchor" aria-label="anchor" href="#step-1-which-model-works-best-for-each-category"></a>
+<h2 id="the-removal-test-which-model-works-best-for-each-category">The removal test: which model works best for each category<a class="anchor" aria-label="anchor" href="#the-removal-test-which-model-works-best-for-each-category"></a>
 </h2>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">removals</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_removals.html">test_removals</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="../reference/removal_truth.html">removal_truth</a></span><span class="op">(</span><span class="va">test</span><span class="op">)</span><span class="op">)</span></span>
@@ -239,7 +242,7 @@ right alike. On the right panel, the three models barely differ: none of
 them misses many rights that are there.</p>
 </div>
 <div class="section level2">
-<h2 id="step-2-which-model-to-choose">Step 2: which model to choose<a class="anchor" aria-label="anchor" href="#step-2-which-model-to-choose"></a>
+<h2 id="which-model-to-choose">Which model to choose<a class="anchor" aria-label="anchor" href="#which-model-to-choose"></a>
 </h2>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_models.html">plot_models</a></span><span class="op">(</span><span class="va">removals</span>, min_n <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
@@ -269,11 +272,11 @@ the full corpus.</p>
 <code>placebo_yes_pct</code> shows that Model C says yes to a right no
 constitution contains in about three of five answers, and
 <code>errors_follow_expectations</code> shows that Model A’s wrong
-answers follow what it expects (about 0.9). Step 3 shows where that
-comes from.</p>
+answers follow what it expects (about 0.9). The next section shows where
+that comes from.</p>
 </div>
 <div class="section level2">
-<h2 id="step-3-why-what-each-model-expects">Step 3: why, what each model expects<a class="anchor" aria-label="anchor" href="#step-3-why-what-each-model-expects"></a>
+<h2 id="why-what-each-model-expects">Why: what each model expects<a class="anchor" aria-label="anchor" href="#why-what-each-model-expects"></a>
 </h2>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_expectations.html">plot_expectations</a></span><span class="op">(</span><span class="va">expectations</span><span class="op">)</span></span></code></pre></div>
@@ -290,8 +293,7 @@ is missing. Its knowledge is what leads it astray, and no comparison of
 expectations alone would have shown it: you need the removal test.</p>
 </div>
 <div class="section level2">
-<h2 id="step-4-both-errors-and-a-test-of-false-presences-without-hand-coding">Step 4: both errors, and a test of false presences without hand
-coding<a class="anchor" aria-label="anchor" href="#step-4-both-errors-and-a-test-of-false-presences-without-hand-coding"></a>
+<h2 id="both-errors-and-a-test-of-false-presences-without-hand-coding">Both errors, and a test of false presences without hand coding<a class="anchor" aria-label="anchor" href="#both-errors-and-a-test-of-false-presences-without-hand-coding"></a>
 </h2>
 <p>Where you have a hand coding of some documents,
 <code><a href="../reference/two_errors.html">two_errors()</a></code> gives each model’s two errors with intervals,
@@ -301,6 +303,10 @@ and its threshold (which way it leans: below 0 towards presence).</p>
 <code class="sourceCode R"><span><span class="va">coding</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span>, <span class="st">"a constitution"</span><span class="op">)</span>,</span>
 <span>                     <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">errors</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/two_errors.html">two_errors</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">toy_constitutions_coding</span>, draws <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Pooled over 7 categories present in 35 to 90% of documents.</span></span>
+<span><span class="co">#&gt;   Discrimination and threshold then depend on this mix: `by = "category"` shows</span></span>
+<span><span class="co">#&gt;   each category.</span></span>
+<span><span class="co">#&gt; <span style="color: #555555;">This message is displayed once per session.</span></span></span>
 <span><span class="va">errors</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"false_presence_pct"</span>, <span class="st">"false_absence_pct"</span>, <span class="st">"discrimination"</span>, <span class="st">"threshold"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 5</span></span></span>
 <span><span class="co">#&gt;   model   false_presence_pct false_absence_pct discrimination threshold</span></span>
@@ -330,9 +336,9 @@ hand coding is needed.</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 4</span></span></span>
 <span><span class="co">#&gt;   model   false_presence_pct false_presence_pct_low false_presence_pct_high</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Model A              89.1                  84.3                     93.4 </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Model B               1.55                  0.362                    3.29</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Model C              45.0                  40.7                     49.6</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Model A              89.1                  76.5                      95.4</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Model B               1.55                  0.203                    10.8</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Model C              45.0                  31.1                      59.6</span></span></code></pre></div>
 <p>Model B reads the planted passage for what it is; Models A and C take
 it for the right. Plant the kinds of near-absence that your own
 documents contain. False absences need the hand-coded sample: they arise

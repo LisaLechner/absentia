@@ -13,7 +13,7 @@ positives without hand coding, and corrects estimated shares for the errors that
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -88,18 +88,19 @@ most frequent where the category is common.</p></li>
 
 
 <ol><li><p>Describe what you want to code: <code><a href="categories.html">categories()</a></code>, or start from <a href="constitution_rights.html">constitution_rights</a> or
-<a href="trade_provisions.html">trade_provisions</a>.</p></li>
-<li><p>Choose models (<code><a href="models.html">model_ollama()</a></code>, <code><a href="models.html">model_anthropic()</a></code>, <code><a href="models.html">model_openai()</a></code>,
+<a href="trade_provisions.html">trade_provisions</a>. Choose models (<code><a href="models.html">model_ollama()</a></code>, <code><a href="models.html">model_anthropic()</a></code>, <code><a href="models.html">model_openai()</a></code>,
 <code><a href="models.html">model_function()</a></code>; <code><a href="../articles/setup.html">vignette("setup")</a></code> shows how), check that each answers with
 <code><a href="check_models.html">check_models()</a></code>, and send questions with <code><a href="ask_models.html">ask_models()</a></code>.</p></li>
-<li><p>Measure both errors: <code><a href="two_errors.html">two_errors()</a></code> and <code><a href="plot_two_errors.html">plot_two_errors()</a></code>, against a hand-coded sample
-(both errors) or a near-absence test (false presences, no hand coding).</p></li>
-<li><p>Test where errors come from: <code><a href="make_removal_test.html">make_removal_test()</a></code>, <code><a href="test_removals.html">test_removals()</a></code> and
-<code><a href="compare_expectations.html">compare_expectations()</a></code>; choose with <code><a href="compare_models.html">compare_models()</a></code>, <code><a href="plot_models.html">plot_models()</a></code> and
-<code><a href="plot_categories.html">plot_categories()</a></code>.</p></li>
-<li><p>Correct: after coding all documents with the chosen model, <code><a href="correct_with_sample.html">correct_with_sample()</a></code>
-corrects the shares with a hand-coded random sample; <code><a href="correct_shares.html">correct_shares()</a></code> and
-<code><a href="correct_shares.html">correct_coding()</a></code> correct them with the error rates of a removal test.</p></li>
+<li><p>Screen the models without hand coding: <code><a href="make_near_absence_test.html">make_near_absence_test()</a></code> and <code><a href="two_errors.html">two_errors()</a></code> show
+which models report a category where a text only names it.</p></li>
+<li><p>Measure both errors on a hand-coded random sample: <code><a href="two_errors.html">two_errors()</a></code>, <code><a href="plot_two_errors.html">plot_two_errors()</a></code>, and
+<code><a href="compare_errors.html">compare_errors()</a></code> to see whether one model errs clearly less than another. Optionally, test
+whether expectations leak into the coding: <code><a href="make_removal_test.html">make_removal_test()</a></code>, <code><a href="test_removals.html">test_removals()</a></code>,
+<code><a href="compare_expectations.html">compare_expectations()</a></code>, <code><a href="compare_models.html">compare_models()</a></code>, <code><a href="plot_models.html">plot_models()</a></code>, <code><a href="plot_categories.html">plot_categories()</a></code>.</p></li>
+<li><p>Code all documents with the chosen model and correct the shares with the same hand-coded
+sample, within the groups you compare: <code><a href="correct_with_sample.html">correct_with_sample()</a></code>; <code><a href="correct_coding.html">correct_coding()</a></code> for the
+probability that each document contains a category. The tests choose the model; only the
+hand-coded sample says how often it errs in your documents.</p></li>
 </ol></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

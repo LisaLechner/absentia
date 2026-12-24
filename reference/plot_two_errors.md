@@ -50,4 +50,8 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
   answers <- ask_models(questions, list(lean, reads), tempfile(), quiet = TRUE)
   plot_two_errors(two_errors(answers, toy_constitutions_coding, draws = 200))
 }
+#> ℹ Pooled over 7 categories present in 35 to 90% of documents.
+#>   Discrimination and threshold then depend on this mix: `by = "category"` shows
+#>   each category.
+#> This message is displayed once per session.
 ```

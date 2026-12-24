@@ -13,7 +13,7 @@ reports them separately, together with two numbers from signal detection theory:
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@ reports them separately, together with two numbers from signal detection theory:
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">two_errors</span><span class="op">(</span><span class="va">answers</span>, <span class="va">truth</span>, by <span class="op">=</span> <span class="cn">NULL</span>, draws <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">two_errors</span><span class="op">(</span><span class="va">answers</span>, <span class="va">truth</span>, by <span class="op">=</span> <span class="cn">NULL</span>, draws <span class="op">=</span> <span class="fl">1000</span>, seed <span class="op">=</span> <span class="fl">1</span>, level <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -76,19 +76,24 @@ answers concern edited copies).</p></dd>
 
 
 <dt id="arg-draws">draws<a class="anchor" aria-label="anchor" href="#arg-draws"></a></dt>
-<dd><p>Number of bootstrap draws of documents for the 95% intervals.</p></dd>
+<dd><p>Number of bootstrap draws of documents for the intervals.</p></dd>
 
 
 <dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
 <dd><p>Random seed for the draws. The random seed of your session stays unchanged.</p></dd>
 
+
+<dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
+<dd><p>Confidence level of the intervals.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with one row per model (and category): <code>n_docs</code>, <code>n_absent</code>, <code>n_present</code>,
-<code>false_presence_pct</code>, <code>false_absence_pct</code>, <code>discrimination</code>, <code>threshold</code>, each with <code>_low</code> and
-<code>_high</code> for the 95% interval. With a truth that has no present categories (a near-absence
-test), only false presences are given.</p>
+    <p>A tibble with one row per model (and category): <code>n_docs</code>, <code>n_absent</code> and <code>n_present</code>
+(document-category pairs without and with the category), <code>false_presence_pct</code>,
+<code>false_absence_pct</code>, <code>discrimination</code>, <code>threshold</code>, each with <code>_low</code> and <code>_high</code> for its
+interval. With a truth that has no present categories (a near-absence test), only false
+presences are given.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -97,15 +102,39 @@ test), only false presences are given.</p>
 leans to. This is not the same as recall, which machine learning calls sensitivity.</p></li>
 <li><p><strong>threshold</strong> (\(c\)): where the model puts the bar for "present". Below 0, it leans
 towards presence and makes more false presences; above 0, towards absence.</p></li>
-</ul><p>Two models with the same accuracy or kappa can lean in opposite directions. Choose the model by
+</ul><p>Discrimination and threshold assume the usual equal-variance model of signal detection: one
+answer per document cannot test it. Pooled over categories (<code>by = NULL</code>), both also depend on
+the mix of categories, which can differ in how common and how hard they are; <code>by = "category"</code>
+gives them for each category, and a note says when the shares of the pooled categories differ
+widely. To say that one model errs more than another, use <code><a href="compare_errors.html">compare_errors()</a></code>, which compares
+them on the same documents: two separate intervals that overlap do not show that two models are
+alike.</p>
+<p>Two models with the same accuracy or kappa can lean in opposite directions. Choose the model by
 the error that would hurt your research question more: false presences inflate the spread of a
 category, false absences hide it. A change of the prompt that lowers one error but raises the
 other shifts the threshold without improving discrimination.</p>
     </div>
     <div class="section level2">
+    <h2 id="intervals">Intervals<a class="anchor" aria-label="anchor" href="#intervals"></a></h2>
+
+
+<p>Intervals come from bootstrap draws of whole documents, because the answers about one document
+depend on each other. Where few cases lie behind a rate, the bootstrap can return an interval of
+width zero (0 per cent false presences, interval 0 to 0); the intervals of the two errors are
+therefore never narrower than a Wilson interval on the number of document-category pairs.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Macmillan, N. A., and Creelman, C. D. (2005). Detection Theory: A User's Guide (2nd ed.).
+Lawrence Erlbaum.</p>
+<p>Hautus, M. J. (1995). Corrections for extreme proportions and their biasing effects on estimated
+values of d'. Behavior Research Methods, Instruments, &amp; Computers, 27(1), 46-51.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="plot_two_errors.html">plot_two_errors()</a></code> to draw the result, <code><a href="make_near_absence_test.html">make_near_absence_test()</a></code> for a test without
-hand coding, <code><a href="correct_shares.html">correct_shares()</a></code> to correct estimates with both rates.</p></div>
+    <div class="dont-index"><p><code><a href="compare_errors.html">compare_errors()</a></code> to compare models, <code><a href="plot_two_errors.html">plot_two_errors()</a></code> to draw the result,
+<code><a href="make_near_absence_test.html">make_near_absence_test()</a></code> for a test without hand coding, <code><a href="correct_with_sample.html">correct_with_sample()</a></code> to correct
+estimated shares with a hand-coded sample.</p></div>
     </div>
 
     <div class="section level2">
@@ -118,7 +147,7 @@ hand coding, <code><a href="correct_shares.html">correct_shares()</a></code> to 
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   model n_docs n_absent n_present false_presence_pct false_presence_pct_low</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> mock      18       86         0               54.7                   41.8</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> mock      18       43         0               54.7                   40.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: false_presence_pct_high &lt;dbl&gt;, false_absence_pct &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   false_absence_pct_low &lt;dbl&gt;, false_absence_pct_high &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   discrimination &lt;dbl&gt;, discrimination_low &lt;dbl&gt;, discrimination_high &lt;dbl&gt;,</span></span>

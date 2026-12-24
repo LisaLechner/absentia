@@ -25,8 +25,11 @@ make_near_absence_test(
 
 - documents:
 
-  A data frame with a unique `id` and the `text` of each document.
-  Articles must start on their own line, e.g. `"Article 12"`.
+  A data frame with a unique `id` and the `text` of each document. Where
+  a document has at least four articles starting on their own line (e.g.
+  `"Article 12"`), the passage becomes a new article ("Article 11 bis");
+  otherwise, as in party manifestos or speeches, it becomes a paragraph
+  of its own between two paragraphs (separated by a blank line).
 
 - categories:
 

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">absentia</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -181,49 +181,116 @@ presences, above all if those errors follow their expectations
 ratio clearly above one), and models that say yes to placebos.</p>
 </div>
 <div class="section level2">
-<h2 id="correct-the-coding">8. Correct the coding<a class="anchor" aria-label="anchor" href="#correct-the-coding"></a>
+<h2 id="correct-the-shares">8. Correct the shares<a class="anchor" aria-label="anchor" href="#correct-the-shares"></a>
 </h2>
 <p>Even the best model makes some errors. Once it has coded all your
-documents, the test’s error rates can correct the coding. Ask the model
-about every document without the text as well, so that the correction
-can take its expectations into account.</p>
+documents, draw a random sample of them, code it by hand, and correct
+with that sample. The tests told you which model to use; they do not
+tell you how often that model errs in your documents, because a planted
+passage is not a real text. Decide before you look at the results which
+estimate you will report.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">all_questions</span> <span class="op">&lt;-</span> <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html" class="external-link">bind_rows</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="../reference/questions_without_text.html">questions_without_text</a></span><span class="op">(</span><span class="va">all_documents</span>, <span class="va">my_categories</span>, repetitions <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">all_documents</span>, <span class="va">my_categories</span>, <span class="st">"a national constitution"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="va">coding</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="va">all_questions</span>, <span class="va">chosen_model</span>, <span class="st">"coding.jsonl"</span><span class="op">)</span>   <span class="co"># all_documents: your corpus</span></span>
+<code class="sourceCode R"><span><span class="va">coding</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="fu"><a href="../reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">all_documents</span>, <span class="va">my_categories</span>, <span class="st">"a national constitution"</span><span class="op">)</span>,</span>
+<span>                     <span class="va">chosen_model</span>, <span class="st">"coding.jsonl"</span><span class="op">)</span>          <span class="co"># all_documents: your corpus</span></span>
 <span></span>
-<span><span class="fu"><a href="../reference/correct_shares.html">correct_shares</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">removals</span><span class="op">)</span>              <span class="co"># share of documents with each category</span></span>
-<span><span class="va">corrected</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/correct_shares.html">correct_coding</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">removals</span><span class="op">)</span> <span class="co"># probability per document and category</span></span></code></pre></div>
-<p><code><a href="../reference/correct_shares.html">correct_shares()</a></code> shows how far the observed shares are
-off. <code><a href="../reference/correct_shares.html">correct_coding()</a></code> gives, for each document and
-category, the probability that the category is really present. In a
-regression, do not use the model’s yes/no as if it were true: draw
-several corrected versions of the coding from these probabilities and
-combine the results (multiple imputation).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">estimates</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">draw</span> <span class="op">&lt;-</span> <span class="va">corrected</span><span class="op">[</span><span class="va">corrected</span><span class="op">$</span><span class="va">category</span> <span class="op">==</span> <span class="st">"free_press"</span>, <span class="op">]</span></span>
-<span>  <span class="va">draw</span><span class="op">$</span><span class="va">present</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">draw</span><span class="op">)</span>, <span class="fl">1</span>, <span class="va">draw</span><span class="op">$</span><span class="va">prob_present</span><span class="op">)</span></span>
-<span>  <span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">draw</span>, <span class="va">my_covariates</span>, by <span class="op">=</span> <span class="st">"doc"</span><span class="op">)</span></span>
-<span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">present</span> <span class="op">~</span> <span class="va">year</span> <span class="op">+</span> <span class="va">region</span>, family <span class="op">=</span> <span class="va">binomial</span>, data <span class="op">=</span> <span class="va">data</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span></span>
-<span><span class="fu">mice</span><span class="fu">::</span><span class="fu">pool</span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="fu">as.mira</span><span class="op">(</span><span class="va">estimates</span><span class="op">)</span><span class="op">)</span>   <span class="co"># combines the 20 regressions (Rubin's rules)</span></span></code></pre></div>
-<p>The correction assumes that the model makes the same errors in your
-documents as in the test. If that is doubtful, or the results are
-central to your argument, hand-code a random sample of your documents
-and combine it with the model’s coding: design-based supervised learning
-(R package ‘dsl’) gives valid regression estimates even when the model’s
-errors are systematic. The test then tells you where the model goes
-wrong, and so where hand-coding matters most.</p>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">to_code</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">all_documents</span><span class="op">$</span><span class="va">id</span>, <span class="fl">100</span><span class="op">)</span>                     <span class="co"># code these by hand</span></span>
+<span><span class="va">hand</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv</a></span><span class="op">(</span><span class="st">"hand_coded_sample.csv"</span><span class="op">)</span>                    <span class="co"># doc, category, present</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/correct_with_sample.html">correct_with_sample</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">hand</span><span class="op">)</span>                            <span class="co"># share of documents with each category</span></span>
+<span><span class="fu"><a href="../reference/correct_with_sample.html">correct_with_sample</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">hand</span>, split <span class="op">=</span> <span class="st">"answer"</span><span class="op">)</span>          <span class="co"># often more precise</span></span>
+<span><span class="fu"><a href="../reference/correct_with_sample.html">correct_with_sample</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">hand</span>, by <span class="op">=</span> <span class="va">my_groups</span><span class="op">)</span>            <span class="co"># within groups (doc, group), and their difference</span></span></code></pre></div>
+<p>Compare groups (decades, regions, types of document) only through
+corrections made within each group: a model’s errors can differ between
+groups and then create a difference that is not in the texts, or hide
+one that is. Draw the sample so that every group has enough hand-coded
+documents.</p>
+<p><strong>How many documents to code by hand?</strong> The table gives
+the average half-width of the 95 per cent interval (in percentage
+points) for a corpus of 3,000 documents and a model that errs in 10 per
+cent of cases in each direction (simulated with the package).</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Share of documents with the category</th>
+<th>Hand-coded documents</th>
+<th>Corrected, <code>split = "none"</code>
+</th>
+<th>Corrected, <code>split = "answer"</code>
+</th>
+<th>Sample alone</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>5%</td>
+<td>50</td>
+<td>±6.8</td>
+<td>±6.5</td>
+<td>±6.6</td>
+</tr>
+<tr class="even">
+<td>5%</td>
+<td>100</td>
+<td>±5.1</td>
+<td>±4.5</td>
+<td>±4.6</td>
+</tr>
+<tr class="odd">
+<td>5%</td>
+<td>200</td>
+<td>±3.8</td>
+<td>±2.9</td>
+<td>±3.0</td>
+</tr>
+<tr class="even">
+<td>30%</td>
+<td>50</td>
+<td>±9.0</td>
+<td>±9.2</td>
+<td>±12.1</td>
+</tr>
+<tr class="odd">
+<td>30%</td>
+<td>100</td>
+<td>±6.3</td>
+<td>±6.2</td>
+<td>±8.6</td>
+</tr>
+<tr class="even">
+<td>30%</td>
+<td>200</td>
+<td>±4.1</td>
+<td>±4.0</td>
+<td>±6.0</td>
+</tr>
+</tbody>
+</table>
+<p>For common categories the model’s coding makes the estimate much more
+precise than the sample alone; for rare categories it helps little, and
+a larger sample is the only remedy. Within groups, each group needs its
+own sample of this size.</p>
+<p>A corrected share is about the whole corpus. For regressions on the
+documents, do not use the model’s yes or no as if it were true, and do
+not impute from fixed error rates: combine the hand-coded sample with
+the model’s coding through design-based supervised learning (R package
+‘dsl’), which gives valid estimates and standard errors even when the
+model’s errors are systematic. <code><a href="../reference/correct_coding.html">correct_coding()</a></code> gives, for
+each document and category, the probability that the category is
+present, given the model’s answer: useful as weights, or to see which
+documents to read first.</p>
 </div>
 <div class="section level2">
 <h2 id="answers-from-another-pipeline">Answers from another pipeline<a class="anchor" aria-label="anchor" href="#answers-from-another-pipeline"></a>
 </h2>
 <p>If you already have answers, bring them in with
 <code><a href="../reference/as_answers.html">as_answers()</a></code> and use the same comparisons:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_answers.html">as_answers</a></span><span class="op">(</span><span class="va">my_table</span><span class="op">)</span>   <span class="co"># model, doc, condition, wording, category, answer, probability</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
