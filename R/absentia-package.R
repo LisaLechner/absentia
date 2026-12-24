@@ -1,9 +1,9 @@
-#' absentia: false positives and false negatives in language model coding
+#' absentia: check and correct how language models code documents
 #'
-#' Tools to check how large language models err when they code whether documents contain a
-#' category, such as a provision in a treaty, a right in a constitution or a pledge in a party
-#' manifesto. The package reports false positives and false negatives separately, tests for false
-#' positives without hand coding, and corrects estimated shares for the errors that remain.
+#' Before you report a share, a trend or a difference between groups from documents coded by a
+#' language model, check how the model errs and correct what it gets wrong. The package reports
+#' false presences and false absences separately, screens models without hand coding, and corrects
+#' shares and group differences with one hand-coded random sample.
 #'
 #' A language model that codes whether a text contains a category can err in two ways: it can
 #' report a category that the text lacks (a false presence) or miss one that the text contains (a
@@ -32,20 +32,21 @@
 #'   most frequent where the category is common.
 #'
 #' @section Workflow:
-#' 1. Describe what you want to code: [categories()], or start from [constitution_rights] or
-#'    [trade_provisions]. Choose models ([model_ollama()], [model_anthropic()], [model_openai()],
-#'    [model_function()]; `vignette("setup")` shows how), check that each answers with
-#'    [check_models()], and send questions with [ask_models()].
-#' 2. Screen the models without hand coding: [make_near_absence_test()] and [two_errors()] show
-#'    which models report a category where a text only names it.
-#' 3. Measure both errors on a hand-coded random sample: [two_errors()], [plot_two_errors()], and
-#'    [compare_errors()] to see whether one model errs clearly less than another. Optionally, test
-#'    whether expectations leak into the coding: [make_removal_test()], [test_removals()],
-#'    [compare_expectations()], [compare_models()], [plot_models()], [plot_categories()].
-#' 4. Code all documents with the chosen model and correct the shares with the same hand-coded
-#'    sample, within the groups you compare: [correct_with_sample()]; [correct_coding()] for the
-#'    probability that each document contains a category. The tests choose the model; only the
-#'    hand-coded sample says how often it errs in your documents.
+#' * **Set up.** Describe what you want to code with [categories()], or start from
+#'   [constitution_rights] or [trade_provisions]. Choose models ([model_ollama()],
+#'   [model_anthropic()], [model_openai()], [model_function()]; `vignette("setup")`), check that each
+#'   answers with [check_models()], and send questions with [ask_models()].
+#' * **Step 1 · Screen**, without hand coding: [make_near_absence_test()] and [two_errors()] show
+#'   which models report a category where a text only names it.
+#' * **Step 2 · Measure** both errors on a hand-coded random sample: [two_errors()],
+#'   [plot_two_errors()], and [compare_errors()] to see whether one model errs clearly less than
+#'   another.
+#' * **Step 3 · Correct** the shares with the same sample, within the groups you compare:
+#'   [correct_with_sample()], [plot_correction()]; [correct_coding()] for the probability that each
+#'   document contains a category.
+#' * **Extra · Optional**: do a model's expectations leak into its reading? [make_removal_test()],
+#'   [test_removals()], [compare_expectations()], [compare_models()], [plot_models()],
+#'   [plot_categories()].
 #' @keywords internal
 "_PACKAGE"
 

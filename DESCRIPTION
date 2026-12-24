@@ -1,23 +1,24 @@
 Package: absentia
-Title: False Positives and False Negatives in Language Model Coding
+Title: Check and Correct How Language Models Code Documents
 Version: 0.3.0
 Authors@R: 
     person("Lisa", "Lechner", , "lisa.lechner@uibk.ac.at", role = c("aut", "cre", "cph"))
-Description: Tools to check how large language models err when they code
-    whether documents contain a category, such as a provision in a treaty, a
-    right in a constitution, or a pledge in a party manifesto. Instead of a
-    single agreement score, false positives and false negatives are reported
-    separately, with bootstrap confidence intervals and with the discrimination
-    and threshold of signal detection theory. Further functions insert passages
-    that name a category without containing it, which measures false positives
-    without hand coding; delete one category at a time from documents, which
-    tests whether a model reports categories where it expects them; compare
-    models on the same documents; and correct estimated shares with a hand-coded
-    random sample, within groups, by the difference estimator or by
-    post-stratification on the model's answer, see Tenenbein (1970)
-    <doi:10.1080/01621459.1970.10481170>.
-    Models can be run locally through 'Ollama', through the application programming interface
-    (API) of 'Claude' or of any 'OpenAI'-compatible service, or supplied as an R function.
+Description: Before you report a share, a trend or a difference between
+    groups from documents coded by a large language model (whether a treaty
+    contains a provision, a constitution a right, a manifesto a pledge), check
+    how the model errs and correct what it gets wrong. The package reports false
+    presences and false absences separately instead of one agreement score,
+    with bootstrap intervals and the discrimination and threshold of signal
+    detection theory, and compares models on the same documents. It screens
+    models without hand coding by planting passages that name a category
+    without containing it. With one hand-coded random sample, it corrects the
+    shares within the groups you compare, by post-stratification on the
+    model's answer, see Tenenbein (1970) <doi:10.1080/01621459.1970.10481170>,
+    or by the difference estimator, with intervals checked by simulation. An
+    optional test deletes one category at a time to show whether a model's
+    expectations leak into its reading. Models can be run locally through
+    'Ollama', through the application programming interface (API) of 'Claude'
+    or of any 'OpenAI'-compatible service, or supplied as an R function.
 License: MIT + file LICENSE
 URL: https://github.com/LisaLechner/absentia
 BugReports: https://github.com/LisaLechner/absentia/issues

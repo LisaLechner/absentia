@@ -3,7 +3,7 @@ template:
   bootstrap: 5
 
 reference:
-  - title: Describe what you want to code
+  - title: "Set up · Describe what you want to code"
     contents:
       - categories
       - constitution_rights
@@ -11,7 +11,7 @@ reference:
       - toy_constitutions_coding
       - trade_provisions
       - trade_provision_shares
-  - title: Ask the models
+  - title: "Set up · Ask the models"
     contents:
       - models
       - model_mock
@@ -22,16 +22,21 @@ reference:
       - ask_models
       - read_answers
       - as_answers
-  - title: "Step 1: screen models without hand coding"
+  - title: "Step 1 · Screen: who is fooled by a mention? (no hand coding)"
     contents:
       - make_near_absence_test
       - near_absence_truth
-  - title: "Step 2: both errors on a hand-coded sample"
+  - title: "Step 2 · Measure both errors on a hand-coded random sample"
     contents:
       - two_errors
       - compare_errors
       - plot_two_errors
-  - title: "Step 3 (optional): do expectations leak into the coding?"
+  - title: "Step 3 · Correct the shares, within the groups you compare"
+    contents:
+      - correct_with_sample
+      - plot_correction
+      - correct_coding
+  - title: "Extra · Optional: do expectations leak into the reading?"
     contents:
       - make_removal_test
       - remove_category
@@ -43,11 +48,9 @@ reference:
       - plot_expectations
       - plot_categories
       - plot_models
-      - theme_absentia
-  - title: "Step 4: correct the shares"
+  - title: "Figures"
     contents:
-      - correct_with_sample
-      - correct_coding
+      - theme_absentia
 
 articles:
   - title: Articles

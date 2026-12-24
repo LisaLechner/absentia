@@ -4,12 +4,12 @@
 \name{absentia-package}
 \alias{absentia}
 \alias{absentia-package}
-\title{absentia: false positives and false negatives in language model coding}
+\title{absentia: check and correct how language models code documents}
 \description{
-Tools to check how large language models err when they code whether documents contain a
-category, such as a provision in a treaty, a right in a constitution or a pledge in a party
-manifesto. The package reports false positives and false negatives separately, tests for false
-positives without hand coding, and corrects estimated shares for the errors that remain.
+Before you report a share, a trend or a difference between groups from documents coded by a
+language model, check how the model errs and correct what it gets wrong. The package reports
+false presences and false absences separately, screens models without hand coding, and corrects
+shares and group differences with one hand-coded random sample.
 }
 \details{
 A language model that codes whether a text contains a category can err in two ways: it can
@@ -44,21 +44,22 @@ most frequent where the category is common.
 
 \section{Workflow}{
 
-\enumerate{
-\item Describe what you want to code: \code{\link[=categories]{categories()}}, or start from \link{constitution_rights} or
-\link{trade_provisions}. Choose models (\code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}},
-\code{\link[=model_function]{model_function()}}; \code{vignette("setup")} shows how), check that each answers with
-\code{\link[=check_models]{check_models()}}, and send questions with \code{\link[=ask_models]{ask_models()}}.
-\item Screen the models without hand coding: \code{\link[=make_near_absence_test]{make_near_absence_test()}} and \code{\link[=two_errors]{two_errors()}} show
+\itemize{
+\item \strong{Set up.} Describe what you want to code with \code{\link[=categories]{categories()}}, or start from
+\link{constitution_rights} or \link{trade_provisions}. Choose models (\code{\link[=model_ollama]{model_ollama()}},
+\code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}}, \code{\link[=model_function]{model_function()}}; \code{vignette("setup")}), check that each
+answers with \code{\link[=check_models]{check_models()}}, and send questions with \code{\link[=ask_models]{ask_models()}}.
+\item \strong{Step 1 · Screen}, without hand coding: \code{\link[=make_near_absence_test]{make_near_absence_test()}} and \code{\link[=two_errors]{two_errors()}} show
 which models report a category where a text only names it.
-\item Measure both errors on a hand-coded random sample: \code{\link[=two_errors]{two_errors()}}, \code{\link[=plot_two_errors]{plot_two_errors()}}, and
-\code{\link[=compare_errors]{compare_errors()}} to see whether one model errs clearly less than another. Optionally, test
-whether expectations leak into the coding: \code{\link[=make_removal_test]{make_removal_test()}}, \code{\link[=test_removals]{test_removals()}},
-\code{\link[=compare_expectations]{compare_expectations()}}, \code{\link[=compare_models]{compare_models()}}, \code{\link[=plot_models]{plot_models()}}, \code{\link[=plot_categories]{plot_categories()}}.
-\item Code all documents with the chosen model and correct the shares with the same hand-coded
-sample, within the groups you compare: \code{\link[=correct_with_sample]{correct_with_sample()}}; \code{\link[=correct_coding]{correct_coding()}} for the
-probability that each document contains a category. The tests choose the model; only the
-hand-coded sample says how often it errs in your documents.
+\item \strong{Step 2 · Measure} both errors on a hand-coded random sample: \code{\link[=two_errors]{two_errors()}},
+\code{\link[=plot_two_errors]{plot_two_errors()}}, and \code{\link[=compare_errors]{compare_errors()}} to see whether one model errs clearly less than
+another.
+\item \strong{Step 3 · Correct} the shares with the same sample, within the groups you compare:
+\code{\link[=correct_with_sample]{correct_with_sample()}}, \code{\link[=plot_correction]{plot_correction()}}; \code{\link[=correct_coding]{correct_coding()}} for the probability that each
+document contains a category.
+\item \strong{Extra · Optional}: do a model's expectations leak into its reading? \code{\link[=make_removal_test]{make_removal_test()}},
+\code{\link[=test_removals]{test_removals()}}, \code{\link[=compare_expectations]{compare_expectations()}}, \code{\link[=compare_models]{compare_models()}}, \code{\link[=plot_models]{plot_models()}},
+\code{\link[=plot_categories]{plot_categories()}}.
 }
 }
 

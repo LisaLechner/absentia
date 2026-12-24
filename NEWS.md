@@ -13,11 +13,23 @@
 * `correct_with_sample()`: the argument `sample_truth` is now `truth`, as in `two_errors()`.
 * `compare_errors()` (new in 0.3.0 development versions): the interval columns are
   `difference_low` and `difference_high`, and `clear` is now `excludes_zero`.
+* `correct_with_sample()` now post-stratifies on the model's answer by default
+  (`split = "answer"`); pass `split = "none"` for the difference estimator. `corrected_pct` is
+  no longer cut at 0 and 100, which biased shares near the edges; only the interval bounds are.
+* `compare_errors()`: `excludes_zero` is `NA` where the interval has width zero.
 * The corrections refuse codings that contain edited test copies of a document (`version`), which
   were silently averaged with the original.
 
 ## New features
 
+* The workflow has three steps and an optional extra: screen (no hand coding), measure both
+  errors, and correct; the README, the package overview and the reference index follow it, and the
+  source files are named after it (`step1-screen.R`, `step2-two-errors.R`, `step3-correct.R`,
+  `extra-*.R`).
+* `plot_correction()` draws the shares a model reports next to the corrected ones, or the
+  corrected difference between two groups (`show = "difference"`), and marks a known true share.
+* `plot_two_errors()` now draws the two errors in two panels on one scale, so each interval
+  belongs to one dot.
 * `correct_with_sample()` corrects within groups (`by`, a data frame of `doc` and `group`) and, with
   two groups, gives their difference with its interval. A model's errors can differ between groups
   and then create or hide a difference; corrections within groups remove this.

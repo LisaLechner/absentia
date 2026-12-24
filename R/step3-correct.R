@@ -5,16 +5,18 @@
 #' both unbiased whatever errors the model makes, as long as the sample is a simple random sample
 #' of the coded documents:
 #'
+#' * `split = "answer"`, the default (post-stratification on the model's answer; Tenenbein 1970),
+#'   takes, among the sampled documents the model calls present, the share that is really present,
+#'   and the same among those it calls absent, and weights the two by how many documents of the
+#'   corpus the model puts in each. It needs no estimate of the two error rates and is usually more
+#'   precise when the model errs more often in one direction. A sample stratified on the model's
+#'   answer is also valid with it, because the corpus counts of each answer are known. It needs
+#'   sampled documents of both answers; where one is missing, the row falls back to the difference
+#'   estimator (column `method`).
 #' * `split = "none"` (the difference estimator) adds the model's average error in the sample to its
 #'   share in all documents: \deqn{\hat{p} = \bar{s}_{\mathrm{all}} + \overline{(t - s)}_{\mathrm{sample}}}
 #'   where \eqn{s} is what the model says and \eqn{t} the hand coding. False presences pull the
 #'   share up, false absences pull it down, and only their balance in the sample is subtracted.
-#' * `split = "answer"` (post-stratification on the model's answer; Tenenbein 1970) takes, among the
-#'   sampled documents the model calls present, the share that is really present, and the same
-#'   among those it calls absent, and weights the two by how many documents of the corpus the model
-#'   puts in each. It needs no estimate of the two error rates and is usually more precise when the
-#'   model errs more often in one direction. It needs sampled documents of both answers; where one
-#'   is missing, the row falls back to the difference estimator (column `method`).
 #'
 #' To compare groups (eras, regions, types of agreement), pass `by`: each group is corrected on its
 #' own, because a model's errors can differ between groups, and pooled corrections then create or
@@ -33,8 +35,8 @@
 #'   `category` and `present` (`TRUE` or `FALSE`).
 #' @param by `NULL`, or a data frame with `doc` and `group` that assigns every coded document to a
 #'   group: the correction is then made within each group.
-#' @param split `"none"` for the difference estimator, `"answer"` for post-stratification on the
-#'   model's answer (a document counts as called present where at least half of its answers say so).
+#' @param split `"answer"` (default) for post-stratification on the model's answer, `"none"` for
+#'   the difference estimator (a document counts as called present where at least half of its answers say so).
 #' @param level Confidence level of the intervals.
 #' @return A tibble with one row per model and category (and group): `n_docs` (documents coded by
 #'   the model), `n_sample`, `n_disagree` (sampled documents where model and hand coding disagree),
@@ -55,7 +57,9 @@
 #' the intervals contain the true share in at least 93 per cent of samples in every setting. They
 #' are not always narrower than those of the sample alone: 50 documents cannot rule out that a
 #' model disagrees with the hand coding in about 5 per cent of documents, so for categories in fewer
-#' than about 5 per cent of documents the corrected interval is as wide as that of the sample alone.
+#' than about 5 per cent of documents the corrected interval can be wider than that of the sample
+#' alone (up to about twice as wide for the difference estimator). The point estimate
+#' `corrected_pct` is not cut at 0 or 100, so that it stays unbiased; only the interval bounds are.
 #' @references
 #' Agresti, A., and Coull, B. A. (1998). Approximate is better than "exact" for interval estimation
 #' of binomial proportions. The American Statistician, 52(2), 119-126.
@@ -83,7 +87,7 @@
 #'                      group = ifelse(seq_along(toy_constitutions$id) <= 10, "early", "late"))
 #' correct_with_sample(coding, hand, by = groups)
 #' @export
-correct_with_sample <- function(coding, truth, by = NULL, split = c("none", "answer"), level = 0.95) {
+correct_with_sample <- function(coding, truth, by = NULL, split = c("answer", "none"), level = 0.95) {
   split <- match.arg(split)
   check_level(level)
   cells <- cells_with_text(coding)
@@ -248,7 +252,7 @@ one_correction <- function(all_says, says, present, split, level) {
     n_docs = big_n, n_sample = n, n_disagree = sum(gap != 0),
     model_pct = 100 * mean(all_says),
     sample_pct = 100 * h, sample_low = clip(centre - w_half), sample_high = clip(centre + w_half),
-    corrected_pct = clip(corrected), corrected_low = clip(corrected - t * se), corrected_high = clip(corrected + t * se),
+    corrected_pct = 100 * corrected, corrected_low = clip(corrected - t * se), corrected_high = clip(corrected + t * se),
     corrected_se = 100 * se,
     false_presence_pct = if (any(!present)) 100 * mean(says[!present]) else NA_real_,
     false_absence_pct = if (any(present)) 100 * mean(1 - says[present]) else NA_real_,

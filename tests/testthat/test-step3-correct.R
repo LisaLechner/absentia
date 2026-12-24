@@ -27,8 +27,9 @@ test_that("a sample without any disagreement still gives an interval wider than 
   coding <- data.frame(model = "m", doc = docs, condition = "with_text", category = "c",
                        claims_present = rep(c(1, 0), c(8, 192)))
   hand <- data.frame(doc = docs[c(1, 50:98)], category = "c", present = c(TRUE, rep(FALSE, 49)))
-  out <- correct_with_sample(coding, hand)
+  out <- correct_with_sample(coding, hand, split = "none")
   expect_equal(out$n_disagree, 0)
+  expect_gt(diff(unlist(correct_with_sample(coding, hand)[c("corrected_low", "corrected_high")])), 2)
   expect_gt(out$corrected_high - out$corrected_low, 2)          # the 0.2.0 interval had width 0 here
   expect_true(out$sample_low <= out$sample_pct && out$sample_pct <= out$sample_high)
   # the Agresti-Coull floor: (0 + z^2/2) / (50 + z^2), times the finite-population correction
@@ -64,4 +65,36 @@ test_that("by corrects within groups and gives their difference", {
   expect_equal(out$corrected_pct[3], out$corrected_pct[2] - out$corrected_pct[1])
   expect_equal(out$corrected_pct[3], 100 * (mean(truth[group == "late"]) - mean(truth[group == "early"])))
   expect_gt(out$model_pct[3], 10)                                      # the model alone shows a false trend
+})
+
+test_that("the point estimate is not cut at zero, only its interval", {
+  docs <- paste0("d", 1:100)
+  coding <- data.frame(model = "m", doc = docs, condition = "with_text", category = "c",
+                       claims_present = rep(c(1, 0), c(1, 99)))
+  hand <- data.frame(doc = docs[1:20], category = "c", present = FALSE)
+  out <- correct_with_sample(coding, hand, split = "none")
+  expect_lt(out$corrected_pct, 0)
+  expect_gte(out$corrected_low, 0)
+})
+
+test_that("compare_errors marks an interval of width zero as undecided", {
+  ans <- data.frame(model = rep(c("a", "b"), each = 20), doc = rep(paste0("d", 1:10), 4),
+                    condition = "with_text", category = rep(rep(c("x", "y"), each = 10), 2), claims_present = 0)
+  truth <- data.frame(doc = rep(paste0("d", 1:10), 2), category = rep(c("x", "y"), each = 10), present = FALSE)
+  out <- suppressMessages(compare_errors(ans, truth, draws = 50))
+  expect_true(all(is.na(out$excludes_zero[out$difference_high - out$difference_low <= 0])))
+})
+
+test_that("plot_correction draws shares and differences of one model", {
+  skip_if_not_installed("ggplot2")
+  docs <- paste0("d", 1:40)
+  coding <- data.frame(model = "m", doc = docs, condition = "with_text", category = "c",
+                       claims_present = rep(c(1, 0), 20))
+  hand <- data.frame(doc = docs[1:20], category = "c", present = rep(c(TRUE, FALSE, FALSE, FALSE), 5))
+  groups <- data.frame(doc = docs, group = rep(c("early", "late"), each = 20))
+  out <- correct_with_sample(coding, rbind(hand, data.frame(doc = docs[21:30], category = "c", present = FALSE)), by = groups)
+  expect_s3_class(plot_correction(out), "ggplot")
+  expect_s3_class(plot_correction(out, show = "difference"), "ggplot")
+  expect_error(plot_correction(correct_with_sample(coding, hand), show = "difference"))
+  expect_error(plot_correction(rbind(out, transform(out, model = "n"))))
 })

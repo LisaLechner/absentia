@@ -164,7 +164,9 @@ sdt_rates <- function(y, t) {
 #' difference excludes zero (`excludes_zero`), and look at the size of the difference, not only at
 #' this label: with many models there are many pairs, and some intervals exclude zero by chance
 #' (with 8 models, 28 pairs and 4 measures, about 6 of 112 at the 95 per cent level). To compare
-#' every model with one reference model only, pass `against`.
+#' every model with one reference model only, pass `against`. Where the bootstrap interval has width
+#' zero (both models never err on a measure, say), `excludes_zero` is `NA`: such an interval
+#' says nothing about a difference.
 #'
 #' @inheritParams two_errors
 #' @param against `NULL` for every pair of models, or the name of one model: each other model is
@@ -216,16 +218,16 @@ compare_errors <- function(answers, truth, against = NULL, draws = 1000, seed = 
     high <- unname(q[2, ])
     tibble::tibble(model_a = m[1], model_b = m[2], n_docs = length(docs), measure = names(est),
                    difference = unname(est), difference_low = low, difference_high = high,
-                   excludes_zero = !is.na(low) & (low > 0 | high < 0))
+                   excludes_zero = dplyr::if_else(is.na(low) | is.na(high) | high - low <= 0, NA, low > 0 | high < 0))
   }))
 }
 
 #' Plot the two errors of each model
 #'
-#' One row per model: false presences (filled) and false absences (open) on one scale, each with
-#' its 95% interval, joined by a grey bar whose length shows how far the model leans to one side.
-#' With `by = "category"`, one row per category and one symbol per model, in two panels on the same
-#' scale. A model far to the left on both errors works best. A model with a long grey bar leans in
+#' Two panels on the same scale, false presences on the left and false absences on the right, each
+#' rate with its interval. Without `by`, one row per model, the model with the fewest errors on top;
+#' with `by = "category"`, one row per category and one symbol per model. A model far to the left
+#' in both panels works best. A model much further right in one panel than in the other leans in
 #' one direction: choose it only if the error it avoids is the one that would hurt your research
 #' question more.
 #'
@@ -250,36 +252,21 @@ plot_two_errors <- function(errors, base_family = "", base_size = 10) {
   if ("category" %in% names(errors)) return(plot_two_errors_by_category(errors, base_family, base_size))
   long <- two_errors_long(errors)
   total <- tapply(long$value, long$model, sum)
-  rows <- names(sort(total, decreasing = TRUE))
+  rows <- names(sort(total, decreasing = TRUE))    # the model with the fewest errors on top
   long$row <- match(long$model, rows)
-  bars <- tibble::tibble(row = match(errors$model, rows), fp = errors$false_presence_pct,
-                         fa = errors$false_absence_pct)
-  widest <- bars$row[which.max(abs(bars$fp - bars$fa))]
-  top <- long[long$row == widest, ]
-  top$text <- ifelse(top$error == "fp", "false presence", "false absence")
-  # The two symbols are named once, above the model whose two errors lie furthest apart; if even
-  # these are close, the axis title names them.
-  upper <- max(c(long$high, long$value), na.rm = TRUE)
-  if (nrow(top) < 2 || abs(diff(top$value)) < 0.25 * upper) top <- top[0, ]
+  long$panel <- factor(error_panels()[match(long$error, c("fp", "fa"))], levels = error_panels())
   ggplot2::ggplot(long, ggplot2::aes(x = .data$value, y = .data$row)) +
     row_guides(rows) +
-    ggplot2::geom_segment(data = bars, ggplot2::aes(x = .data$fa, xend = .data$fp, y = .data$row, yend = .data$row),
-                          inherit.aes = FALSE, colour = "grey75", linewidth = 2, na.rm = TRUE) +
     ggplot2::geom_segment(ggplot2::aes(x = .data$low, xend = .data$high, yend = .data$row),
                           linewidth = 0.4, na.rm = TRUE) +
-    ggplot2::geom_point(ggplot2::aes(shape = .data$error), size = 2.4, fill = "white", stroke = 0.6) +
-    ggplot2::geom_text(data = top, ggplot2::aes(x = .data$value, label = .data$text), vjust = -1.3,
-                       size = base_size * 0.9 / ggplot2::.pt, family = base_family) +
-    ggplot2::scale_shape_manual(values = c(fp = 16, fa = 21), guide = "none") +
-    percent_axis("Per cent: absent cases reported as present (filled) and present cases missed (open)",
+    ggplot2::geom_point(size = 2.4) +
+    ggplot2::facet_wrap(ggplot2::vars(.data$panel), nrow = 1) +
+    percent_axis("Per cent of the absent (left) or present (right) cases in the hand-coded sample",
                  c(long$high, long$value)) +
-    ggplot2::scale_y_continuous(NULL, breaks = seq_along(rows), labels = rows,
-                                limits = c(0.5, length(rows) + if (any(top$row == length(rows))) 0.85 else 0.5),
-                                expand = c(0, 0)) +
-    ggplot2::coord_cartesian(clip = "off") +
+    rows_axis(rows) +
     ggplot2::labs(caption = paste0(
-      "The grey bar joins a model's two errors: the longer it is, the more the model leans to one side.\n",
-      "Thin lines: intervals from bootstrap draws of documents, never narrower than a Wilson interval. Further left is better.")) +
+      "Dots: error rates. Lines: intervals from bootstrap draws of documents, never narrower than a Wilson interval.\n",
+      "Same scale in both panels: a model further right on the left than on the right leans towards \"present\". Further left is better.")) +
     theme_absentia(base_family, base_size)
 }
 
@@ -302,7 +289,7 @@ plot_two_errors_by_category <- function(errors, base_family, base_size) {
   # rows: the categories from the most common (top) to the rarest, each with its number of cases
   counts <- errors |> dplyr::group_by(.data$category) |>
     dplyr::summarise(absent = max(.data$n_absent), present = max(.data$n_present), .groups = "drop")
-  counts$label <- paste0(readable_category(counts$category), " (", counts$absent, " absent, ", counts$present, " present)")
+  counts$label <- paste0(readable_category(counts$category), "\n", counts$absent, " absent, ", counts$present, " present")
   long$label <- counts$label[match(long$category, counts$category)]
   rows <- counts$label[order(counts$present / (counts$present + counts$absent))]
   long <- dodge_rows(long, rows)
@@ -313,9 +300,9 @@ plot_two_errors_by_category <- function(errors, base_family, base_size) {
     model_points(x = "value") +
     model_scales(long$model) +
     ggplot2::facet_wrap(ggplot2::vars(.data$panel), nrow = 1) +
-    percent_axis("Per cent of absent (left) or present (right) cases, the same scale in both panels",
+    percent_axis("Per cent of absent (left) or present (right) cases",
                  c(long$high, long$value)) +
     rows_axis(rows) +
-    ggplot2::labs(caption = "Lines: intervals from bootstrap draws of documents, never narrower than a Wilson interval.\nIn brackets: the cases behind each rate. Further left is better.") +
+    ggplot2::labs(caption = "Categories from the most common (top) to the rarest; under each, the cases behind its rates.\nLines: intervals from bootstrap draws of documents, never narrower than a Wilson interval.\nFurther left is better.") +
     theme_absentia(base_family, base_size)
 }
