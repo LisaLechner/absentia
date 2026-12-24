@@ -1,9 +1,9 @@
 # Draw the model's shares next to the corrected ones
 
-One row per category. An open circle marks the share the model reports,
-a filled circle the share corrected with the hand-coded sample, with its
-interval. The thin line between them is the model's bias in this corpus.
-With `by` in
+One row per category, with a key above the panel. An open circle marks
+the share the model reports, a filled circle the share corrected with
+the hand-coded sample, with its interval. The thin line between them is
+the model's bias in this corpus. With `by` in
 [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md)
 and two groups, `show = "difference"` draws the difference between the
 groups instead, against a line at zero: the place where a model can
@@ -62,4 +62,5 @@ set.seed(2)
 hand <- subset(toy_constitutions_coding, doc %in% sample(toy_constitutions$id, 10))
 plot_correction(correct_with_sample(coding, hand))
 #> No sampled document for 1 model-category-group combination: left out.
+#> Warning: Unknown or uninitialised column: `true_pct`.
 ```
