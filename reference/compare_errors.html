@@ -8,7 +8,9 @@ two separate intervals suggest. Say that two models differ only where the interv
 difference excludes zero (excludes_zero), and look at the size of the difference, not only at
 this label: with many models there are many pairs, and some intervals exclude zero by chance
 (with 8 models, 28 pairs and 4 measures, about 6 of 112 at the 95 per cent level). To compare
-every model with one reference model only, pass against."><meta property="og:description" content="Is one model really better than another, or does it only look so? compare_errors() takes the
+every model with one reference model only, pass against. Where the bootstrap interval has width
+zero (both models never err on a measure, say), excludes_zero is NA: such an interval
+says nothing about a difference."><meta property="og:description" content="Is one model really better than another, or does it only look so? compare_errors() takes the
 differences between every pair of models in their false presences, false absences,
 discrimination and threshold, on the documents that both models answered, with intervals from
 bootstrap draws of these documents. Because both models are scored on the same draws, what the
@@ -17,7 +19,9 @@ two separate intervals suggest. Say that two models differ only where the interv
 difference excludes zero (excludes_zero), and look at the size of the difference, not only at
 this label: with many models there are many pairs, and some intervals exclude zero by chance
 (with 8 models, 28 pairs and 4 measures, about 6 of 112 at the 95 per cent level). To compare
-every model with one reference model only, pass against."><meta property="og:image" content="https://lisalechner.github.io/absentia/logo.png"></head><body>
+every model with one reference model only, pass against. Where the bootstrap interval has width
+zero (both models never err on a measure, say), excludes_zero is NA: such an interval
+says nothing about a difference."><meta property="og:image" content="https://lisalechner.github.io/absentia/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -52,7 +56,7 @@ every model with one reference model only, pass against."><meta property="og:ima
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Compare the errors of models on the same documents</h1>
-      <small class="dont-index">Source: <a href="https://github.com/LisaLechner/absentia/blob/main/R/two-errors.R" class="external-link"><code>R/two-errors.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/LisaLechner/absentia/blob/main/R/step2-two-errors.R" class="external-link"><code>R/step2-two-errors.R</code></a></small>
       <div class="d-none name"><code>compare_errors.Rd</code></div>
     </div>
 
@@ -66,7 +70,9 @@ two separate intervals suggest. Say that two models differ only where the interv
 difference excludes zero (<code>excludes_zero</code>), and look at the size of the difference, not only at
 this label: with many models there are many pairs, and some intervals exclude zero by chance
 (with 8 models, 28 pairs and 4 measures, about 6 of 112 at the 95 per cent level). To compare
-every model with one reference model only, pass <code>against</code>.</p>
+every model with one reference model only, pass <code>against</code>. Where the bootstrap interval has width
+zero (both models never err on a measure, say), <code>excludes_zero</code> is <code>NA</code>: such an interval
+says nothing about a difference.</p>
     </div>
 
     <div class="section level2">

@@ -1,11 +1,10 @@
-# absentia: false positives and false negatives in language model coding
+# absentia: check and correct how language models code documents
 
-Tools to check how large language models err when they code whether
-documents contain a category, such as a provision in a treaty, a right
-in a constitution or a pledge in a party manifesto. The package reports
-false positives and false negatives separately, tests for false
-positives without hand coding, and corrects estimated shares for the
-errors that remain.
+Before you report a share, a trend or a difference between groups from
+documents coded by a language model, check how the model errs and
+correct what it gets wrong. The package reports false presences and
+false absences separately, screens models without hand coding, and
+corrects shares and group differences with one hand-coded random sample.
 
 ## Details
 
@@ -51,50 +50,50 @@ for each where it arises.
 
 ## Workflow
 
-1.  Describe what you want to code:
-    [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md),
-    or start from
-    [constitution_rights](https://lisalechner.github.io/absentia/reference/constitution_rights.md)
-    or
-    [trade_provisions](https://lisalechner.github.io/absentia/reference/trade_provisions.md).
-    Choose models
-    ([`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
-    [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md),
-    [`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md),
-    [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md);
-    [`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
-    shows how), check that each answers with
-    [`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md),
-    and send questions with
-    [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md).
+- **Set up.** Describe what you want to code with
+  [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md),
+  or start from
+  [constitution_rights](https://lisalechner.github.io/absentia/reference/constitution_rights.md)
+  or
+  [trade_provisions](https://lisalechner.github.io/absentia/reference/trade_provisions.md).
+  Choose models
+  ([`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
+  [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md),
+  [`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md),
+  [`model_function()`](https://lisalechner.github.io/absentia/reference/models.md);
+  [`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)),
+  check that each answers with
+  [`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md),
+  and send questions with
+  [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md).
 
-2.  Screen the models without hand coding:
-    [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
-    and
-    [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
-    show which models report a category where a text only names it.
+- **Step 1 · Screen**, without hand coding:
+  [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
+  and
+  [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
+  show which models report a category where a text only names it.
 
-3.  Measure both errors on a hand-coded random sample:
-    [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md),
-    [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md),
-    and
-    [`compare_errors()`](https://lisalechner.github.io/absentia/reference/compare_errors.md)
-    to see whether one model errs clearly less than another. Optionally,
-    test whether expectations leak into the coding:
-    [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md),
-    [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md),
-    [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md),
-    [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md),
-    [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md),
-    [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md).
+- **Step 2 · Measure** both errors on a hand-coded random sample:
+  [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md),
+  [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md),
+  and
+  [`compare_errors()`](https://lisalechner.github.io/absentia/reference/compare_errors.md)
+  to see whether one model errs clearly less than another.
 
-4.  Code all documents with the chosen model and correct the shares with
-    the same hand-coded sample, within the groups you compare:
-    [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md);
-    [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_coding.md)
-    for the probability that each document contains a category. The
-    tests choose the model; only the hand-coded sample says how often it
-    errs in your documents.
+- **Step 3 · Correct** the shares with the same sample, within the
+  groups you compare:
+  [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md),
+  [`plot_correction()`](https://lisalechner.github.io/absentia/reference/plot_correction.md);
+  [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_coding.md)
+  for the probability that each document contains a category.
+
+- **Extra · Optional**: do a model's expectations leak into its reading?
+  [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md),
+  [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md),
+  [`compare_expectations()`](https://lisalechner.github.io/absentia/reference/compare_expectations.md),
+  [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md),
+  [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md),
+  [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md).
 
 ## See also
 

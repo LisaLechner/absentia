@@ -1,104 +1,64 @@
 # absentia
 
-`absentia` is an R package that makes it easy to check how a large
-language model codes your documents before you rely on it. It is written
-for researchers who use language models to code whether texts contain
-something: whether a trade agreement has procurement obligations, a
-constitution guarantees free speech, or a manifesto pledges a tax cut.
-Users can compute both error rates of each model with confidence
-intervals, test for false positives without any hand coding, check
-whether a model reports categories where it expects them, and correct
-estimated shares with a small hand-coded sample.
+**Check how a language model codes your documents, and correct what it
+gets wrong, before you report a share, a trend or a difference between
+groups.**
 
-## Why two error rates
+absentia is for researchers who let a language model decide whether
+documents contain something: a procurement obligation in a trade
+agreement, a right in a constitution, a tax pledge in a manifesto. It
+gives you three things that one agreement score cannot:
 
-A model that codes whether a document contains a category can err in two
-ways. It can report a category that the document lacks, a **false
-positive**, or miss one that the document contains, a **false
-negative**. absentia calls them **false presences** and **false
-absences**, because what is wrong is the presence or absence of the
-category.
+- **Which way each model errs.** Whether it reports what a text lacks (a
+  *false presence*) or misses what a text contains (a *false absence*),
+  with intervals, and whether one model errs clearly less than another.
+- **A screen that costs no hand coding.** Planted passages that name a
+  category without containing it show within minutes which models fall
+  for them, before you code a single document.
+- **Shares and group differences you can defend.** One random sample of
+  about 100 hand-coded documents corrects the model’s shares, within the
+  groups you compare, with confidence intervals that hold even when the
+  model is biased.
 
-Validations usually pool both errors in one score: accuracy, Cohen’s
-kappa or F1. That score hides which way the model is wrong, and the
-direction is what biases your results. In 272 trade agreements, two
-models agreed with the expert coding of sanitary and phytosanitary
-measures equally well, with the same kappa. Yet one overstated the share
-of agreements with such provisions by 8 percentage points and the other
-understated it by 8 (Lechner 2026).
+## Why one score is not enough
 
-The two errors also come from different places in a text, so each needs
-its own check:
+In 272 trade agreements, two models agreed equally well with the expert
+coding of food-safety provisions (same accuracy, same kappa). One
+overstated how many agreements contain them by 8 percentage points, the
+other understated it by 8. Worse, errors that differ between groups
+create differences that are not in the texts: with one model, the share
+of agreements with procurement obligations rose by 27 points after 1995;
+in the expert coding it did not rise (Lechner 2026). A correction made
+within each period with 50 hand-coded agreements removes this trend.
 
-- **False presences come from near-absences**: passages that name a
-  category without containing it, such as general exceptions, promises
-  to negotiate later or references to other treaties. They leave a
-  trace, because the model quotes the passage it relied on.
-- **False absences come from buried provisions**: short obligations
-  inside articles on other matters. They leave no trace; only reading
-  whole texts finds them.
+The two errors come from different places in a text, so each needs its
+own check. False presences come from **near-absences**, passages that
+name a category without containing it (a promise to negotiate later, a
+general exception). False absences come from **buried provisions**,
+short obligations inside articles on other matters.
 
-A clearer definition in the prompt lowers false presences, but it raises
-false absences: it shifts the model’s threshold without making it
-discriminate better.
+## The workflow
 
-## What the package does
+![Set up, then step 1 screen (no hand coding), step 2 measure both
+errors (a random sample of about 100 documents), step 3 correct shares
+and group differences (the same sample); an optional extra tests whether
+expectations leak.](reference/figures/workflow.svg)
 
-| Step | What you learn | Hand coding | Functions |
+|  | Question it answers | Hand coding | Functions |
 |----|----|----|----|
-| 1\. Screen models with planted near-absences | Which models report a category where a text only names it | None | [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md), [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md) |
-| 2\. Measure both errors on a hand-coded random sample | False presences and false absences, and whether one model is clearly better than another | A random sample, about 100 documents | [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md), [`compare_errors()`](https://lisalechner.github.io/absentia/reference/compare_errors.md), [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md) |
-| 3\. (Optional) Test whether expectations leak into the coding | Whether a model reports a deleted category where it expects one | None | [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md), [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md), [`compare_models()`](https://lisalechner.github.io/absentia/reference/compare_models.md), [`plot_categories()`](https://lisalechner.github.io/absentia/reference/plot_categories.md) |
-| 4\. Code all documents and correct the shares, within the groups you compare | Shares with honest intervals, free of the model’s bias | The same sample | [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md), [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_coding.md) |
+| **Step 1 · Screen** | Which models report a category where a text only names it? | none | [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md), [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md) |
+| **Step 2 · Measure** | How often does each model err, in which direction, and is one clearly better? | a random sample, about 100 documents | [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md), [`compare_errors()`](https://lisalechner.github.io/absentia/reference/compare_errors.md), [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md) |
+| **Step 3 · Correct** | What is the share in my corpus, and the difference between my groups? | the same sample | [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md), [`plot_correction()`](https://lisalechner.github.io/absentia/reference/plot_correction.md) |
+| *Extra · Optional* | Do a model’s expectations leak into its reading? | none | [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md), [`test_removals()`](https://lisalechner.github.io/absentia/reference/test_removals.md) |
 
-Step 1 costs a few dozen prompts per model and no hand coding: use it to
-drop models that fall for near-absences before you spend time on a
-hand-coded sample. It shows only one of the two errors, and a model can
-fail it more often than it errs in real texts; the hand-coded sample in
-step 2 says how often the chosen model errs in your documents. Every
-answer is saved by
-[`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
-with the model’s settings, so a run can be resumed, traced and reported.
-
-absentia does not code your corpus for you, and it does not tell you
-which model is best in general. It tells you how a model errs on your
-documents and your categories, before you rely on it.
-
-## Installation
-
-``` r
-
-# from CRAN
-install.packages("absentia")
-
-# development version from GitHub
-# install.packages("pak")
-pak::pak("LisaLechner/absentia")
-```
-
-You need R 4.1 or later, and `ggplot2` for the figures. absentia does
-not include language models: it tests the models you can reach, locally
-through [Ollama](https://ollama.com) (free, nothing leaves your
-computer) or through an API such as Anthropic’s or OpenAI’s (you need a
-key and pay per use).
-[`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
-explains both, and
-[`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md)
-tells you whether each model answers.
-
-## Try it with the included data
-
-The example uses twenty invented constitutions and simulated models, so
-it runs without a model download or an API key. In your own run the
-models would be real ones, and the tables and figures would carry their
-names.
+The code below runs as it stands: it uses twenty invented constitutions
+and three simulated models, so it needs no model download and no API
+key. Model A fills in rights that a constitution usually has; Model B
+reads carefully; Model C tends to say yes.
 
 ``` r
 
 library(absentia)
-
-# Three simulated models: A fills in common rights when they are missing; B reads the text;
-# C has no idea what is common and tends to say yes.
 common <- c(free_expression = 0.9, judicial_independence = 0.85, right_to_vote = 0.85,
             right_to_education = 0.75, environment = 0.6, free_press = 0.55,
             death_penalty_ban = 0.35, space_travel = 0.01)
@@ -107,25 +67,50 @@ models <- list(
   model_mock(constitution_rights, common, leak = 0.03, label = "Model B"),
   model_mock(constitution_rights, common * 0 + 0.5, leak = 0.45, label = "Model C")
 )
-
-# Step 1, no hand coding: plant a passage that names a right without granting it, and ask.
-# Every planted right is absent by construction, so every "yes" is a false presence.
-planted <- make_near_absence_test(toy_constitutions, constitution_rights,
-                                  kind = c("importance", "later"))
-answers <- ask_models(questions_with_text(planted, constitution_rights, "a constitution"),
-                      models, tempfile(fileext = ".jsonl"), quiet = TRUE)
-two_errors(answers, near_absence_truth(planted), draws = 300)[, c("model", "false_presence_pct")]
-#> # A tibble: 3 x 2
-#>   model   false_presence_pct
-#>   <chr>                <dbl>
-#> 1 Model A             90.1  
-#> 2 Model B              0.581
-#> 3 Model C             49.4
 ```
 
-Step 2: both errors against a hand coding (here of all twenty texts; in
-your own work, a random sample), and the differences between the models
-on the same documents.
+With real models, replace
+[`model_mock()`](https://lisalechner.github.io/absentia/reference/model_mock.md)
+by
+[`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),
+[`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md)
+or
+[`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md);
+nothing else changes.
+
+## Step 1 · Screen: who is fooled by a mention?
+
+*You need:* your documents and categories. *No hand coding.*
+
+absentia plants a passage that names each category without granting it
+(“Rules on the right to vote shall be adopted at a later stage”). Every
+planted category is absent by construction, so every “yes” is a false
+presence.
+
+``` r
+
+planted <- make_near_absence_test(toy_constitutions, constitution_rights, kind = c("importance", "later"))
+answers <- ask_models(questions_with_text(planted, constitution_rights, "a constitution"),
+                      models, tempfile(fileext = ".jsonl"), quiet = TRUE)
+two_errors(answers, near_absence_truth(planted), draws = 300)[, c("model", "false_presence_pct",
+                                                                    "false_presence_pct_low", "false_presence_pct_high")]
+#> # A tibble: 3 x 4
+#>   model   false_presence_pct false_presence_pct_low false_presence_pct_high
+#>   <chr>                <dbl>                  <dbl>                   <dbl>
+#> 1 Model A             90.1                     77.7                   96.0 
+#> 2 Model B              0.581                    0                      9.23
+#> 3 Model C             49.4                     35.1                   63.8
+```
+
+*Read it as:* Model A takes most planted mentions for the real thing;
+drop it, or expect a large correction in step 3. The screen shows one
+error only, and a model may fail it more or less often than it errs in
+real texts. Step 2 says how often it errs in yours.
+
+## Step 2 · Measure both errors on a random sample
+
+*You need:* a simple random sample of your documents, coded by hand
+(about 100 is a good start).
 
 ``` r
 
@@ -139,13 +124,6 @@ errors[, c("model", "false_presence_pct", "false_absence_pct", "discrimination",
 #> 1 Model A              57.0               2.06           1.82   -1.08  
 #> 2 Model B               2.33              2.06           3.89   -0.0471
 #> 3 Model C              29.1               2.06           2.54   -0.725
-compare_errors(coding, toy_constitutions_coding, against = "Model B", draws = 300) |>
-  subset(measure == "false_presence_pct")
-#> # A tibble: 2 x 8
-#>   model_a model_b n_docs measure            difference difference_low difference_high excludes_zero
-#>   <chr>   <chr>    <int> <chr>                   <dbl>          <dbl>           <dbl> <lgl>        
-#> 1 Model A Model B     20 false_presence_pct       54.7           43.4            64.6 TRUE         
-#> 2 Model C Model B     20 false_presence_pct       26.7           17.6            37.6 TRUE
 ```
 
 ``` r
@@ -153,96 +131,175 @@ compare_errors(coding, toy_constitutions_coding, against = "Model B", draws = 30
 plot_two_errors(errors)
 ```
 
-![](reference/figures/README-two-errors-1.png)
+![Dot plot of the two error rates per model: Model A reports many absent
+rights as present, Model B rarely errs either
+way.](reference/figures/README-two-errors-1.png)
 
-Model A reports many absent rights as present; Model B rarely errs
-either way. The bar shows how far a model leans to one side.
+To say that one model errs less than another, compare them on the same
+documents. The interval of a difference is much narrower than two
+separate intervals suggest:
 
-Step 4: code all documents with the chosen model, hand-code a random
-sample, and correct the shares, within the groups you want to compare
-(here, two invented periods).
+``` r
+
+compare_errors(coding, toy_constitutions_coding, against = "Model B", draws = 300) |>
+  subset(measure == "false_presence_pct", c(model_a, model_b, difference, difference_low,
+                                            difference_high, excludes_zero))
+#> # A tibble: 2 x 6
+#>   model_a model_b difference difference_low difference_high excludes_zero
+#>   <chr>   <chr>        <dbl>          <dbl>           <dbl> <lgl>        
+#> 1 Model A Model B       54.7           43.4            64.6 TRUE         
+#> 2 Model C Model B       26.7           17.6            37.6 TRUE
+```
+
+## Step 3 · Correct the shares, within the groups you compare
+
+*You need:* the same hand-coded sample, and the model’s coding of all
+your documents.
+
+The correction does not trust the model: it uses the sample to learn how
+often the model is right when it says “present” and when it says
+“absent”, and reweights. Here it rescues even the biased Model A: its
+shares were up to 25 points too high, and with only ten hand-coded
+documents every true share lies within the corrected interval (we know
+the true shares only because the data are invented).
 
 ``` r
 
 set.seed(1)
 hand <- subset(toy_constitutions_coding, doc %in% sample(toy_constitutions$id, 10))
-periods <- data.frame(doc = toy_constitutions$id, group = rep(c("before 1990", "after 1990"), each = 10))
-chosen <- subset(coding, model == "Model B")
-correct_with_sample(chosen, hand, by = periods)[, c("category", "group", "model_pct",
-                                                     "corrected_pct", "corrected_low", "corrected_high")]
-#> No sampled document for 2 model-category-group combinations: left out.
-#> # A tibble: 21 x 6
-#>    category          group                      model_pct corrected_pct corrected_low corrected_high
-#>    <chr>             <chr>                          <dbl>         <dbl>         <dbl>          <dbl>
-#>  1 death_penalty_ban before 1990                       20            20           0             48.7
-#>  2 death_penalty_ban after 1990                        50            50          21.3           78.7
-#>  3 death_penalty_ban after 1990 minus before 1~        30            30         -10.6           70.6
-#>  4 environment       before 1990                       70            70          41.3           98.7
-#>  5 environment       after 1990                        55            45          12.3           77.7
-#>  6 environment       after 1990 minus before 1~       -15           -25         -68.5           18.5
-#>  7 free_expression   before 1990                       80            90          57.3          100  
-#>  8 free_expression   after 1990                        80            90          57.3          100  
-#>  9 free_expression   after 1990 minus before 1~         0             0         -46.3           46.3
-#> 10 free_press        before 1990                       55            55          26.3           83.7
-#> # i 11 more rows
+corrected <- correct_with_sample(subset(coding, model == "Model A"), hand)
+# the invented constitutions are coded in full, so here we also know the true shares
+corrected$true_pct <- 100 * c(tapply(toy_constitutions_coding$present,
+                                   toy_constitutions_coding$category, mean))[corrected$category]
+corrected[, c("category", "model_pct", "corrected_pct", "corrected_low", "corrected_high", "true_pct")]
+#> # A tibble: 7 x 6
+#>   category              model_pct corrected_pct corrected_low corrected_high true_pct
+#>   <chr>                     <dbl>         <dbl>         <dbl>          <dbl>    <dbl>
+#> 1 death_penalty_ban          57.5          31.1          8.19           54.0       35
+#> 2 environment                85            60           37.9            82.1       60
+#> 3 free_expression            90            80           58.1           100         90
+#> 4 free_press                 75            56.7         32.8            80.6       55
+#> 5 judicial_independence      97.5          90           72.0           100         85
+#> 6 right_to_education         92.5          80           58.1           100         75
+#> 7 right_to_vote             100           100           84.8           100         85
 ```
-
-With ten hand-coded documents the intervals are wide;
-[`vignette("own-models")`](https://lisalechner.github.io/absentia/articles/own-models.md)
-shows how many documents a given precision needs. Step 3, the removal
-test, is shown in
-[`vignette("absentia")`](https://lisalechner.github.io/absentia/articles/absentia.md).
-
-## Use your own documents, categories and models
-
-[`vignette("absentia")`](https://lisalechner.github.io/absentia/articles/absentia.md)
-walks through the example step by step,
-[`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
-sets up the models, and
-[`vignette("own-models")`](https://lisalechner.github.io/absentia/articles/own-models.md)
-walks through a full run. You need:
-
-- **Documents:** a table with an id, a short description and the text of
-  each document.
-- **Categories:** made with
-  [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md):
-  a name, the definition the model should apply, a pattern for the
-  heading of the article on the category (for the removal test), and a
-  pattern for mentions (for the near-absence test).
-  `constitution_rights` and `trade_provisions` are starting points.
-- **Models:** local models through Ollama
-  ([`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md)),
-  Claude
-  ([`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md)),
-  any service with the OpenAI interface
-  ([`model_openai()`](https://lisalechner.github.io/absentia/reference/models.md)),
-  or your own function
-  ([`model_function()`](https://lisalechner.github.io/absentia/reference/models.md)).
-
-Use a local model for confidential documents: nothing then leaves your
-computer.
-
-## Citation
 
 ``` r
 
-citation("absentia")
+plot_correction(corrected)
 ```
 
-Lechner, Lisa (2026). Coming from Different Places: Why It Is Worthwhile
-to Treat the False Presences and False Absences of Language Models
-Separately. Working paper.
+![For each right, the share Model A reports (open circle), the corrected
+share with its interval (filled circle) and the true share (vertical
+bar).](reference/figures/README-correction-1.png)
 
-## Contributing
+Ten hand-coded documents give wide intervals; the table under *How
+inference works* shows what 100 give. To compare periods, regions or
+types of document, pass `by`: each group is corrected on its own, and a
+further row gives the difference between two groups with its interval
+(`plot_correction(x, show = "difference")`).
 
-Bug reports and pull requests are welcome. See the [contribution
+``` r
+
+correct_with_sample(coding, hand, by = data.frame(doc = ids, group = period))
+```
+
+## Extra · Do expectations leak into the reading?
+
+Optional, and again without hand coding: delete the article on one
+category from each document and see whether a model still reports it,
+more often where it expects the category.
+[`vignette("absentia")`](https://lisalechner.github.io/absentia/articles/absentia.md)
+walks through it.
+
+## How inference works
+
+**What is estimated.** The share of documents in *your* corpus that
+contain each category, and the difference between two groups of
+documents. Uncertainty comes from the hand-coded sample only; the
+model’s coding of all documents is treated as fixed.
+
+**The two errors**
+([`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md))
+are shares of the hand-coded absent and present cases, with intervals
+from bootstrap draws of whole documents, never narrower than a Wilson
+interval. Discrimination and threshold (signal detection theory)
+separate how well a model tells present from absent from which way it
+leans.
+[`compare_errors()`](https://lisalechner.github.io/absentia/reference/compare_errors.md)
+draws the same documents for both models, so their shared difficulty
+cancels.
+
+**The correction**
+([`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md))
+by default post-stratifies on the model’s answer (Tenenbein 1970): among
+the sampled documents the model calls present, the share that really is,
+and the same for those it calls absent, weighted by how many documents
+of the corpus the model puts in each. `split = "none"` gives the
+difference estimator instead. Both are unbiased whatever errors the
+model makes, as long as the sample is a simple random sample (stratified
+by group or by the model’s answer is fine too). Intervals use the t
+distribution and the finite-population correction, and they never shrink
+to zero width when the sample happens to contain no disagreement.
+
+**Checked by simulation** (`data-raw/coverage.R`, 96 settings, 2,000
+runs each): the default intervals contain the true share in at least
+95.7 per cent of runs in every setting. With 100 hand-coded documents in
+a corpus of 272, the 95 per cent interval is on average ±8 points,
+against ±11 for the hand-coded sample alone; for categories in 30 to 70
+per cent of documents, ±9 to 10 against ±14, about what twice as many
+hand-coded documents would give on their own. For rare categories the
+model adds nothing, and the hand-coded sample alone is as precise.
+
+**Not covered.** Which *individual* documents contain a category remains
+the model’s guess. For regressions on the coded documents, use
+design-based supervised learning (Egami et al. 2023; R package ‘dsl’)
+with the same sample.
+
+## What to report
+
+1.  The models, their versions and settings (saved by
+    [`ask_models()`](https://lisalechner.github.io/absentia/reference/ask_models.md)
+    with every answer).
+2.  How the hand-coded sample was drawn and its size.
+3.  Both error rates of each model with intervals, not one agreement
+    score.
+4.  Corrected shares and differences with their intervals, and which
+    estimator (`method`).
+
+## Installation
+
+``` r
+
+install.packages("absentia")                 # from CRAN
+pak::pak("LisaLechner/absentia")             # development version
+```
+
+absentia does not include language models. It tests those you can reach:
+locally through [Ollama](https://ollama.com) (free; nothing leaves your
+computer, so use it for confidential documents) or through an API such
+as Anthropic’s or OpenAI’s (a key, pay per use).
+[`vignette("setup")`](https://lisalechner.github.io/absentia/articles/setup.md)
+explains both, and
+[`check_models()`](https://lisalechner.github.io/absentia/reference/check_models.md)
+tells you whether each model answers.
+[`vignette("own-models")`](https://lisalechner.github.io/absentia/articles/own-models.md)
+walks through a full run on your own documents.
+
+## Citation
+
+Lechner, Lisa (2026). Coming from Different Places: Two Errors in Coding
+Legal Texts with Language Models. Working paper. See
+`citation("absentia")`.
+
+Bug reports and pull requests are welcome: see the [contribution
 guide](https://github.com/LisaLechner/absentia/blob/main/.github/CONTRIBUTING.md)
 and the [code of
 conduct](https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md).
 
 # Package index
 
-## Describe what you want to code
+## Set up · Describe what you want to code
 
 - [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md)
   : Define the categories you want to code
@@ -257,7 +314,7 @@ conduct](https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md).
 - [`trade_provision_shares`](https://lisalechner.github.io/absentia/reference/trade_provision_shares.md)
   : How common the core provisions are in trade agreements
 
-## Ask the models
+## Set up · Ask the models
 
 - [`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md)
   [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md)
@@ -281,14 +338,14 @@ conduct](https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md).
 - [`as_answers()`](https://lisalechner.github.io/absentia/reference/as_answers.md)
   : Use answers collected with other tools
 
-## Step 1: screen models without hand coding
+## Step 1 · Screen: who is fooled by a mention? (no hand coding)
 
 - [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
   : Plant near-absences: a test that needs no hand coding
 - [`near_absence_truth()`](https://lisalechner.github.io/absentia/reference/near_absence_truth.md)
   : The answer key of a near-absence test
 
-## Step 2: both errors on a hand-coded sample
+## Step 2 · Measure both errors on a hand-coded random sample
 
 - [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
   : The two errors of a model, with intervals
@@ -297,7 +354,17 @@ conduct](https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md).
 - [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md)
   : Plot the two errors of each model
 
-## Step 3 (optional): do expectations leak into the coding?
+## Step 3 · Correct the shares, within the groups you compare
+
+- [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md)
+  : Correct a model's shares with a hand-coded random sample
+- [`plot_correction()`](https://lisalechner.github.io/absentia/reference/plot_correction.md)
+  : Draw the model's shares next to the corrected ones
+- [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_coding.md)
+  : The probability that each document contains a category, from a
+  hand-coded sample
+
+## Extra · Optional: do expectations leak into the reading?
 
 - [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md)
   : Build a removal test from your documents
@@ -319,16 +386,11 @@ conduct](https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md).
   : Plot which model works best for each category
 - [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
   : Plot which model to choose
+
+## Figures
+
 - [`theme_absentia()`](https://lisalechner.github.io/absentia/reference/theme_absentia.md)
   : A quiet theme for the figures
-
-## Step 4: correct the shares
-
-- [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md)
-  : Correct a model's shares with a hand-coded random sample
-- [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_coding.md)
-  : The probability that each document contains a category, from a
-  hand-coded sample
 
 # Articles
 

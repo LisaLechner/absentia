@@ -155,7 +155,7 @@ to_code <- sample(all_documents$id, 100)                     # code these by han
 hand <- read.csv("hand_coded_sample.csv")                    # doc, category, present
 
 correct_with_sample(coding, hand)                            # share of documents with each category
-correct_with_sample(coding, hand, split = "answer")          # often more precise
+correct_with_sample(coding, hand, split = "none")            # the difference estimator instead
 correct_with_sample(coding, hand, by = my_groups)            # within groups (doc, group), and their difference
 ```
 

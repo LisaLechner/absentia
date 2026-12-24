@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>False Positives and False Negatives in Language Model Coding • absentia</title>
+<title>Check and Correct How Language Models Code Documents • absentia</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="False Positives and False Negatives in Language Model Coding">
-<meta name="description" content="Tools to check how large language models err when they code whether documents contain a category, such as a provision in a treaty, a right in a constitution, or a pledge in a party manifesto. Instead of a single agreement score, false positives and false negatives are reported separately, with bootstrap confidence intervals and with the discrimination and threshold of signal detection theory. Further functions insert passages that name a category without containing it, which measures false positives without hand coding; delete one category at a time from documents, which tests whether a model reports categories where it expects them; compare models on the same documents; and correct estimated shares with a hand-coded random sample, within groups, by the difference estimator or by post-stratification on the models answer, see Tenenbein (1970) &lt;doi:10.1080/01621459.1970.10481170&gt;. Models can be run locally through Ollama, through the application programming interface (API) of Claude or of any OpenAI'-compatible service, or supplied as an R function.">
-<meta property="og:description" content="Tools to check how large language models err when they code whether documents contain a category, such as a provision in a treaty, a right in a constitution, or a pledge in a party manifesto. Instead of a single agreement score, false positives and false negatives are reported separately, with bootstrap confidence intervals and with the discrimination and threshold of signal detection theory. Further functions insert passages that name a category without containing it, which measures false positives without hand coding; delete one category at a time from documents, which tests whether a model reports categories where it expects them; compare models on the same documents; and correct estimated shares with a hand-coded random sample, within groups, by the difference estimator or by post-stratification on the models answer, see Tenenbein (1970) &lt;doi:10.1080/01621459.1970.10481170&gt;. Models can be run locally through Ollama, through the application programming interface (API) of Claude or of any OpenAI'-compatible service, or supplied as an R function.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Check and Correct How Language Models Code Documents">
+<meta name="description" content="Before you report a share, a trend or a difference between groups from documents coded by a large language model (whether a treaty contains a provision, a constitution a right, a manifesto a pledge), check how the model errs and correct what it gets wrong. The package reports false presences and false absences separately instead of one agreement score, with bootstrap intervals and the discrimination and threshold of signal detection theory, and compares models on the same documents. It screens models without hand coding by planting passages that name a category without containing it. With one hand-coded random sample, it corrects the shares within the groups you compare, by post-stratification on the models answer, see Tenenbein (1970) &lt;doi:10.1080/01621459.1970.10481170&gt;, or by the difference estimator, with intervals checked by simulation. An optional test deletes one category at a time to show whether a models expectations leak into its reading. Models can be run locally through Ollama, through the application programming interface (API) of Claude or of any OpenAI-compatible service, or supplied as an R function.">
+<meta property="og:description" content="Before you report a share, a trend or a difference between groups from documents coded by a large language model (whether a treaty contains a provision, a constitution a right, a manifesto a pledge), check how the model errs and correct what it gets wrong. The package reports false presences and false absences separately instead of one agreement score, with bootstrap intervals and the discrimination and threshold of signal detection theory, and compares models on the same documents. It screens models without hand coding by planting passages that name a category without containing it. With one hand-coded random sample, it corrects the shares within the groups you compare, by post-stratification on the models answer, see Tenenbein (1970) &lt;doi:10.1080/01621459.1970.10481170&gt;, or by the difference estimator, with intervals checked by simulation. An optional test deletes one category at a time to show whether a models expectations leak into its reading. Models can be run locally through Ollama, through the application programming interface (API) of Claude or of any OpenAI-compatible service, or supplied as an R function.">
 <meta property="og:image" content="https://lisalechner.github.io/absentia/logo.png">
 </head>
 <body>
@@ -61,96 +61,77 @@
 </div>
 <!-- badges: start -->
 
-<p><code>absentia</code> is an R package that makes it easy to check how a large language model codes your documents before you rely on it. It is written for researchers who use language models to code whether texts contain something: whether a trade agreement has procurement obligations, a constitution guarantees free speech, or a manifesto pledges a tax cut. Users can compute both error rates of each model with confidence intervals, test for false positives without any hand coding, check whether a model reports categories where it expects them, and correct estimated shares with a small hand-coded sample.</p>
-<div class="section level2">
-<h2 id="why-two-error-rates">Why two error rates<a class="anchor" aria-label="anchor" href="#why-two-error-rates"></a>
-</h2>
-<p>A model that codes whether a document contains a category can err in two ways. It can report a category that the document lacks, a <strong>false positive</strong>, or miss one that the document contains, a <strong>false negative</strong>. absentia calls them <strong>false presences</strong> and <strong>false absences</strong>, because what is wrong is the presence or absence of the category.</p>
-<p>Validations usually pool both errors in one score: accuracy, Cohen’s kappa or F1. That score hides which way the model is wrong, and the direction is what biases your results. In 272 trade agreements, two models agreed with the expert coding of sanitary and phytosanitary measures equally well, with the same kappa. Yet one overstated the share of agreements with such provisions by 8 percentage points and the other understated it by 8 (Lechner 2026).</p>
-<p>The two errors also come from different places in a text, so each needs its own check:</p>
+<p><strong>Check how a language model codes your documents, and correct what it gets wrong, before you report a share, a trend or a difference between groups.</strong></p>
+<p>absentia is for researchers who let a language model decide whether documents contain something: a procurement obligation in a trade agreement, a right in a constitution, a tax pledge in a manifesto. It gives you three things that one agreement score cannot:</p>
 <ul>
 <li>
-<strong>False presences come from near-absences</strong>: passages that name a category without containing it, such as general exceptions, promises to negotiate later or references to other treaties. They leave a trace, because the model quotes the passage it relied on.</li>
+<strong>Which way each model errs.</strong> Whether it reports what a text lacks (a <em>false presence</em>) or misses what a text contains (a <em>false absence</em>), with intervals, and whether one model errs clearly less than another.</li>
 <li>
-<strong>False absences come from buried provisions</strong>: short obligations inside articles on other matters. They leave no trace; only reading whole texts finds them.</li>
+<strong>A screen that costs no hand coding.</strong> Planted passages that name a category without containing it show within minutes which models fall for them, before you code a single document.</li>
+<li>
+<strong>Shares and group differences you can defend.</strong> One random sample of about 100 hand-coded documents corrects the model’s shares, within the groups you compare, with confidence intervals that hold even when the model is biased.</li>
 </ul>
-<p>A clearer definition in the prompt lowers false presences, but it raises false absences: it shifts the model’s threshold without making it discriminate better.</p>
+<div class="section level2">
+<h2 id="why-one-score-is-not-enough">Why one score is not enough<a class="anchor" aria-label="anchor" href="#why-one-score-is-not-enough"></a>
+</h2>
+<p>In 272 trade agreements, two models agreed equally well with the expert coding of food-safety provisions (same accuracy, same kappa). One overstated how many agreements contain them by 8 percentage points, the other understated it by 8. Worse, errors that differ between groups create differences that are not in the texts: with one model, the share of agreements with procurement obligations rose by 27 points after 1995; in the expert coding it did not rise (Lechner 2026). A correction made within each period with 50 hand-coded agreements removes this trend.</p>
+<p>The two errors come from different places in a text, so each needs its own check. False presences come from <strong>near-absences</strong>, passages that name a category without containing it (a promise to negotiate later, a general exception). False absences come from <strong>buried provisions</strong>, short obligations inside articles on other matters.</p>
 </div>
 <div class="section level2">
-<h2 id="what-the-package-does">What the package does<a class="anchor" aria-label="anchor" href="#what-the-package-does"></a>
+<h2 id="the-workflow">The workflow<a class="anchor" aria-label="anchor" href="#the-workflow"></a>
 </h2>
+<p><img src="reference/figures/workflow.svg" width="100%" alt="Set up, then step 1 screen (no hand coding), step 2 measure both errors (a random sample of about 100 documents), step 3 correct shares and group differences (the same sample); an optional extra tests whether expectations leak."></p>
 <table class="table">
 <colgroup>
-<col width="26%">
-<col width="31%">
-<col width="13%">
-<col width="28%">
+<col width="11%">
+<col width="40%">
+<col width="19%">
+<col width="29%">
 </colgroup>
 <thead><tr>
-<th>Step</th>
-<th>What you learn</th>
+<th></th>
+<th>Question it answers</th>
 <th>Hand coding</th>
 <th>Functions</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>1. Screen models with planted near-absences</td>
-<td>Which models report a category where a text only names it</td>
-<td>None</td>
+<td><strong>Step 1 · Screen</strong></td>
+<td>Which models report a category where a text only names it?</td>
+<td>none</td>
 <td>
 <code><a href="reference/make_near_absence_test.html">make_near_absence_test()</a></code>, <code><a href="reference/two_errors.html">two_errors()</a></code>
 </td>
 </tr>
 <tr>
-<td>2. Measure both errors on a hand-coded random sample</td>
-<td>False presences and false absences, and whether one model is clearly better than another</td>
-<td>A random sample, about 100 documents</td>
+<td><strong>Step 2 · Measure</strong></td>
+<td>How often does each model err, in which direction, and is one clearly better?</td>
+<td>a random sample, about 100 documents</td>
 <td>
 <code><a href="reference/two_errors.html">two_errors()</a></code>, <code><a href="reference/compare_errors.html">compare_errors()</a></code>, <code><a href="reference/plot_two_errors.html">plot_two_errors()</a></code>
 </td>
 </tr>
 <tr>
-<td>3. (Optional) Test whether expectations leak into the coding</td>
-<td>Whether a model reports a deleted category where it expects one</td>
-<td>None</td>
+<td><strong>Step 3 · Correct</strong></td>
+<td>What is the share in my corpus, and the difference between my groups?</td>
+<td>the same sample</td>
 <td>
-<code><a href="reference/make_removal_test.html">make_removal_test()</a></code>, <code><a href="reference/test_removals.html">test_removals()</a></code>, <code><a href="reference/compare_models.html">compare_models()</a></code>, <code><a href="reference/plot_categories.html">plot_categories()</a></code>
+<code><a href="reference/correct_with_sample.html">correct_with_sample()</a></code>, <code><a href="reference/plot_correction.html">plot_correction()</a></code>
 </td>
 </tr>
 <tr>
-<td>4. Code all documents and correct the shares, within the groups you compare</td>
-<td>Shares with honest intervals, free of the model’s bias</td>
-<td>The same sample</td>
+<td><em>Extra · Optional</em></td>
+<td>Do a model’s expectations leak into its reading?</td>
+<td>none</td>
 <td>
-<code><a href="reference/correct_with_sample.html">correct_with_sample()</a></code>, <code><a href="reference/correct_coding.html">correct_coding()</a></code>
+<code><a href="reference/make_removal_test.html">make_removal_test()</a></code>, <code><a href="reference/test_removals.html">test_removals()</a></code>
 </td>
 </tr>
 </tbody>
 </table>
-<p>Step 1 costs a few dozen prompts per model and no hand coding: use it to drop models that fall for near-absences before you spend time on a hand-coded sample. It shows only one of the two errors, and a model can fail it more often than it errs in real texts; the hand-coded sample in step 2 says how often the chosen model errs in your documents. Every answer is saved by <code><a href="reference/ask_models.html">ask_models()</a></code> with the model’s settings, so a run can be resumed, traced and reported.</p>
-<p>absentia does not code your corpus for you, and it does not tell you which model is best in general. It tells you how a model errs on your documents and your categories, before you rely on it.</p>
-</div>
-<div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
-</h2>
+<p>The code below runs as it stands: it uses twenty invented constitutions and three simulated models, so it needs no model download and no API key. Model A fills in rights that a constitution usually has; Model B reads carefully; Model C tends to say yes.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># from CRAN</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"absentia"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># development version from GitHub</span></span>
-<span><span class="co"># install.packages("pak")</span></span>
-<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"LisaLechner/absentia"</span><span class="op">)</span></span></code></pre></div>
-<p>You need R 4.1 or later, and <code>ggplot2</code> for the figures. absentia does not include language models: it tests the models you can reach, locally through <a href="https://ollama.com" class="external-link">Ollama</a> (free, nothing leaves your computer) or through an API such as Anthropic’s or OpenAI’s (you need a key and pay per use). <code><a href="articles/setup.html">vignette("setup")</a></code> explains both, and <code><a href="reference/check_models.html">check_models()</a></code> tells you whether each model answers.</p>
-</div>
-<div class="section level2">
-<h2 id="try-it-with-the-included-data">Try it with the included data<a class="anchor" aria-label="anchor" href="#try-it-with-the-included-data"></a>
-</h2>
-<p>The example uses twenty invented constitutions and simulated models, so it runs without a model download or an API key. In your own run the models would be real ones, and the tables and figures would carry their names.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/LisaLechner/absentia" class="external-link">absentia</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Three simulated models: A fills in common rights when they are missing; B reads the text;</span></span>
-<span><span class="co"># C has no idea what is common and tends to say yes.</span></span>
 <span><span class="va">common</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>free_expression <span class="op">=</span> <span class="fl">0.9</span>, judicial_independence <span class="op">=</span> <span class="fl">0.85</span>, right_to_vote <span class="op">=</span> <span class="fl">0.85</span>,</span>
 <span>            right_to_education <span class="op">=</span> <span class="fl">0.75</span>, environment <span class="op">=</span> <span class="fl">0.6</span>, free_press <span class="op">=</span> <span class="fl">0.55</span>,</span>
 <span>            death_penalty_ban <span class="op">=</span> <span class="fl">0.35</span>, space_travel <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
@@ -158,22 +139,32 @@
 <span>  <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span>, leak <span class="op">=</span> <span class="fl">0.9</span>, label <span class="op">=</span> <span class="st">"Model A"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span>, leak <span class="op">=</span> <span class="fl">0.03</span>, label <span class="op">=</span> <span class="st">"Model B"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="reference/model_mock.html">model_mock</a></span><span class="op">(</span><span class="va">constitution_rights</span>, <span class="va">common</span> <span class="op">*</span> <span class="fl">0</span> <span class="op">+</span> <span class="fl">0.5</span>, leak <span class="op">=</span> <span class="fl">0.45</span>, label <span class="op">=</span> <span class="st">"Model C"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Step 1, no hand coding: plant a passage that names a right without granting it, and ask.</span></span>
-<span><span class="co"># Every planted right is absent by construction, so every "yes" is a false presence.</span></span>
-<span><span class="va">planted</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_near_absence_test.html">make_near_absence_test</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span>,</span>
-<span>                                  kind <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"importance"</span>, <span class="st">"later"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>With real models, replace <code><a href="reference/model_mock.html">model_mock()</a></code> by <code><a href="reference/models.html">model_ollama()</a></code>, <code><a href="reference/models.html">model_anthropic()</a></code> or <code><a href="reference/models.html">model_openai()</a></code>; nothing else changes.</p>
+</div>
+<div class="section level2">
+<h2 id="step-1--screen-who-is-fooled-by-a-mention">Step 1 · Screen: who is fooled by a mention?<a class="anchor" aria-label="anchor" href="#step-1--screen-who-is-fooled-by-a-mention"></a>
+</h2>
+<p><em>You need:</em> your documents and categories. <em>No hand coding.</em></p>
+<p>absentia plants a passage that names each category without granting it (“Rules on the right to vote shall be adopted at a later stage”). Every planted category is absent by construction, so every “yes” is a false presence.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">planted</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/make_near_absence_test.html">make_near_absence_test</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span>, kind <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"importance"</span>, <span class="st">"later"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="fu"><a href="reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">planted</span>, <span class="va">constitution_rights</span>, <span class="st">"a constitution"</span><span class="op">)</span>,</span>
 <span>                      <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/two_errors.html">two_errors</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/near_absence_truth.html">near_absence_truth</a></span><span class="op">(</span><span class="va">planted</span><span class="op">)</span>, draws <span class="op">=</span> <span class="fl">300</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"false_presence_pct"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; # A tibble: 3 x 2</span></span>
-<span><span class="co">#&gt;   model   false_presence_pct</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;                &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 Model A             90.1  </span></span>
-<span><span class="co">#&gt; 2 Model B              0.581</span></span>
-<span><span class="co">#&gt; 3 Model C             49.4</span></span></code></pre></div>
-<p>Step 2: both errors against a hand coding (here of all twenty texts; in your own work, a random sample), and the differences between the models on the same documents.</p>
+<span><span class="fu"><a href="reference/two_errors.html">two_errors</a></span><span class="op">(</span><span class="va">answers</span>, <span class="fu"><a href="reference/near_absence_truth.html">near_absence_truth</a></span><span class="op">(</span><span class="va">planted</span><span class="op">)</span>, draws <span class="op">=</span> <span class="fl">300</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"model"</span>, <span class="st">"false_presence_pct"</span>,</span>
+<span>                                                                    <span class="st">"false_presence_pct_low"</span>, <span class="st">"false_presence_pct_high"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # A tibble: 3 x 4</span></span>
+<span><span class="co">#&gt;   model   false_presence_pct false_presence_pct_low false_presence_pct_high</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                &lt;dbl&gt;                  &lt;dbl&gt;                   &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 Model A             90.1                     77.7                   96.0 </span></span>
+<span><span class="co">#&gt; 2 Model B              0.581                    0                      9.23</span></span>
+<span><span class="co">#&gt; 3 Model C             49.4                     35.1                   63.8</span></span></code></pre></div>
+<p><em>Read it as:</em> Model A takes most planted mentions for the real thing; drop it, or expect a large correction in step 3. The screen shows one error only, and a model may fail it more or less often than it errs in real texts. Step 2 says how often it errs in yours.</p>
+</div>
+<div class="section level2">
+<h2 id="step-2--measure-both-errors-on-a-random-sample">Step 2 · Measure both errors on a random sample<a class="anchor" aria-label="anchor" href="#step-2--measure-both-errors-on-a-random-sample"></a>
+</h2>
+<p><em>You need:</em> a simple random sample of your documents, coded by hand (about 100 is a good start).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">coding</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/ask_models.html">ask_models</a></span><span class="op">(</span><span class="fu"><a href="reference/questions_with_text.html">questions_with_text</a></span><span class="op">(</span><span class="va">toy_constitutions</span>, <span class="va">constitution_rights</span>, <span class="st">"a constitution"</span><span class="op">)</span>,</span>
 <span>                     <span class="va">models</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".jsonl"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -184,68 +175,88 @@
 <span><span class="co">#&gt;   &lt;chr&gt;                &lt;dbl&gt;             &lt;dbl&gt;          &lt;dbl&gt;     &lt;dbl&gt;</span></span>
 <span><span class="co">#&gt; 1 Model A              57.0               2.06           1.82   -1.08  </span></span>
 <span><span class="co">#&gt; 2 Model B               2.33              2.06           3.89   -0.0471</span></span>
-<span><span class="co">#&gt; 3 Model C              29.1               2.06           2.54   -0.725</span></span>
-<span><span class="fu"><a href="reference/compare_errors.html">compare_errors</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">toy_constitutions_coding</span>, against <span class="op">=</span> <span class="st">"Model B"</span>, draws <span class="op">=</span> <span class="fl">300</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">measure</span> <span class="op">==</span> <span class="st">"false_presence_pct"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 2 x 8</span></span>
-<span><span class="co">#&gt;   model_a model_b n_docs measure            difference difference_low difference_high excludes_zero</span></span>
-<span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;    &lt;int&gt; &lt;chr&gt;                   &lt;dbl&gt;          &lt;dbl&gt;           &lt;dbl&gt; &lt;lgl&gt;        </span></span>
-<span><span class="co">#&gt; 1 Model A Model B     20 false_presence_pct       54.7           43.4            64.6 TRUE         </span></span>
-<span><span class="co">#&gt; 2 Model C Model B     20 false_presence_pct       26.7           17.6            37.6 TRUE</span></span></code></pre></div>
+<span><span class="co">#&gt; 3 Model C              29.1               2.06           2.54   -0.725</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/plot_two_errors.html">plot_two_errors</a></span><span class="op">(</span><span class="va">errors</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-two-errors-1.png" width="100%"></p>
-<p>Model A reports many absent rights as present; Model B rarely errs either way. The bar shows how far a model leans to one side.</p>
-<p>Step 4: code all documents with the chosen model, hand-code a random sample, and correct the shares, within the groups you want to compare (here, two invented periods).</p>
+<p><img src="reference/figures/README-two-errors-1.png" alt="Dot plot of the two error rates per model: Model A reports many absent rights as present, Model B rarely errs either way." width="100%"></p>
+<p>To say that one model errs less than another, compare them on the same documents. The interval of a difference is much narrower than two separate intervals suggest:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">hand</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">toy_constitutions_coding</span>, <span class="va">doc</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">toy_constitutions</span><span class="op">$</span><span class="va">id</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">periods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>doc <span class="op">=</span> <span class="va">toy_constitutions</span><span class="op">$</span><span class="va">id</span>, group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"before 1990"</span>, <span class="st">"after 1990"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">chosen</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">model</span> <span class="op">==</span> <span class="st">"Model B"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/correct_with_sample.html">correct_with_sample</a></span><span class="op">(</span><span class="va">chosen</span>, <span class="va">hand</span>, by <span class="op">=</span> <span class="va">periods</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"category"</span>, <span class="st">"group"</span>, <span class="st">"model_pct"</span>,</span>
-<span>                                                     <span class="st">"corrected_pct"</span>, <span class="st">"corrected_low"</span>, <span class="st">"corrected_high"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt; No sampled document for 2 model-category-group combinations: left out.</span></span>
-<span><span class="co">#&gt; # A tibble: 21 x 6</span></span>
-<span><span class="co">#&gt;    category          group                      model_pct corrected_pct corrected_low corrected_high</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt;             &lt;chr&gt;                          &lt;dbl&gt;         &lt;dbl&gt;         &lt;dbl&gt;          &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1 death_penalty_ban before 1990                       20            20           0             48.7</span></span>
-<span><span class="co">#&gt;  2 death_penalty_ban after 1990                        50            50          21.3           78.7</span></span>
-<span><span class="co">#&gt;  3 death_penalty_ban after 1990 minus before 1~        30            30         -10.6           70.6</span></span>
-<span><span class="co">#&gt;  4 environment       before 1990                       70            70          41.3           98.7</span></span>
-<span><span class="co">#&gt;  5 environment       after 1990                        55            45          12.3           77.7</span></span>
-<span><span class="co">#&gt;  6 environment       after 1990 minus before 1~       -15           -25         -68.5           18.5</span></span>
-<span><span class="co">#&gt;  7 free_expression   before 1990                       80            90          57.3          100  </span></span>
-<span><span class="co">#&gt;  8 free_expression   after 1990                        80            90          57.3          100  </span></span>
-<span><span class="co">#&gt;  9 free_expression   after 1990 minus before 1~         0             0         -46.3           46.3</span></span>
-<span><span class="co">#&gt; 10 free_press        before 1990                       55            55          26.3           83.7</span></span>
-<span><span class="co">#&gt; # i 11 more rows</span></span></code></pre></div>
-<p>With ten hand-coded documents the intervals are wide; <code><a href="articles/own-models.html">vignette("own-models")</a></code> shows how many documents a given precision needs. Step 3, the removal test, is shown in <code><a href="articles/absentia.html">vignette("absentia")</a></code>.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/compare_errors.html">compare_errors</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">toy_constitutions_coding</span>, against <span class="op">=</span> <span class="st">"Model B"</span>, draws <span class="op">=</span> <span class="fl">300</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">measure</span> <span class="op">==</span> <span class="st">"false_presence_pct"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">model_a</span>, <span class="va">model_b</span>, <span class="va">difference</span>, <span class="va">difference_low</span>,</span>
+<span>                                            <span class="va">difference_high</span>, <span class="va">excludes_zero</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2 x 6</span></span>
+<span><span class="co">#&gt;   model_a model_b difference difference_low difference_high excludes_zero</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;   &lt;chr&gt;        &lt;dbl&gt;          &lt;dbl&gt;           &lt;dbl&gt; &lt;lgl&gt;        </span></span>
+<span><span class="co">#&gt; 1 Model A Model B       54.7           43.4            64.6 TRUE         </span></span>
+<span><span class="co">#&gt; 2 Model C Model B       26.7           17.6            37.6 TRUE</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="use-your-own-documents-categories-and-models">Use your own documents, categories and models<a class="anchor" aria-label="anchor" href="#use-your-own-documents-categories-and-models"></a>
+<h2 id="step-3--correct-the-shares-within-the-groups-you-compare">Step 3 · Correct the shares, within the groups you compare<a class="anchor" aria-label="anchor" href="#step-3--correct-the-shares-within-the-groups-you-compare"></a>
 </h2>
-<p><code><a href="articles/absentia.html">vignette("absentia")</a></code> walks through the example step by step, <code><a href="articles/setup.html">vignette("setup")</a></code> sets up the models, and <code><a href="articles/own-models.html">vignette("own-models")</a></code> walks through a full run. You need:</p>
-<ul>
-<li>
-<strong>Documents:</strong> a table with an id, a short description and the text of each document.</li>
-<li>
-<strong>Categories:</strong> made with <code><a href="reference/categories.html">categories()</a></code>: a name, the definition the model should apply, a pattern for the heading of the article on the category (for the removal test), and a pattern for mentions (for the near-absence test). <code>constitution_rights</code> and <code>trade_provisions</code> are starting points.</li>
-<li>
-<strong>Models:</strong> local models through Ollama (<code><a href="reference/models.html">model_ollama()</a></code>), Claude (<code><a href="reference/models.html">model_anthropic()</a></code>), any service with the OpenAI interface (<code><a href="reference/models.html">model_openai()</a></code>), or your own function (<code><a href="reference/models.html">model_function()</a></code>).</li>
-</ul>
-<p>Use a local model for confidential documents: nothing then leaves your computer.</p>
+<p><em>You need:</em> the same hand-coded sample, and the model’s coding of all your documents.</p>
+<p>The correction does not trust the model: it uses the sample to learn how often the model is right when it says “present” and when it says “absent”, and reweights. Here it rescues even the biased Model A: its shares were up to 25 points too high, and with only ten hand-coded documents every true share lies within the corrected interval (we know the true shares only because the data are invented).</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">hand</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">toy_constitutions_coding</span>, <span class="va">doc</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">toy_constitutions</span><span class="op">$</span><span class="va">id</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">corrected</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/correct_with_sample.html">correct_with_sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">model</span> <span class="op">==</span> <span class="st">"Model A"</span><span class="op">)</span>, <span class="va">hand</span><span class="op">)</span></span>
+<span><span class="co"># the invented constitutions are coded in full, so here we also know the true shares</span></span>
+<span><span class="va">corrected</span><span class="op">$</span><span class="va">true_pct</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">toy_constitutions_coding</span><span class="op">$</span><span class="va">present</span>,</span>
+<span>                                   <span class="va">toy_constitutions_coding</span><span class="op">$</span><span class="va">category</span>, <span class="va">mean</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">corrected</span><span class="op">$</span><span class="va">category</span><span class="op">]</span></span>
+<span><span class="va">corrected</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"category"</span>, <span class="st">"model_pct"</span>, <span class="st">"corrected_pct"</span>, <span class="st">"corrected_low"</span>, <span class="st">"corrected_high"</span>, <span class="st">"true_pct"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; # A tibble: 7 x 6</span></span>
+<span><span class="co">#&gt;   category              model_pct corrected_pct corrected_low corrected_high true_pct</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                     &lt;dbl&gt;         &lt;dbl&gt;         &lt;dbl&gt;          &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 death_penalty_ban          57.5          31.1          8.19           54.0       35</span></span>
+<span><span class="co">#&gt; 2 environment                85            60           37.9            82.1       60</span></span>
+<span><span class="co">#&gt; 3 free_expression            90            80           58.1           100         90</span></span>
+<span><span class="co">#&gt; 4 free_press                 75            56.7         32.8            80.6       55</span></span>
+<span><span class="co">#&gt; 5 judicial_independence      97.5          90           72.0           100         85</span></span>
+<span><span class="co">#&gt; 6 right_to_education         92.5          80           58.1           100         75</span></span>
+<span><span class="co">#&gt; 7 right_to_vote             100           100           84.8           100         85</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/plot_correction.html">plot_correction</a></span><span class="op">(</span><span class="va">corrected</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-correction-1.png" alt="For each right, the share Model A reports (open circle), the corrected share with its interval (filled circle) and the true share (vertical bar)." width="100%"></p>
+<p>Ten hand-coded documents give wide intervals; the table under <em>How inference works</em> shows what 100 give. To compare periods, regions or types of document, pass <code>by</code>: each group is corrected on its own, and a further row gives the difference between two groups with its interval (<code>plot_correction(x, show = "difference")</code>).</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/correct_with_sample.html">correct_with_sample</a></span><span class="op">(</span><span class="va">coding</span>, <span class="va">hand</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>doc <span class="op">=</span> <span class="va">ids</span>, group <span class="op">=</span> <span class="va">period</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="extra--do-expectations-leak-into-the-reading">Extra · Do expectations leak into the reading?<a class="anchor" aria-label="anchor" href="#extra--do-expectations-leak-into-the-reading"></a>
+</h2>
+<p>Optional, and again without hand coding: delete the article on one category from each document and see whether a model still reports it, more often where it expects the category. <code><a href="articles/absentia.html">vignette("absentia")</a></code> walks through it.</p>
+</div>
+<div class="section level2">
+<h2 id="how-inference-works">How inference works<a class="anchor" aria-label="anchor" href="#how-inference-works"></a>
+</h2>
+<p><strong>What is estimated.</strong> The share of documents in <em>your</em> corpus that contain each category, and the difference between two groups of documents. Uncertainty comes from the hand-coded sample only; the model’s coding of all documents is treated as fixed.</p>
+<p><strong>The two errors</strong> (<code><a href="reference/two_errors.html">two_errors()</a></code>) are shares of the hand-coded absent and present cases, with intervals from bootstrap draws of whole documents, never narrower than a Wilson interval. Discrimination and threshold (signal detection theory) separate how well a model tells present from absent from which way it leans. <code><a href="reference/compare_errors.html">compare_errors()</a></code> draws the same documents for both models, so their shared difficulty cancels.</p>
+<p><strong>The correction</strong> (<code><a href="reference/correct_with_sample.html">correct_with_sample()</a></code>) by default post-stratifies on the model’s answer (Tenenbein 1970): among the sampled documents the model calls present, the share that really is, and the same for those it calls absent, weighted by how many documents of the corpus the model puts in each. <code>split = "none"</code> gives the difference estimator instead. Both are unbiased whatever errors the model makes, as long as the sample is a simple random sample (stratified by group or by the model’s answer is fine too). Intervals use the t distribution and the finite-population correction, and they never shrink to zero width when the sample happens to contain no disagreement.</p>
+<p><strong>Checked by simulation</strong> (<code>data-raw/coverage.R</code>, 96 settings, 2,000 runs each): the default intervals contain the true share in at least 95.7 per cent of runs in every setting. With 100 hand-coded documents in a corpus of 272, the 95 per cent interval is on average ±8 points, against ±11 for the hand-coded sample alone; for categories in 30 to 70 per cent of documents, ±9 to 10 against ±14, about what twice as many hand-coded documents would give on their own. For rare categories the model adds nothing, and the hand-coded sample alone is as precise.</p>
+<p><strong>Not covered.</strong> Which <em>individual</em> documents contain a category remains the model’s guess. For regressions on the coded documents, use design-based supervised learning (Egami et al. 2023; R package ‘dsl’) with the same sample.</p>
+</div>
+<div class="section level2">
+<h2 id="what-to-report">What to report<a class="anchor" aria-label="anchor" href="#what-to-report"></a>
+</h2>
+<ol style="list-style-type: decimal">
+<li>The models, their versions and settings (saved by <code><a href="reference/ask_models.html">ask_models()</a></code> with every answer).</li>
+<li>How the hand-coded sample was drawn and its size.</li>
+<li>Both error rates of each model with intervals, not one agreement score.</li>
+<li>Corrected shares and differences with their intervals, and which estimator (<code>method</code>).</li>
+</ol>
+</div>
+<div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"absentia"</span><span class="op">)</span>                 <span class="co"># from CRAN</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"LisaLechner/absentia"</span><span class="op">)</span>             <span class="co"># development version</span></span></code></pre></div>
+<p>absentia does not include language models. It tests those you can reach: locally through <a href="https://ollama.com" class="external-link">Ollama</a> (free; nothing leaves your computer, so use it for confidential documents) or through an API such as Anthropic’s or OpenAI’s (a key, pay per use). <code><a href="articles/setup.html">vignette("setup")</a></code> explains both, and <code><a href="reference/check_models.html">check_models()</a></code> tells you whether each model answers. <code><a href="articles/own-models.html">vignette("own-models")</a></code> walks through a full run on your own documents.</p>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"absentia"</span><span class="op">)</span></span></code></pre></div>
-<p>Lechner, Lisa (2026). Coming from Different Places: Why It Is Worthwhile to Treat the False Presences and False Absences of Language Models Separately. Working paper.</p>
-</div>
-<div class="section level2">
-<h2 id="contributing">Contributing<a class="anchor" aria-label="anchor" href="#contributing"></a>
-</h2>
-<p>Bug reports and pull requests are welcome. See the <a href="https://github.com/LisaLechner/absentia/blob/main/.github/CONTRIBUTING.md" class="external-link">contribution guide</a> and the <a href="https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md" class="external-link">code of conduct</a>.</p>
+<p>Lechner, Lisa (2026). Coming from Different Places: Two Errors in Coding Legal Texts with Language Models. Working paper. See <code>citation("absentia")</code>.</p>
+<p>Bug reports and pull requests are welcome: see the <a href="https://github.com/LisaLechner/absentia/blob/main/.github/CONTRIBUTING.md" class="external-link">contribution guide</a> and the <a href="https://github.com/LisaLechner/absentia/blob/main/CODE_OF_CONDUCT.md" class="external-link">code of conduct</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

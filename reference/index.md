@@ -1,6 +1,6 @@
 # Package index
 
-## Describe what you want to code
+## Set up · Describe what you want to code
 
 - [`categories()`](https://lisalechner.github.io/absentia/reference/categories.md)
   : Define the categories you want to code
@@ -15,7 +15,7 @@
 - [`trade_provision_shares`](https://lisalechner.github.io/absentia/reference/trade_provision_shares.md)
   : How common the core provisions are in trade agreements
 
-## Ask the models
+## Set up · Ask the models
 
 - [`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md)
   [`model_anthropic()`](https://lisalechner.github.io/absentia/reference/models.md)
@@ -39,14 +39,14 @@
 - [`as_answers()`](https://lisalechner.github.io/absentia/reference/as_answers.md)
   : Use answers collected with other tools
 
-## Step 1: screen models without hand coding
+## Step 1 · Screen: who is fooled by a mention? (no hand coding)
 
 - [`make_near_absence_test()`](https://lisalechner.github.io/absentia/reference/make_near_absence_test.md)
   : Plant near-absences: a test that needs no hand coding
 - [`near_absence_truth()`](https://lisalechner.github.io/absentia/reference/near_absence_truth.md)
   : The answer key of a near-absence test
 
-## Step 2: both errors on a hand-coded sample
+## Step 2 · Measure both errors on a hand-coded random sample
 
 - [`two_errors()`](https://lisalechner.github.io/absentia/reference/two_errors.md)
   : The two errors of a model, with intervals
@@ -55,7 +55,17 @@
 - [`plot_two_errors()`](https://lisalechner.github.io/absentia/reference/plot_two_errors.md)
   : Plot the two errors of each model
 
-## Step 3 (optional): do expectations leak into the coding?
+## Step 3 · Correct the shares, within the groups you compare
+
+- [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md)
+  : Correct a model's shares with a hand-coded random sample
+- [`plot_correction()`](https://lisalechner.github.io/absentia/reference/plot_correction.md)
+  : Draw the model's shares next to the corrected ones
+- [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_coding.md)
+  : The probability that each document contains a category, from a
+  hand-coded sample
+
+## Extra · Optional: do expectations leak into the reading?
 
 - [`make_removal_test()`](https://lisalechner.github.io/absentia/reference/make_removal_test.md)
   : Build a removal test from your documents
@@ -77,13 +87,8 @@
   : Plot which model works best for each category
 - [`plot_models()`](https://lisalechner.github.io/absentia/reference/plot_models.md)
   : Plot which model to choose
+
+## Figures
+
 - [`theme_absentia()`](https://lisalechner.github.io/absentia/reference/theme_absentia.md)
   : A quiet theme for the figures
-
-## Step 4: correct the shares
-
-- [`correct_with_sample()`](https://lisalechner.github.io/absentia/reference/correct_with_sample.md)
-  : Correct a model's shares with a hand-coded random sample
-- [`correct_coding()`](https://lisalechner.github.io/absentia/reference/correct_coding.md)
-  : The probability that each document contains a category, from a
-  hand-coded sample

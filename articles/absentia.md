@@ -8,11 +8,11 @@ reports rights that a constitution lacks, misses rights that it grants,
 and whether what it assumes about constitutions shows up in its answers.
 This article walks through these checks.
 
-It starts with the optional removal test (step 3 in the README), because
-that test shows why models err, and ends with the two errors and the
-near-absence test (steps 1 and 2). It uses twenty invented constitutions
-and three simulated models, so it runs without a model server or an API
-key. With real models, you replace
+It starts with the optional removal test (the extra in the README),
+because that test shows why models err, and ends with the near-absence
+screen and the two errors (steps 1 and 2). It uses twenty invented
+constitutions and three simulated models, so it runs without a model
+server or an API key. With real models, you replace
 [`model_mock()`](https://lisalechner.github.io/absentia/reference/model_mock.md)
 by
 [`model_ollama()`](https://lisalechner.github.io/absentia/reference/models.md),

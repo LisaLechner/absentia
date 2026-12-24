@@ -40,7 +40,7 @@ of the coded documents:"><meta property="og:image" content="https://lisalechner.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Correct a model's shares with a hand-coded random sample</h1>
-      <small class="dont-index">Source: <a href="https://github.com/LisaLechner/absentia/blob/main/R/correct-sample.R" class="external-link"><code>R/correct-sample.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/LisaLechner/absentia/blob/main/R/step3-correct.R" class="external-link"><code>R/step3-correct.R</code></a></small>
       <div class="d-none name"><code>correct_with_sample.Rd</code></div>
     </div>
 
@@ -57,7 +57,7 @@ of the coded documents:</p>
 <span>  <span class="va">coding</span>,</span>
 <span>  <span class="va">truth</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  split <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"answer"</span><span class="op">)</span>,</span>
+<span>  split <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"answer"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  level <span class="op">=</span> <span class="fl">0.95</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -83,8 +83,8 @@ group: the correction is then made within each group.</p></dd>
 
 
 <dt id="arg-split">split<a class="anchor" aria-label="anchor" href="#arg-split"></a></dt>
-<dd><p><code>"none"</code> for the difference estimator, <code>"answer"</code> for post-stratification on the
-model's answer (a document counts as called present where at least half of its answers say so).</p></dd>
+<dd><p><code>"answer"</code> (default) for post-stratification on the model's answer, <code>"none"</code> for
+the difference estimator (a document counts as called present where at least half of its answers say so).</p></dd>
 
 
 <dt id="arg-level">level<a class="anchor" aria-label="anchor" href="#arg-level"></a></dt>
@@ -104,16 +104,18 @@ shares, with its interval.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
 
-<ul><li><p><code>split = "none"</code> (the difference estimator) adds the model's average error in the sample to its
+<ul><li><p><code>split = "answer"</code>, the default (post-stratification on the model's answer; Tenenbein 1970),
+takes, among the sampled documents the model calls present, the share that is really present,
+and the same among those it calls absent, and weights the two by how many documents of the
+corpus the model puts in each. It needs no estimate of the two error rates and is usually more
+precise when the model errs more often in one direction. A sample stratified on the model's
+answer is also valid with it, because the corpus counts of each answer are known. It needs
+sampled documents of both answers; where one is missing, the row falls back to the difference
+estimator (column <code>method</code>).</p></li>
+<li><p><code>split = "none"</code> (the difference estimator) adds the model's average error in the sample to its
 share in all documents: $$\hat{p} = \bar{s}_{\mathrm{all}} + \overline{(t - s)}_{\mathrm{sample}}$$
 where \(s\) is what the model says and \(t\) the hand coding. False presences pull the
 share up, false absences pull it down, and only their balance in the sample is subtracted.</p></li>
-<li><p><code>split = "answer"</code> (post-stratification on the model's answer; Tenenbein 1970) takes, among the
-sampled documents the model calls present, the share that is really present, and the same
-among those it calls absent, and weights the two by how many documents of the corpus the model
-puts in each. It needs no estimate of the two error rates and is usually more precise when the
-model errs more often in one direction. It needs sampled documents of both answers; where one
-is missing, the row falls back to the difference estimator (column <code>method</code>).</p></li>
 </ul><p>To compare groups (eras, regions, types of agreement), pass <code>by</code>: each group is corrected on its
 own, because a model's errors can differ between groups, and pooled corrections then create or
 hide differences. With two groups, a further row gives the difference between them (the second
@@ -137,7 +139,9 @@ is a Wilson interval. In simulations with 20 to 100 hand-coded documents (<code>
 the intervals contain the true share in at least 93 per cent of samples in every setting. They
 are not always narrower than those of the sample alone: 50 documents cannot rule out that a
 model disagrees with the hand coding in about 5 per cent of documents, so for categories in fewer
-than about 5 per cent of documents the corrected interval is as wide as that of the sample alone.</p>
+than about 5 per cent of documents the corrected interval can be wider than that of the sample
+alone (up to about twice as wide for the difference estimator). The point estimate
+<code>corrected_pct</code> is not cut at 0 or 100, so that it stays unbiased; only the interval bounds are.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

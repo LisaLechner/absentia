@@ -13,7 +13,7 @@ correct_with_sample(
   coding,
   truth,
   by = NULL,
-  split = c("none", "answer"),
+  split = c("answer", "none"),
   level = 0.95
 )
 ```
@@ -43,8 +43,8 @@ correct_with_sample(
 
 - split:
 
-  `"none"` for the difference estimator, `"answer"` for
-  post-stratification on the model's answer (a document counts as called
+  `"answer"` (default) for post-stratification on the model's answer,
+  `"none"` for the difference estimator (a document counts as called
   present where at least half of its answers say so).
 
 - level:
@@ -65,22 +65,23 @@ shares, with its interval.
 
 ## Details
 
+- `split = "answer"`, the default (post-stratification on the model's
+  answer; Tenenbein 1970), takes, among the sampled documents the model
+  calls present, the share that is really present, and the same among
+  those it calls absent, and weights the two by how many documents of
+  the corpus the model puts in each. It needs no estimate of the two
+  error rates and is usually more precise when the model errs more often
+  in one direction. A sample stratified on the model's answer is also
+  valid with it, because the corpus counts of each answer are known. It
+  needs sampled documents of both answers; where one is missing, the row
+  falls back to the difference estimator (column `method`).
+
 - `split = "none"` (the difference estimator) adds the model's average
   error in the sample to its share in all documents: \$\$\hat{p} =
   \bar{s}\_{\mathrm{all}} + \overline{(t - s)}\_{\mathrm{sample}}\$\$
   where \\s\\ is what the model says and \\t\\ the hand coding. False
   presences pull the share up, false absences pull it down, and only
   their balance in the sample is subtracted.
-
-- `split = "answer"` (post-stratification on the model's answer;
-  Tenenbein 1970) takes, among the sampled documents the model calls
-  present, the share that is really present, and the same among those it
-  calls absent, and weights the two by how many documents of the corpus
-  the model puts in each. It needs no estimate of the two error rates
-  and is usually more precise when the model errs more often in one
-  direction. It needs sampled documents of both answers; where one is
-  missing, the row falls back to the difference estimator (column
-  `method`).
 
 To compare groups (eras, regions, types of agreement), pass `by`: each
 group is corrected on its own, because a model's errors can differ
@@ -111,8 +112,10 @@ the intervals contain the true share in at least 93 per cent of samples
 in every setting. They are not always narrower than those of the sample
 alone: 50 documents cannot rule out that a model disagrees with the hand
 coding in about 5 per cent of documents, so for categories in fewer than
-about 5 per cent of documents the corrected interval is as wide as that
-of the sample alone.
+about 5 per cent of documents the corrected interval can be wider than
+that of the sample alone (up to about twice as wide for the difference
+estimator). The point estimate `corrected_pct` is not cut at 0 or 100,
+so that it stays unbiased; only the interval bounds are.
 
 ## References
 

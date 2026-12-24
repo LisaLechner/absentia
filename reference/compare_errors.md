@@ -12,7 +12,10 @@ excludes zero (`excludes_zero`), and look at the size of the difference,
 not only at this label: with many models there are many pairs, and some
 intervals exclude zero by chance (with 8 models, 28 pairs and 4
 measures, about 6 of 112 at the 95 per cent level). To compare every
-model with one reference model only, pass `against`.
+model with one reference model only, pass `against`. Where the bootstrap
+interval has width zero (both models never err on a measure, say),
+`excludes_zero` is `NA`: such an interval says nothing about a
+difference.
 
 ## Usage
 

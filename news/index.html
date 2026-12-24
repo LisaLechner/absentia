@@ -49,11 +49,20 @@
 <code><a href="../reference/correct_with_sample.html">correct_with_sample()</a></code>: the argument <code>sample_truth</code> is now <code>truth</code>, as in <code><a href="../reference/two_errors.html">two_errors()</a></code>.</li>
 <li>
 <code><a href="../reference/compare_errors.html">compare_errors()</a></code> (new in 0.3.0 development versions): the interval columns are <code>difference_low</code> and <code>difference_high</code>, and <code>clear</code> is now <code>excludes_zero</code>.</li>
+<li>
+<code><a href="../reference/correct_with_sample.html">correct_with_sample()</a></code> now post-stratifies on the model’s answer by default (<code>split = "answer"</code>); pass <code>split = "none"</code> for the difference estimator. <code>corrected_pct</code> is no longer cut at 0 and 100, which biased shares near the edges; only the interval bounds are.</li>
+<li>
+<code><a href="../reference/compare_errors.html">compare_errors()</a></code>: <code>excludes_zero</code> is <code>NA</code> where the interval has width zero.</li>
 <li>The corrections refuse codings that contain edited test copies of a document (<code>version</code>), which were silently averaged with the original.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-0-3-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-3-0"></a></h3>
-<ul><li>
+<ul><li>The workflow has three steps and an optional extra: screen (no hand coding), measure both errors, and correct; the README, the package overview and the reference index follow it, and the source files are named after it (<code>step1-screen.R</code>, <code>step2-two-errors.R</code>, <code>step3-correct.R</code>, <code>extra-*.R</code>).</li>
+<li>
+<code><a href="../reference/plot_correction.html">plot_correction()</a></code> draws the shares a model reports next to the corrected ones, or the corrected difference between two groups (<code>show = "difference"</code>), and marks a known true share.</li>
+<li>
+<code><a href="../reference/plot_two_errors.html">plot_two_errors()</a></code> now draws the two errors in two panels on one scale, so each interval belongs to one dot.</li>
+<li>
 <code><a href="../reference/correct_with_sample.html">correct_with_sample()</a></code> corrects within groups (<code>by</code>, a data frame of <code>doc</code> and <code>group</code>) and, with two groups, gives their difference with its interval. A model’s errors can differ between groups and then create or hide a difference; corrections within groups remove this.</li>
 <li>
 <code>correct_with_sample(split = "answer")</code>: post-stratification on the model’s answer (Tenenbein 1970), often more precise than the difference estimator.</li>
