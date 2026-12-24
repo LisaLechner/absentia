@@ -107,7 +107,7 @@ plot_categories <- function(removals, expectations = NULL, min_n = 10, base_fami
     percent_axis("Wrong answers (%), the same scale in both panels", data$value) +
     rows_axis(rows) +
     ggplot2::labs(
-      caption = "Categories from the most common (top) to the rarest. Further left is better."
+      caption = if (is.null(expectations)) paste0("Categories from the one the models expect most (top) to the one they expect least. Results from fewer than ", min_n, " answers left out. Further left is better.") else paste0("Categories from the most common (top) to the rarest. Results from fewer than ", min_n, " answers left out. Further left is better.")
     ) +
     theme_absentia(base_family, base_size)
 }
@@ -151,7 +151,7 @@ plot_models <- function(removals, min_n = 10, base_family = "", base_size = 10) 
     ggplot2::geom_hline(yintercept = seq_along(model_rows), colour = "grey92", linewidth = 0.3) +
     ggplot2::geom_point(
       data = errors, ggplot2::aes(x = .data$value, y = .data$row),
-      shape = 21, size = 1.8, stroke = 0.4, colour = "grey30", fill = "white"
+      shape = 16, size = 1.2, colour = "grey55"
     ) +
     ggplot2::geom_segment(
       data = average,
@@ -165,7 +165,7 @@ plot_models <- function(removals, min_n = 10, base_family = "", base_size = 10) 
                                 limits = c(0.5, length(model_rows) + 0.5), expand = c(0, 0)) +
     ggplot2::labs(
       caption = paste0(
-        "Circles: one per category. Bar: the model's average. Further left is better.\n",
+        "Grey dots: one per category. Bar: the model's average. Further left is better.\n",
         "Models from the fewest wrong answers (top) to the most."
       )
     ) +
@@ -236,7 +236,7 @@ theme_absentia <- function(base_family = "", base_size = 10) {
 # alphabetical order, so the mapping does not depend on which figure is drawn.
 model_scales <- function(models) {
   models <- sort(unique(as.character(models)))
-  shapes <- c(16, 1, 17, 2, 15, 0)   # filled and open circle, triangle, square
+  shapes <- c(17, 2, 15, 0, 18, 5)   # filled and open triangle, square, diamond: circles are kept for the two errors
   if (length(models) > length(shapes)) {
     cli::cli_abort("The figures show at most {length(shapes)} models at a time.")
   }
@@ -267,7 +267,7 @@ swarm_offsets <- function(x, step, width) {
 # One row per category, models side by side within the row (so equal values do not hide each other).
 dodge_rows <- function(data, rows) {
   models <- sort(unique(as.character(data$model)))
-  offset <- if (length(models) > 1) seq(0.25, -0.25, length.out = length(models)) else 0
+  offset <- if (length(models) > 1) seq(0.15, -0.15, length.out = length(models)) else 0   # tight within a row, a clear gap between rows
   data$row <- match(data$label, rows) + offset[match(as.character(data$model), models)]
   data
 }

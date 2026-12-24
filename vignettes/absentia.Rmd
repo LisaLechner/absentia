@@ -18,7 +18,9 @@ send hundreds of constitutions to several models, check how each model errs: whe
 rights that a constitution lacks, misses rights that it grants, and whether what it assumes about
 constitutions shows up in its answers. This article walks through these checks.
 
-It uses twenty invented constitutions and two simulated models, so it runs without a model
+It starts with the optional removal test (step 3 in the README), because that test shows why
+models err, and ends with the two errors and the near-absence test (steps 1 and 2). It uses twenty
+invented constitutions and three simulated models, so it runs without a model
 server or an API key. With real models, you replace `model_mock()` by `model_ollama()`,
 `model_anthropic()` or `model_openai()`; nothing else changes.
 
@@ -95,7 +97,7 @@ estimate_cost(questions, models)
 answers <- ask_models(questions, models, tempfile(fileext = ".jsonl"), quiet = TRUE)
 ```
 
-## Step 1: which model works best for each category
+## The removal test: which model works best for each category
 
 ```{r}
 removals <- test_removals(answers, removal_truth(test))
@@ -120,7 +122,7 @@ expression, independent courts, the right to vote. Model C (triangle) errs on ev
 On the right panel, the three models barely differ: none of them misses many rights that are
 there.
 
-## Step 2: which model to choose
+## Which model to choose
 
 ```{r, fig.height = 2.6, eval = has_ggplot2}
 plot_models(removals, min_n = 5)
@@ -136,10 +138,10 @@ not need to be run on the full corpus.
 
 The table adds the checks behind the figure: `placebo_yes_pct` shows that Model C says yes to a
 right no constitution contains in about three of five answers, and `errors_follow_expectations`
-shows that Model A's wrong answers follow what it expects (about 0.9). Step 3 shows where that
+shows that Model A's wrong answers follow what it expects (about 0.9). The next section shows where that
 comes from.
 
-## Step 3: why, what each model expects
+## Why: what each model expects
 
 ```{r, fig.height = 4.4, eval = has_ggplot2}
 plot_expectations(expectations)
@@ -155,7 +157,7 @@ errs because it knows what constitutions usually contain, and fills that in when
 missing. Its knowledge is what leads it astray, and no comparison of expectations alone would
 have shown it: you need the removal test.
 
-## Step 4: both errors, and a test of false presences without hand coding
+## Both errors, and a test of false presences without hand coding
 
 Where you have a hand coding of some documents, `two_errors()` gives each model's two errors with
 intervals, together with its discrimination (how well it tells present from absent) and its

@@ -33,18 +33,19 @@
 #'
 #' @section Workflow:
 #' 1. Describe what you want to code: [categories()], or start from [constitution_rights] or
-#'    [trade_provisions].
-#' 2. Choose models ([model_ollama()], [model_anthropic()], [model_openai()],
+#'    [trade_provisions]. Choose models ([model_ollama()], [model_anthropic()], [model_openai()],
 #'    [model_function()]; `vignette("setup")` shows how), check that each answers with
 #'    [check_models()], and send questions with [ask_models()].
-#' 3. Measure both errors: [two_errors()] and [plot_two_errors()], against a hand-coded sample
-#'    (both errors) or a near-absence test (false presences, no hand coding).
-#' 4. Test where errors come from: [make_removal_test()], [test_removals()] and
-#'    [compare_expectations()]; choose with [compare_models()], [plot_models()] and
-#'    [plot_categories()].
-#' 5. Correct: after coding all documents with the chosen model, [correct_with_sample()]
-#'    corrects the shares with a hand-coded random sample; [correct_shares()] and
-#'    [correct_coding()] correct them with the error rates of a removal test.
+#' 2. Screen the models without hand coding: [make_near_absence_test()] and [two_errors()] show
+#'    which models report a category where a text only names it.
+#' 3. Measure both errors on a hand-coded random sample: [two_errors()], [plot_two_errors()], and
+#'    [compare_errors()] to see whether one model errs clearly less than another. Optionally, test
+#'    whether expectations leak into the coding: [make_removal_test()], [test_removals()],
+#'    [compare_expectations()], [compare_models()], [plot_models()], [plot_categories()].
+#' 4. Code all documents with the chosen model and correct the shares with the same hand-coded
+#'    sample, within the groups you compare: [correct_with_sample()]; [correct_coding()] for the
+#'    probability that each document contains a category. The tests choose the model; only the
+#'    hand-coded sample says how often it errs in your documents.
 #' @keywords internal
 "_PACKAGE"
 

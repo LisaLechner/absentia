@@ -13,8 +13,10 @@ make_near_absence_test(
 )
 }
 \arguments{
-\item{documents}{A data frame with a unique \code{id} and the \code{text} of each document. Articles must
-start on their own line, e.g. \code{"Article 12"}.}
+\item{documents}{A data frame with a unique \code{id} and the \code{text} of each document. Where a document
+has at least four articles starting on their own line (e.g. \code{"Article 12"}), the passage
+becomes a new article ("Article 11 bis"); otherwise, as in party manifestos or speeches, it
+becomes a paragraph of its own between two paragraphs (separated by a blank line).}
 
 \item{categories}{Output of \code{\link[=categories]{categories()}}. Each category needs a \code{mention} pattern, to make
 sure that the document does not mention it already.}

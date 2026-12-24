@@ -1,6 +1,6 @@
 Package: absentia
 Title: False Positives and False Negatives in Language Model Coding
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: 
     person("Lisa", "Lechner", , "lisa.lechner@uibk.ac.at", role = c("aut", "cre", "cph"))
 Description: Tools to check how large language models err when they code
@@ -11,9 +11,11 @@ Description: Tools to check how large language models err when they code
     and threshold of signal detection theory. Further functions insert passages
     that name a category without containing it, which measures false positives
     without hand coding; delete one category at a time from documents, which
-    tests whether a model reports categories where it expects them; and correct
-    estimated shares with a hand-coded random sample or with measured error
-    rates, see Rogan and Gladen (1978) <doi:10.1093/oxfordjournals.aje.a112510>.
+    tests whether a model reports categories where it expects them; compare
+    models on the same documents; and correct estimated shares with a hand-coded
+    random sample, within groups, by the difference estimator or by
+    post-stratification on the model's answer, see Tenenbein (1970)
+    <doi:10.1080/01621459.1970.10481170>.
     Models can be run locally through 'Ollama', through the application programming interface
     (API) of 'Claude' or of any 'OpenAI'-compatible service, or supplied as an R function.
 License: MIT + file LICENSE

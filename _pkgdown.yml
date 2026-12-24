@@ -11,40 +11,43 @@ reference:
       - toy_constitutions_coding
       - trade_provisions
       - trade_provision_shares
-  - title: Build the questions
-    contents:
-      - questions_without_text
-      - make_near_absence_test
-      - near_absence_truth
-      - make_removal_test
-      - remove_category
-      - check_removals
-      - removal_truth
-      - questions_with_text
-      - estimate_cost
   - title: Ask the models
     contents:
       - models
       - model_mock
       - check_models
+      - questions_with_text
+      - questions_without_text
+      - estimate_cost
       - ask_models
       - read_answers
       - as_answers
-  - title: Compare the models
+  - title: "Step 1: screen models without hand coding"
+    contents:
+      - make_near_absence_test
+      - near_absence_truth
+  - title: "Step 2: both errors on a hand-coded sample"
     contents:
       - two_errors
+      - compare_errors
       - plot_two_errors
-      - compare_expectations
+  - title: "Step 3 (optional): do expectations leak into the coding?"
+    contents:
+      - make_removal_test
+      - remove_category
+      - check_removals
+      - removal_truth
       - test_removals
+      - compare_expectations
       - compare_models
       - plot_expectations
       - plot_categories
       - plot_models
       - theme_absentia
-  - title: Correct the coding
+  - title: "Step 4: correct the shares"
     contents:
       - correct_with_sample
-      - correct_shares
+      - correct_coding
 
 articles:
   - title: Articles

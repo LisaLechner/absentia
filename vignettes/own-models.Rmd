@@ -125,43 +125,54 @@ all if those errors follow their expectations (`errors_follow_expectations` near
 `extra_errors_when_expected` clearly above zero, an odds ratio clearly above one), and models that
 say yes to placebos.
 
-## 8. Correct the coding
+## 8. Correct the shares
 
-Even the best model makes some errors. Once it has coded all your documents, the test's error
-rates can correct the coding. Ask the model about every document without the text as well, so
-that the correction can take its expectations into account.
-
-```{r}
-all_questions <- dplyr::bind_rows(
-  questions_without_text(all_documents, my_categories, repetitions = 1),
-  questions_with_text(all_documents, my_categories, "a national constitution")
-)
-coding <- ask_models(all_questions, chosen_model, "coding.jsonl")   # all_documents: your corpus
-
-correct_shares(coding, removals)              # share of documents with each category
-corrected <- correct_coding(coding, removals) # probability per document and category
-```
-
-`correct_shares()` shows how far the observed shares are off. `correct_coding()` gives, for each
-document and category, the probability that the category is really present. In a regression, do
-not use the model's yes/no as if it were true: draw several corrected versions of the coding from
-these probabilities and combine the results (multiple imputation).
+Even the best model makes some errors. Once it has coded all your documents, draw a random sample of
+them, code it by hand, and correct with that sample. The tests told you which model to use; they do
+not tell you how often that model errs in your documents, because a planted passage is not a real
+text. Decide before you look at the results which estimate you will report.
 
 ```{r}
-estimates <- lapply(1:20, function(i) {
-  draw <- corrected[corrected$category == "free_press", ]
-  draw$present <- stats::rbinom(nrow(draw), 1, draw$prob_present)
-  data <- merge(draw, my_covariates, by = "doc")
-  stats::glm(present ~ year + region, family = binomial, data = data)
-})
-mice::pool(mice::as.mira(estimates))   # combines the 20 regressions (Rubin's rules)
+coding <- ask_models(questions_with_text(all_documents, my_categories, "a national constitution"),
+                     chosen_model, "coding.jsonl")          # all_documents: your corpus
+
+set.seed(1)
+to_code <- sample(all_documents$id, 100)                     # code these by hand
+hand <- read.csv("hand_coded_sample.csv")                    # doc, category, present
+
+correct_with_sample(coding, hand)                            # share of documents with each category
+correct_with_sample(coding, hand, split = "answer")          # often more precise
+correct_with_sample(coding, hand, by = my_groups)            # within groups (doc, group), and their difference
 ```
 
-The correction assumes that the model makes the same errors in your documents as in the test.
-If that is doubtful, or the results are central to your argument, hand-code a random sample of
-your documents and combine it with the model's coding: design-based supervised learning (R
-package 'dsl') gives valid regression estimates even when the model's errors are systematic.
-The test then tells you where the model goes wrong, and so where hand-coding matters most.
+Compare groups (decades, regions, types of document) only through corrections made within each
+group: a model's errors can differ between groups and then create a difference that is not in the
+texts, or hide one that is. Draw the sample so that every group has enough hand-coded documents.
+
+**How many documents to code by hand?** The table gives the average half-width of the 95 per cent
+interval (in percentage points) for a corpus of 3,000 documents and a model that errs in 10 per
+cent of cases in each direction (simulated with the package).
+
+| Share of documents with the category | Hand-coded documents | Corrected, `split = "none"` | Corrected, `split = "answer"` | Sample alone |
+|---|---|---|---|---|
+| 5% | 50 | ±6.8 | ±6.5 | ±6.6 |
+| 5% | 100 | ±5.1 | ±4.5 | ±4.6 |
+| 5% | 200 | ±3.8 | ±2.9 | ±3.0 |
+| 30% | 50 | ±9.0 | ±9.2 | ±12.1 |
+| 30% | 100 | ±6.3 | ±6.2 | ±8.6 |
+| 30% | 200 | ±4.1 | ±4.0 | ±6.0 |
+
+For common categories the model's coding makes the estimate much more precise than the sample
+alone; for rare categories it helps little, and a larger sample is the only remedy. Within groups,
+each group needs its own sample of this size.
+
+A corrected share is about the whole corpus. For regressions on the documents, do not use the
+model's yes or no as if it were true, and do not impute from fixed error rates: combine the
+hand-coded sample with the model's coding through design-based supervised learning (R package
+'dsl'), which gives valid estimates and standard errors even when the model's errors are
+systematic. `correct_coding()` gives, for each document and category, the probability that the
+category is present, given the model's answer: useful as weights, or to see which documents to read
+first.
 
 ## Answers from another pipeline
 

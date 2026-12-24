@@ -60,3 +60,17 @@ test_that("the functions leave the random seed of the session unchanged", {
   test <- make_near_absence_test(toy_constitutions[1:3, ], constitution_rights)
   expect_identical(.Random.seed, before)
 })
+
+test_that("documents without articles get the passage as a paragraph of their own", {
+  manifesto <- paste(c("We stand for a fair economy.", "We will build schools.", "We will cut taxes for families.",
+                       "We will protect the environment.", "We will reform pensions."), collapse = "\n\n")
+  docs <- data.frame(id = "m1", text = manifesto)
+  cats <- categories(c("health", "defence"), c("public health care", "the armed forces"),
+                     heading = c("health", "defence"), mention = c("health", "defen[cs]e|armed forces"))
+  test <- make_near_absence_test(docs, cats)
+  expect_equal(nrow(test), 2)
+  edited <- strsplit(test$text[1], "\n\n", fixed = TRUE)[[1]]
+  expect_length(edited, 6)
+  expect_true(any(grepl("The importance of", edited)))
+  expect_false(grepl("The importance of", edited[1]) || grepl("The importance of", edited[6]))
+})

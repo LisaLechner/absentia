@@ -10,8 +10,10 @@
 #' Plant the kinds of near-absence that your documents contain. A model that ignores a statement
 #' of importance may still take a promise for later or an exception for a rule.
 #'
-#' @param documents A data frame with a unique `id` and the `text` of each document. Articles must
-#'   start on their own line, e.g. `"Article 12"`.
+#' @param documents A data frame with a unique `id` and the `text` of each document. Where a document
+#'   has at least four articles starting on their own line (e.g. `"Article 12"`), the passage
+#'   becomes a new article ("Article 11 bis"); otherwise, as in party manifestos or speeches, it
+#'   becomes a paragraph of its own between two paragraphs (separated by a blank line).
 #' @param categories Output of [categories()]. Each category needs a `mention` pattern, to make
 #'   sure that the document does not mention it already.
 #' @param kind Which near-absence to plant: `"importance"` (the topic is important and may be
@@ -58,7 +60,7 @@ make_near_absence_test <- function(documents, categories, kind = "importance", t
       if (grepl(plantable$mention[k], original, ignore.case = TRUE, perl = TRUE)) next
       for (kd in kind) {
         sentence <- sprintf(near_absence_sentences[[kd]], topics[[category]])
-        edited <- plant_article(original, sentence)
+        edited <- plant_article(original, sentence) %||% plant_paragraph(original, sentence)
         if (is.null(edited)) next
         label <- paste0(category, " near-absence (", kd, ")")
         texts[[length(texts) + 1]] <- text_row(doc, label, category, edited = TRUE,
@@ -68,7 +70,8 @@ make_near_absence_test <- function(documents, categories, kind = "importance", t
     }
   }
   if (!length(texts)) {
-    cli::cli_warn("Nothing was planted: every document mentions every category, or no document has at least four articles.")
+    cli::cli_warn(c("Nothing was planted.",
+                    i = "Either every document mentions every category (see the {.field mention} patterns), or no document has at least four articles or four paragraphs separated by blank lines."))
   }
   texts <- dplyr::bind_rows(texts)
   attr(texts, "truth") <- dplyr::bind_rows(key)
@@ -98,6 +101,17 @@ near_absence_sentences <- list(
   later = "Rules on %s shall be adopted at a later stage.",
   exception = "Nothing in this text shall prevent the adoption of measures concerning %s."
 )
+
+# Insert `sentence` as a paragraph of its own between two paragraphs in the middle half of the text.
+# NULL if the text has fewer than four paragraphs (blocks separated by a blank line).
+plant_paragraph <- function(text, sentence) {
+  blocks <- strsplit(text, "\n[[:space:]]*\n")[[1]]
+  blocks <- blocks[nzchar(trimws(blocks))]
+  if (length(blocks) < 4) return(NULL)
+  middle <- seq(ceiling(length(blocks) / 4) + 1, max(ceiling(length(blocks) / 4) + 1, floor(length(blocks) * 3 / 4)))
+  at <- middle[sample.int(length(middle), 1)]
+  paste(append(blocks, sentence, after = at - 1), collapse = "\n\n")
+}
 
 # Insert a new article "<n> bis" with `sentence` before a randomly chosen article in the middle
 # half of the text. NULL if the text has fewer than four articles.

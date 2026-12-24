@@ -46,18 +46,19 @@ most frequent where the category is common.
 
 \enumerate{
 \item Describe what you want to code: \code{\link[=categories]{categories()}}, or start from \link{constitution_rights} or
-\link{trade_provisions}.
-\item Choose models (\code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}},
+\link{trade_provisions}. Choose models (\code{\link[=model_ollama]{model_ollama()}}, \code{\link[=model_anthropic]{model_anthropic()}}, \code{\link[=model_openai]{model_openai()}},
 \code{\link[=model_function]{model_function()}}; \code{vignette("setup")} shows how), check that each answers with
 \code{\link[=check_models]{check_models()}}, and send questions with \code{\link[=ask_models]{ask_models()}}.
-\item Measure both errors: \code{\link[=two_errors]{two_errors()}} and \code{\link[=plot_two_errors]{plot_two_errors()}}, against a hand-coded sample
-(both errors) or a near-absence test (false presences, no hand coding).
-\item Test where errors come from: \code{\link[=make_removal_test]{make_removal_test()}}, \code{\link[=test_removals]{test_removals()}} and
-\code{\link[=compare_expectations]{compare_expectations()}}; choose with \code{\link[=compare_models]{compare_models()}}, \code{\link[=plot_models]{plot_models()}} and
-\code{\link[=plot_categories]{plot_categories()}}.
-\item Correct: after coding all documents with the chosen model, \code{\link[=correct_with_sample]{correct_with_sample()}}
-corrects the shares with a hand-coded random sample; \code{\link[=correct_shares]{correct_shares()}} and
-\code{\link[=correct_coding]{correct_coding()}} correct them with the error rates of a removal test.
+\item Screen the models without hand coding: \code{\link[=make_near_absence_test]{make_near_absence_test()}} and \code{\link[=two_errors]{two_errors()}} show
+which models report a category where a text only names it.
+\item Measure both errors on a hand-coded random sample: \code{\link[=two_errors]{two_errors()}}, \code{\link[=plot_two_errors]{plot_two_errors()}}, and
+\code{\link[=compare_errors]{compare_errors()}} to see whether one model errs clearly less than another. Optionally, test
+whether expectations leak into the coding: \code{\link[=make_removal_test]{make_removal_test()}}, \code{\link[=test_removals]{test_removals()}},
+\code{\link[=compare_expectations]{compare_expectations()}}, \code{\link[=compare_models]{compare_models()}}, \code{\link[=plot_models]{plot_models()}}, \code{\link[=plot_categories]{plot_categories()}}.
+\item Code all documents with the chosen model and correct the shares with the same hand-coded
+sample, within the groups you compare: \code{\link[=correct_with_sample]{correct_with_sample()}}; \code{\link[=correct_coding]{correct_coding()}} for the
+probability that each document contains a category. The tests choose the model; only the
+hand-coded sample says how often it errs in your documents.
 }
 }
 

@@ -4,44 +4,84 @@
 \alias{correct_with_sample}
 \title{Correct a model's shares with a hand-coded random sample}
 \usage{
-correct_with_sample(coding, sample_truth, level = 0.95)
+correct_with_sample(
+  coding,
+  truth,
+  by = NULL,
+  split = c("none", "answer"),
+  level = 0.95
+)
 }
 \arguments{
 \item{coding}{The model's answers for all your documents, from \code{\link[=read_answers]{read_answers()}} or
-\code{\link[=as_answers]{as_answers()}}. Only answers with the text count. Several answers per document and category
-(both wordings, repetitions) are averaged.}
+\code{\link[=as_answers]{as_answers()}}. Only answers with the text count; several answers per document and category
+(both wordings, repetitions) are averaged. Edited test copies (\code{version}) must be removed first.}
 
-\item{sample_truth}{The hand coding of a random sample of these documents: a data frame with
-\code{doc}, \code{category} and \code{present} (\code{TRUE} or \code{FALSE}).}
+\item{truth}{The hand coding of a random sample of these documents: a data frame with \code{doc},
+\code{category} and \code{present} (\code{TRUE} or \code{FALSE}).}
+
+\item{by}{\code{NULL}, or a data frame with \code{doc} and \code{group} that assigns every coded document to a
+group: the correction is then made within each group.}
+
+\item{split}{\code{"none"} for the difference estimator, \code{"answer"} for post-stratification on the
+model's answer (a document counts as called present where at least half of its answers say so).}
 
 \item{level}{Confidence level of the intervals.}
 }
 \value{
-A tibble with one row per model and category: \code{n_docs} (all documents coded by the
-model), \code{n_sample}, \code{model_pct} (the model's share, uncorrected), \code{sample_pct} (the share in
-the hand-coded sample alone), \code{corrected_pct}, each estimate with \verb{_low} and \verb{_high}, and the
-model's \code{false_presence_pct} and \code{false_absence_pct} in the sample. Intervals use the normal
-approximation with the finite-population correction.
+A tibble with one row per model and category (and group): \code{n_docs} (documents coded by
+the model), \code{n_sample}, \code{n_disagree} (sampled documents where model and hand coding disagree),
+\code{model_pct} (the model's share, uncorrected), \code{sample_pct} (the share in the hand-coded sample
+alone), \code{corrected_pct}, each estimate with \verb{_low} and \verb{_high}, \code{corrected_se} (percentage
+points), the model's \code{false_presence_pct} and \code{false_absence_pct} in the sample, and \code{method}.
+With two groups, rows whose \code{group} reads "B minus A" give the difference of the corrected
+shares, with its interval.
 }
 \description{
 The last step of a check: code a random sample of your documents by hand, and use it to correct
-the share of documents that the model says contain each category. The correction adds the
-model's average error in the sample to its share in all documents:
+the share of documents that the model says contain each category. Two estimators are available,
+both unbiased whatever errors the model makes, as long as the sample is a simple random sample
+of the coded documents:
 }
 \details{
-\deqn{\hat{p} = \bar{s}_{\mathrm{all}} + \overline{(t - s)}_{\mathrm{sample}}}
-
-where \eqn{s} is what the model says and \eqn{t} the hand coding. Both errors enter: false
-presences pull the share up, false absences pull it down, and only their balance in the sample is
-subtracted. The corrected share is unbiased whatever errors the model makes, as long as the sample
-is random. Where the model errs rarely, its interval is much narrower than that of the sample
-alone, because only the disagreements vary.
-
-Use it after \code{\link[=two_errors]{two_errors()}} has shown which model to use. A model whose errors cancel in the
-share can still be wrong about which documents contain a category: for analyses at the level of
-documents, such as regressions, use design-based supervised learning (R package 'dsl') with the
-same sample.
+\itemize{
+\item \code{split = "none"} (the difference estimator) adds the model's average error in the sample to its
+share in all documents: \deqn{\hat{p} = \bar{s}_{\mathrm{all}} + \overline{(t - s)}_{\mathrm{sample}}}
+where \eqn{s} is what the model says and \eqn{t} the hand coding. False presences pull the
+share up, false absences pull it down, and only their balance in the sample is subtracted.
+\item \code{split = "answer"} (post-stratification on the model's answer; Tenenbein 1970) takes, among the
+sampled documents the model calls present, the share that is really present, and the same
+among those it calls absent, and weights the two by how many documents of the corpus the model
+puts in each. It needs no estimate of the two error rates and is usually more precise when the
+model errs more often in one direction. It needs sampled documents of both answers; where one
+is missing, the row falls back to the difference estimator (column \code{method}).
 }
+
+To compare groups (eras, regions, types of agreement), pass \code{by}: each group is corrected on its
+own, because a model's errors can differ between groups, and pooled corrections then create or
+hide differences. With two groups, a further row gives the difference between them (the second
+group minus the first, in the order of the factor levels of \code{group}, or of first appearance). The sample
+must contain documents from every group; a sample stratified by group is fine.
+
+A corrected share is about the whole corpus. Which documents contain a category is still the
+model's guess: for analyses at the level of documents, such as regressions, use design-based
+supervised learning (R package 'dsl') with the same sample.
+}
+\section{Intervals}{
+
+Intervals are for the share in the coded corpus, with the finite-population correction (a sample
+of all documents has no sampling error) and the t distribution. A sample in which the model never
+disagrees with the hand coding would give an interval of width zero, although a larger sample
+could contain disagreements; this happens easily for rare categories. The standard error is
+therefore never smaller than that of an Agresti-Coull estimate of the share of disagreements (for
+\code{split = "answer"}: of the share present within each answer). The interval of the sample alone
+is a Wilson interval. In simulations with 20 to 100 hand-coded documents (\code{data-raw/coverage.R}),
+the intervals contain the true share in at least 93 per cent of samples in every setting. They
+are not always narrower than those of the sample alone: 50 documents cannot rule out that a
+model disagrees with the hand coding in about 5 per cent of documents, so for categories in fewer
+than about 5 per cent of documents the corrected interval is as wide as that of the sample alone.
+}
+
 \examples{
 reads <- model_mock(constitution_rights, c(free_expression = 0.9, free_press = 0.5),
                     leak = 0.3, label = "Mock")
@@ -51,8 +91,24 @@ set.seed(2)
 sample_docs <- sample(toy_constitutions$id, 10)
 hand <- toy_constitutions_coding[toy_constitutions_coding$doc \%in\% sample_docs, ]
 correct_with_sample(coding, hand)
+correct_with_sample(coding, hand, split = "answer")
+
+# within two groups of documents, with the difference between them
+groups <- data.frame(doc = toy_constitutions$id,
+                     group = ifelse(seq_along(toy_constitutions$id) <= 10, "early", "late"))
+correct_with_sample(coding, hand, by = groups)
+}
+\references{
+Agresti, A., and Coull, B. A. (1998). Approximate is better than "exact" for interval estimation
+of binomial proportions. The American Statistician, 52(2), 119-126.
+
+Tenenbein, A. (1970). A double sampling scheme for estimating from binomial data with
+misclassifications. Journal of the American Statistical Association, 65(331), 1350-1361.
+
+Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference.
+Journal of the American Statistical Association, 22(158), 209-212.
 }
 \seealso{
-\code{\link[=two_errors]{two_errors()}} to choose the model first; \code{\link[=correct_shares]{correct_shares()}} to correct with the error
-rates of a removal test instead of a hand-coded sample.
+\code{\link[=two_errors]{two_errors()}} and \code{\link[=compare_errors]{compare_errors()}} to choose the model first; \code{\link[=correct_coding]{correct_coding()}}
+for the probability that each document contains a category.
 }

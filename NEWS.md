@@ -1,3 +1,53 @@
+# absentia 0.3.0
+
+## Breaking changes
+
+* `correct_shares()` is removed. It corrected with the Rogan-Gladen formula and error rates from a
+  planted test, which need not hold in real texts: a model can fail a planted test far more or less
+  often than it errs in your documents. All corrections now use a hand-coded random sample of your
+  own documents.
+* `correct_coding(coding, truth)` now takes a hand-coded sample and gives, for each document, the
+  share of sampled documents with the same answer of the model that contain the category; sampled
+  documents keep their hand coding. Its output columns are `claims_present`, `prob_present` and
+  `hand_coded`.
+* `correct_with_sample()`: the argument `sample_truth` is now `truth`, as in `two_errors()`.
+* `compare_errors()` (new in 0.3.0 development versions): the interval columns are
+  `difference_low` and `difference_high`, and `clear` is now `excludes_zero`.
+* The corrections refuse codings that contain edited test copies of a document (`version`), which
+  were silently averaged with the original.
+
+## New features
+
+* `correct_with_sample()` corrects within groups (`by`, a data frame of `doc` and `group`) and, with
+  two groups, gives their difference with its interval. A model's errors can differ between groups
+  and then create or hide a difference; corrections within groups remove this.
+* `correct_with_sample(split = "answer")`: post-stratification on the model's answer (Tenenbein
+  1970), often more precise than the difference estimator.
+* New `compare_errors()`: differences between models in both errors, discrimination and threshold,
+  on the documents both answered, with paired bootstrap intervals; `against` compares every model
+  with one reference model.
+* `make_near_absence_test()` now also works on documents without numbered articles, such as party
+  manifestos: the passage becomes a paragraph of its own.
+* `two_errors()` gains `level`, and says when pooled rates mix categories whose shares differ
+  widely.
+
+## Better intervals
+
+* `correct_with_sample()`: the interval of the corrected share uses the t distribution and is never
+  narrower than one based on an Agresti-Coull estimate of the share of disagreements; the interval
+  of the sample alone is a Wilson interval. The intervals of 0.2.0 had width zero when the sample
+  contained no disagreement. In simulations (`data-raw/coverage.R`), coverage is now at least 93 per
+  cent in every setting (n = 20 to 100), against as little as 33 per cent before.
+* `two_errors()`: the intervals of the two errors are never narrower than a Wilson interval on the
+  number of document-category pairs; `n_absent` and `n_present` now count these pairs, not answers.
+
+## Figures
+
+* Models keep triangles, squares and diamonds in every figure; circles are reserved for the two
+  errors in `plot_two_errors()`, and `plot_models()` shows categories as grey dots.
+* `plot_two_errors(by = "category")` orders categories from the most common to the rarest and gives
+  the number of cases behind each rate.
+
 # absentia 0.2.0
 
 * `two_errors()` and `make_near_absence_test()` no longer change the random seed of the session.

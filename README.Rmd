@@ -52,17 +52,18 @@ the model's threshold without making it discriminate better.
 
 ## What the package does
 
-| Step | Why | Functions |
-|---|---|---|
-| 1. Measure both errors, per category | One score hides which way the bias goes | `two_errors()`, `plot_two_errors()` |
-| 2. Test for false presences without hand coding | Planted near-absences are absent by construction | `make_near_absence_test()`, `near_absence_truth()` |
-| 3. Test whether expectations leak into the coding | Models report deleted categories where they expect them | `make_removal_test()`, `test_removals()`, `compare_expectations()` |
-| 4. Choose a model | The error that hurts your question more decides | `compare_models()`, `plot_models()`, `plot_categories()` |
-| 5. Correct the estimates with a hand-coded sample | Errors cancel or follow the text | `correct_with_sample()`, `correct_shares()` |
+| Step | What you learn | Hand coding | Functions |
+|---|---|---|---|
+| 1. Screen models with planted near-absences | Which models report a category where a text only names it | None | `make_near_absence_test()`, `two_errors()` |
+| 2. Measure both errors on a hand-coded random sample | False presences and false absences, and whether one model is clearly better than another | A random sample, about 100 documents | `two_errors()`, `compare_errors()`, `plot_two_errors()` |
+| 3. (Optional) Test whether expectations leak into the coding | Whether a model reports a deleted category where it expects one | None | `make_removal_test()`, `test_removals()`, `compare_models()`, `plot_categories()` |
+| 4. Code all documents and correct the shares, within the groups you compare | Shares with honest intervals, free of the model's bias | The same sample | `correct_with_sample()`, `correct_coding()` |
 
-Steps 2 and 3 need no hand coding at all. False absences need a small hand-coded sample, which
-also serves the correction in step 5. Every answer is saved by `ask_models()` with the model's
-settings, so a run can be resumed, traced and reported.
+Step 1 costs a few dozen prompts per model and no hand coding: use it to drop models that fall for
+near-absences before you spend time on a hand-coded sample. It shows only one of the two errors, and
+a model can fail it more often than it errs in real texts; the hand-coded sample in step 2 says how
+often the chosen model errs in your documents. Every answer is saved by `ask_models()` with the
+model's settings, so a run can be resumed, traced and reported.
 
 absentia does not code your corpus for you, and it does not tell you which model is best in
 general. It tells you how a model errs on your documents and your categories, before you rely on
@@ -104,21 +105,8 @@ models <- list(
   model_mock(constitution_rights, common * 0 + 0.5, leak = 0.45, label = "Model C")
 )
 
-# Step 1: both errors against a hand coding of the original texts.
-coding <- ask_models(questions_with_text(toy_constitutions, constitution_rights, "a constitution"),
-                     models, tempfile(fileext = ".jsonl"), quiet = TRUE)
-errors <- two_errors(coding, toy_constitutions_coding, draws = 300)
-errors[, c("model", "false_presence_pct", "false_absence_pct", "discrimination", "threshold")]
-```
-
-```{r two-errors, fig.width = 7, fig.height = 2.4}
-plot_two_errors(errors)
-```
-
-Step 2 needs no hand coding: it plants a passage that names a right without granting it, and asks
-again. Every planted right is absent by construction.
-
-```{r near-absence}
+# Step 1, no hand coding: plant a passage that names a right without granting it, and ask.
+# Every planted right is absent by construction, so every "yes" is a false presence.
 planted <- make_near_absence_test(toy_constitutions, constitution_rights,
                                   kind = c("importance", "later"))
 answers <- ask_models(questions_with_text(planted, constitution_rights, "a constitution"),
@@ -126,29 +114,39 @@ answers <- ask_models(questions_with_text(planted, constitution_rights, "a const
 two_errors(answers, near_absence_truth(planted), draws = 300)[, c("model", "false_presence_pct")]
 ```
 
-Steps 3 and 4: delete one right at a time from real texts, and compare with what each model
-expects from a short description alone.
+Step 2: both errors against a hand coding (here of all twenty texts; in your own work, a random
+sample), and the differences between the models on the same documents.
 
-```{r removal, message = FALSE}
-test <- make_removal_test(toy_constitutions, constitution_rights)
-questions <- dplyr::bind_rows(
-  questions_without_text(toy_constitutions, constitution_rights),
-  questions_with_text(test, constitution_rights, "a national constitution")
-)
-answers <- ask_models(questions, models, tempfile(fileext = ".jsonl"), quiet = TRUE)
-removals <- test_removals(answers, removal_truth(test))
-expectations <- compare_expectations(answers, toy_constitutions_coding, constitution_rights)
-compare_models(expectations, removals)
+```{r two-errors-table, message = FALSE}
+coding <- ask_models(questions_with_text(toy_constitutions, constitution_rights, "a constitution"),
+                     models, tempfile(fileext = ".jsonl"), quiet = TRUE)
+errors <- two_errors(coding, toy_constitutions_coding, draws = 300)
+errors[, c("model", "false_presence_pct", "false_absence_pct", "discrimination", "threshold")]
+compare_errors(coding, toy_constitutions_coding, against = "Model B", draws = 300) |>
+  subset(measure == "false_presence_pct")
 ```
 
-```{r categories, fig.width = 7, fig.height = 3.6}
-plot_categories(removals, expectations, min_n = 5)
+```{r two-errors, fig.width = 7, fig.height = 2.4}
+plot_two_errors(errors)
 ```
 
-Model A's symbols move to the right towards the common rights: it reports a deleted right as
-present most often where the right is common. `plot_models()` gives the overall comparison and
-`plot_expectations()` what each model expects before reading. The figures are black and white, and
-each model keeps its symbol in all of them. Pass the font of your manuscript with `base_family`.
+Model A reports many absent rights as present; Model B rarely errs either way. The bar shows how
+far a model leans to one side.
+
+Step 4: code all documents with the chosen model, hand-code a random sample, and correct the shares,
+within the groups you want to compare (here, two invented periods).
+
+```{r correct}
+set.seed(1)
+hand <- subset(toy_constitutions_coding, doc %in% sample(toy_constitutions$id, 10))
+periods <- data.frame(doc = toy_constitutions$id, group = rep(c("before 1990", "after 1990"), each = 10))
+chosen <- subset(coding, model == "Model B")
+correct_with_sample(chosen, hand, by = periods)[, c("category", "group", "model_pct",
+                                                     "corrected_pct", "corrected_low", "corrected_high")]
+```
+
+With ten hand-coded documents the intervals are wide; `vignette("own-models")` shows how many
+documents a given precision needs. Step 3, the removal test, is shown in `vignette("absentia")`.
 
 ## Use your own documents, categories and models
 
