@@ -260,7 +260,8 @@ one_correction <- function(all_says, says, present, split, level) {
   )
 }
 
-# The difference between two groups' corrected shares (second minus first), with its interval.
+# The difference between two groups' corrected shares (second minus first), with its interval (bounds clipped at -100 and 100;
+# the estimate itself is not clipped, so that it stays unbiased).
 group_difference <- function(out, levels_by, level) {
   a <- out[out$group == levels_by[1], ]
   b <- out[out$group == levels_by[2], ]
@@ -274,7 +275,7 @@ group_difference <- function(out, levels_by, level) {
     n_docs = both$n_docs_a + both$n_docs_b, n_sample = both$n_sample_a + both$n_sample_b,
     n_disagree = both$n_disagree_a + both$n_disagree_b,
     model_pct = both$model_pct_b - both$model_pct_a, sample_pct = both$sample_pct_b - both$sample_pct_a,
-    corrected_pct = d, corrected_low = d - t * se, corrected_high = d + t * se, corrected_se = se,
+    corrected_pct = d, corrected_low = pmax(-100, d - t * se), corrected_high = pmin(100, d + t * se), corrected_se = se,
     method = both$method_b
   )
 }

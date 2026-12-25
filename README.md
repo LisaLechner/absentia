@@ -24,10 +24,10 @@ The package offers three things that one agreement score cannot:
 
 - **The direction of each model’s errors**, with intervals, and a test
   of whether one model errs clearly less than another.
-- **A screen without hand coding.** absentia plants passages that name a
-  category without containing it. Within minutes, this shows which
-  models fall for them.
-- **Shares and group differences that hold.** One random sample of about
+- **A screen without hand coding.** absentia inserts passages that name
+  a category without containing it. In a few hours on a laptop, this
+  shows which models fall for them.
+- **Shares and group differences that hold.** One random sample of 50 to
   100 hand-coded documents corrects the shares within the groups you
   compare, even if the model is biased.
 
@@ -35,31 +35,33 @@ The package offers three things that one agreement score cannot:
 
 An example from 272 trade agreements shows what is at stake. Two models
 agree with the expert coding of food-safety provisions to the same
-degree: their accuracy and their kappa are the same. Yet one overstates
-how many agreements contain such provisions by 8 percentage points, and
-the other understates it by 8. It gets worse when errors differ between
-the groups a researcher compares. With one model, the share of these
-agreements with procurement obligations rose by 27 percentage points
-after 1995. According to the expert coding, it hardly changed: what
-spread were promises to negotiate on procurement later. A correction
-within each period, based on 50 hand-coded agreements, removes this
-trend (Lechner 2026).
+degree: their accuracy and their kappa are nearly the same. Yet one
+overstates how many agreements contain such provisions by 8 percentage
+points, and the other understates it by 8. It gets worse when errors
+differ between the groups a researcher compares. With one model, the
+share of these agreements with procurement obligations rose by 27
+percentage points after 1995. According to the expert coding, it hardly
+changed: what spread were promises to negotiate on procurement later. A
+correction within each period, based on 50 hand-coded agreements,
+removes this trend. Across five models and nine provisions, it brings
+each model’s trend from as much as 33 points away from the expert coding
+to within 2 points on average (Lechner 2026).
 
 The two errors come from different passages of a text. False presences
 come from **near-absences**: passages that name a category without
 containing it, such as a promise to negotiate later or a general
-exception. False absences come from **buried provisions**: short
+exception. False absences come from **buried obligations**: short
 obligations within articles on other matters. Hence, each error needs
 its own check.
 
 ## The workflow
 
-<img src="man/figures/workflow.svg" width="100%" alt="Set up, then step 1 screen (no hand coding), step 2 measure both errors (a random sample of about 100 documents), step 3 correct shares and group differences (the same sample); an optional extra tests whether expectations leak." />
+<img src="man/figures/workflow.svg" width="100%" alt="Set up, then step 1 screen (no hand coding), step 2 measure both errors (a random sample of 50 to 100 documents), step 3 correct shares and group differences (the same sample); an optional extra tests whether expectations leak." />
 
 |                      | Question it answers                                                           | Hand coding                          | Functions                                               |
 |----------------------|-------------------------------------------------------------------------------|--------------------------------------|---------------------------------------------------------|
 | **Step 1 · Screen**  | Which models report a category where a text only names it?                    | none                                 | `make_near_absence_test()`, `two_errors()`              |
-| **Step 2 · Measure** | How often does each model err, in which direction, and is one clearly better? | a random sample, about 100 documents | `two_errors()`, `compare_errors()`, `plot_two_errors()` |
+| **Step 2 · Measure** | How often does each model err, in which direction, and is one clearly better? | a random sample, 50 to 100 documents | `two_errors()`, `compare_errors()`, `plot_two_errors()` |
 | **Step 3 · Correct** | What is the share in my corpus, and the difference between my groups?         | the same sample                      | `correct_with_sample()`, `plot_correction()`            |
 | Extra · optional     | Do a model’s expectations leak into its reading?                              | none                                 | `make_removal_test()`, `test_removals()`                |
 
@@ -87,16 +89,16 @@ For real models, replace `model_mock()` by `model_ollama()`,
 
 **What you need:** your documents and categories. No hand coding.
 
-absentia plants a passage that names each category without granting it
+absentia inserts a passage that names each category without granting it
 (“Rules on the right to vote shall be adopted at a later stage”). The
-planted category is absent by construction. Every “yes” is therefore a
+inserted category is absent by construction. Every “yes” is therefore a
 false presence.
 
 ``` r
-planted <- make_near_absence_test(toy_constitutions, constitution_rights, kind = c("importance", "later"))
-answers <- ask_models(questions_with_text(planted, constitution_rights, "a constitution"),
+inserted <- make_near_absence_test(toy_constitutions, constitution_rights, kind = c("importance", "later"))
+answers <- ask_models(questions_with_text(inserted, constitution_rights, "a constitution"),
                       models, tempfile(fileext = ".jsonl"), quiet = TRUE)
-two_errors(answers, near_absence_truth(planted), draws = 300)[, c("model", "false_presence_pct",
+two_errors(answers, near_absence_truth(inserted), draws = 300)[, c("model", "false_presence_pct",
                                                                     "false_presence_pct_low", "false_presence_pct_high")]
 #> # A tibble: 3 x 4
 #>   model   false_presence_pct false_presence_pct_low false_presence_pct_high
@@ -106,7 +108,7 @@ two_errors(answers, near_absence_truth(planted), draws = 300)[, c("model", "fals
 #> 3 Model C             49.4                     35.1                   63.8
 ```
 
-In other words, Model A takes most planted mentions for the real thing:
+In other words, Model A takes most inserted mentions for the real thing:
 drop it, or expect a large correction in step 3. The screen shows only
 one of the two errors, and a model may fail it more or less often than
 it errs in real texts. Step 2 tells how often it errs in your texts.
@@ -114,7 +116,8 @@ it errs in real texts. Step 2 tells how often it errs in your texts.
 ## Step 2 · Measure both errors on a random sample
 
 **What you need:** a simple random sample of your documents, coded by
-hand. About 100 documents are a good start.
+hand. 50 to 100 documents are a good start, and at least 30 in each
+group you compare.
 
 ``` r
 coding <- ask_models(questions_with_text(toy_constitutions, constitution_rights, "a constitution"),
@@ -189,14 +192,18 @@ plot_correction(corrected)
 
 <img src="man/figures/README-correction-1.png" alt="For each right, the share Model A reports (open circle), the corrected share with its interval (filled circle) and the true share (vertical bar)." width="100%" />
 
-Ten hand-coded documents give wide intervals. The section on inference
-shows how narrow 100 documents make them. To compare periods, regions or
-types of documents, pass `by`. absentia then corrects each group on its
-own and adds the difference between two groups, with its interval
-(`plot_correction(x, show = "difference")`).
+Ten hand-coded documents give wide intervals: a correction moves the
+share toward the truth on average, not in every small sample. The
+section on inference shows how narrow 100 documents make the intervals.
+To compare periods, regions or types of documents, pass `by`. absentia
+then corrects each group on its own and adds the difference between two
+groups, with its interval (`plot_correction(x, show = "difference")`).
+Code at least 30 documents by hand in each group.
 
 ``` r
-correct_with_sample(coding, hand, by = data.frame(doc = ids, group = period))
+year   <- as.integer(sub(".*adopted in ", "", toy_constitutions$description))
+period <- data.frame(doc = toy_constitutions$id, group = ifelse(year < 1990, "before 1990", "1990 and later"))
+correct_with_sample(subset(coding, model == "Model A"), hand, by = period)
 ```
 
 ## Extra · Do expectations leak into the reading?
@@ -238,11 +245,12 @@ sample happens to contain no disagreement.
 96 settings with 2,000 runs each. In every setting, the default interval
 contains the true share in at least 95.7 per cent of the runs. With 100
 hand-coded documents in a corpus of 272, the 95 per cent interval is on
-average ±8 percentage points, against ±11 for the hand-coded sample
-alone. For categories in 30 to 70 per cent of the documents, it is ±9 to
-10 against ±14. This is about what twice as many hand-coded documents
-would achieve on their own. For rare categories, the model adds nothing,
-and the hand-coded sample alone is as precise.
+average 8 percentage points wide (±4), against 11 (±5.5) for the
+hand-coded sample alone. For categories in 30 to 70 per cent of the
+documents, it is 7 to 12 points wide, depending on how often the model
+errs, against 14. This is about what 150 hand-coded documents would
+achieve on their own. For rare categories, the model adds nothing, and
+the hand-coded sample alone is as precise.
 
 **What absentia does not do.** Which single document contains a category
 remains the model’s guess. For regressions on the coded documents, use
